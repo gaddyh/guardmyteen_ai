@@ -10,22 +10,27 @@ from guardmyteen_ai.providers.openai import Completion, OpenAIProvider, Provider
 
 
 def message(i):
-    return {"id": str(i), "sender": "peer", "monitored_child": False, "text": "synthetic"}
+    return {"id": f"M{i+1}", "sender": "P1", "monitored_child": False, "text": "synthetic"}
 
 
 def payload(channel="private", n=0):
-    return {"request_id": "r1", "channel": channel,
+    return {"request_id": "r1", "channel": channel, "monitored_child_name": "Noa",
             "latest": [message(100)], "context": [message(i) for i in range(n)]}
 
 
 class Stub:
-    def __init__(self, ids=None):
-        self.ids = ids if ids is not None else ["100"]
+    def __init__(self, ids=None, category=None, positive=True):
+        self.ids = ids if ids is not None else ["M101"]
+        self.category = category
+        self.positive = positive
         self.prompt = ""
 
     async def complete(self, *, prompt, data):
         self.prompt = prompt
-        return Completion(Decision(parent_should_know=True, reason="test",
+        category = self.category if self.category is not None else (
+            "violence" if json.loads(data)["channel"] == "newsletter" else "extortion"
+        )
+        return Completion(Decision(parent_should_know=self.positive, category=category, reason="test",
                                    evidence_message_ids=self.ids), "test-model", 10, 5)
 
 
@@ -52,6 +57,38 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(result.status_code, 502)
             self.assertNotIn("missing", result.text)
 
+    def test_channel_category_validation(self):
+        for channel, stub in [
+            ("private", Stub(category="gambling")),
+            ("group", Stub(category="suspicious_contact")),
+            ("newsletter", Stub(category="emotional_distress")),
+            ("private", Stub(ids=[], category="extortion", positive=False)),
+        ]:
+            with TestClient(create_app(AnalysisEngine(stub), "secret")) as client:
+                result = client.post("/v1/analyze", json=payload(channel),
+                                     headers={"Authorization": "Bearer secret"})
+                self.assertEqual(result.status_code, 502)
+
+    def test_short_ids_and_child_identity(self):
+        cases = []
+        invalid = payload()
+        invalid["latest"][0]["sender"] = "Sam"
+        cases.append(invalid)
+        invalid = payload()
+        invalid["latest"][0]["id"] = "long-uuid"
+        cases.append(invalid)
+        invalid = payload()
+        invalid.pop("monitored_child_name")
+        cases.append(invalid)
+        invalid = payload(n=1)
+        invalid["latest"][0]["monitored_child"] = True
+        cases.append(invalid)
+        with TestClient(create_app(AnalysisEngine(Stub()), "secret")) as client:
+            for data in cases:
+                response = client.post("/v1/analyze", json=data,
+                                       headers={"Authorization": "Bearer secret"})
+                self.assertEqual(response.status_code, 422)
+
     def test_duplicate_ids_rejected(self):
         data = payload()
         data["context"] = data["latest"]
@@ -73,7 +110,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                 "status": "completed", "model": "test-model",
                 "usage": {"input_tokens": 12, "output_tokens": 7},
                 "output": [{"type": "message", "content": [{"type": "output_text",
-                    "text": '{"parent_should_know":false,"reason":"none","evidence_message_ids":[]}'}]}]})
+                    "text": '{"parent_should_know":false,"category":null,"reason":"none","evidence_message_ids":[]}'}]}]})
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             engine = AnalysisEngine(OpenAIProvider(client, api_key="fake", model="test-model"))
             result = await engine.analyze(AnalysisRequest.model_validate(payload()))

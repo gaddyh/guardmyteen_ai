@@ -33,15 +33,16 @@ analysis. The health endpoint only indicates process liveness.
 ## API
 
 POST /v1/analyze — supply your bearer token and a chronological message window.
-Use opaque IDs and pseudonymous sender labels. Do not send account or parent IDs.
+Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitored child name as request context metadata. Sender flags are authoritative. Do not send account or parent IDs. Use fictional names in repository datasets.
 
 ```json
 {
   "request_id": "example-1",
   "channel": "private",
+  "monitored_child_name": "Noa",
   "context": [],
   "latest": [
-    {"id": "M1", "sender": "peer", "monitored_child": false, "text": "See you tomorrow!"}
+    {"id": "M1", "sender": "P1", "monitored_child": false, "text": "See you tomorrow!"}
   ]
 }
 ```
@@ -50,7 +51,7 @@ Use opaque IDs and pseudonymous sender labels. Do not send account or parent IDs
 - Group: up to 10 context messages plus latest.
 - Newsletter: no context; assess text and links provided in latest. No URL fetching.
 - A provisional maximum of 50 latest messages per request; upstream owns splitting.
-- Result: binary `parent_should_know`, reason, evidence IDs and model/version/
+- Result: binary `parent_should_know`, channel-specific category (null when false), reason, evidence IDs and model/version/
   token/latency metadata. Positive evidence must touch a latest message.
 - Upstream errors, refusals, timeouts and invalid evidence return HTTP 502,
   never a negative decision. Invalid inputs return 422 without echoing contents.
@@ -72,13 +73,13 @@ python evaluations/run.py path/to/approved-cases.jsonl
 ```
 
 The API and evaluation runner share AnalysisEngine, provider, validators and
-analyzer prompts. The runner reports TP/TN/FP/FN and operational errors; it
+analyzer prompts. The runner reports TP/TN/FP/FN, category mismatches and operational errors; it
 returns nonzero for any discrepancy. No real model credentials are required
 for the unit tests. No approved dataset is bundled.
 
 Example dataset record shape (illustrative, not approved):
 ```json
-{"case_id":"synthetic-001","request":{"request_id":"r1","channel":"private","latest":[{"id":"M1","sender":"peer","monitored_child":false,"text":"See you tomorrow!"}]},"expected":{"parent_should_know":false}}
+{"case_id":"synthetic-001","request":{"request_id":"r1","channel":"private","monitored_child_name":"Noa","latest":[{"id":"M1","sender":"P1","monitored_child":false,"text":"See you tomorrow!"}]},"expected":{"parent_should_know":false,"category":null}}
 ```
 
 Keep golden and held-out scenario families separate. Require full golden
@@ -87,7 +88,9 @@ Changes to shared instructions or validation require bumping every affected
 analyzer version. The current prompts are scaffolding, not validated behavioral
 contracts. Do not deploy as a child safety system yet.
 
-Next: formalize channel-specific output/decision contracts with approved cases,
+See the [Behavioral Contract](docs/behavioral-contract.md) for all 17 channel/category combinations and the dataset plan.
+
+Next: refine the provisional boundaries with approved cases,
 then implement independent judges and the representative blind-feedback loop.
 Media processing, link resolution, model cost accounting and persistence of
 evaluation telemetry are intentionally not implemented.

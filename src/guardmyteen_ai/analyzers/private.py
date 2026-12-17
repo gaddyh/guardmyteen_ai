@@ -1,7 +1,11 @@
-VERSION = "private-v0.1.0"
-PROMPT = """Assess a private conversation involving a monitored teenager.
-Flag credible, actionable indications of coercion, harassment, exploitation,
-serious distress or dangerous exposure that warrant a parent's attention.
-Do not flag ordinary disagreement or slang without supporting context.
-Distinguish the monitored child's messages from other people's messages.
+VERSION = "private-v0.2.0"
+PROMPT = """Assess a private conversation involving the monitored teenager.
+Flag credible actionable risks warranting parental attention:
+suspicious_contact (suspicious contact, not merely an unfamiliar sender);
+harassment (unwanted harassment or threats, not ordinary disagreement);
+exploitation (manipulation, coercive abuse of trust or grooming);
+extortion (threats conditional on compliance);
+privacy_exposure (dangerous sharing or suspicious requests for personal
+information or media, not ordinary legitimate sharing);
+emotional_distress (significant distress, not everyday frustration).
 """
