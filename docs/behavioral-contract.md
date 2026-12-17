@@ -65,6 +65,26 @@ Positive evidence must include a latest message; negative evidence is empty.
 Category must belong to the requested channel. Operational failures remain
 separate errors.
 
+## Pending name-reference regression cases
+
+Use the following illustrative alias mismatch: the configured monitored-child
+name is "מיקוש ילדה אהובה שלי", while conversation text refers to the child as
+"מיקה" and/or "mika". These are planned synthetic test cases, not approved Gold.
+
+- Hebrew reference: earlier messages mention "מיקה", then the monitored child responds.
+- Latin-script reference: earlier messages mention "mika", then the monitored child responds.
+- Mixed-script reference: both spellings occur in one window.
+- Negative control: another participant with the same name is the actual target;
+  the monitored child is not implicated merely by the name match.
+- Compare the parent-configured label against the child's observed WhatsApp
+  PushName, including cases where the PushName is unavailable or itself a nickname.
+- Evaluate reference resolution and attribution separately; sender identity
+  remains deterministic from the monitored account's outbound messages.
+
+No additional WAHA API calls are required for this planned approach.
+The product supplies the observed child PushName when available, with the
+parent-configured name as fallback; the AI service does not call WAHA.
+
 ## Initial dataset plan
 
 17 channel/category combinations: 6 private, 6 group, 5 newsletter.
