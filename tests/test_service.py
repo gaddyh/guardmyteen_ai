@@ -1,0 +1,108 @@
+import asyncio
+import json
+import unittest
+import httpx
+from fastapi.testclient import TestClient
+from guardmyteen_ai.api import create_app
+from guardmyteen_ai.contracts import AnalysisRequest, Decision
+from guardmyteen_ai.engine import AnalysisEngine
+from guardmyteen_ai.providers.openai import Completion, OpenAIProvider, ProviderError
+
+
+def message(i):
+    return {"id": str(i), "sender": "peer", "monitored_child": False, "text": "synthetic"}
+
+
+def payload(channel="private", n=0):
+    return {"request_id": "r1", "channel": channel,
+            "latest": [message(100)], "context": [message(i) for i in range(n)]}
+
+
+class Stub:
+    def __init__(self, ids=None):
+        self.ids = ids if ids is not None else ["100"]
+        self.prompt = ""
+
+    async def complete(self, *, prompt, data):
+        self.prompt = prompt
+        return Completion(Decision(parent_should_know=True, reason="test",
+                                   evidence_message_ids=self.ids), "test-model", 10, 5)
+
+
+class ServiceTests(unittest.TestCase):
+    def test_routing_and_limits(self):
+        stub = Stub()
+        with TestClient(create_app(AnalysisEngine(stub), "secret")) as client:
+            for channel, limit in [("private", 5), ("group", 10), ("newsletter", 0)]:
+                response = client.post("/v1/analyze", json=payload(channel, limit),
+                                       headers={"Authorization": "Bearer secret"})
+                self.assertEqual(response.status_code, 200)
+                self.assertTrue(response.json()["analyzer_version"].startswith(channel))
+                self.assertIn(channel, stub.prompt)
+                response = client.post("/v1/analyze", json=payload(channel, limit + 1),
+                                       headers={"Authorization": "Bearer secret"})
+                self.assertEqual(response.status_code, 422)
+            self.assertEqual(client.get("/health").status_code, 200)
+            self.assertEqual(client.post("/v1/analyze", json=payload()).status_code, 401)
+
+    def test_invalid_evidence_is_not_negative(self):
+        with TestClient(create_app(AnalysisEngine(Stub(["missing"])), "secret")) as client:
+            result = client.post("/v1/analyze", json=payload(),
+                                 headers={"Authorization": "Bearer secret"})
+            self.assertEqual(result.status_code, 502)
+            self.assertNotIn("missing", result.text)
+
+    def test_duplicate_ids_rejected(self):
+        data = payload()
+        data["context"] = data["latest"]
+        with TestClient(create_app(AnalysisEngine(Stub()), "secret")) as client:
+            result = client.post("/v1/analyze", json=data,
+                                 headers={"Authorization": "Bearer secret"})
+            self.assertEqual(result.status_code, 422)
+            self.assertNotIn("synthetic", result.text)
+
+
+class ProviderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_openai_payload_and_parse(self):
+        def handler(request):
+            self.assertEqual(request.url.path, "/v1/responses")
+            body = json.loads(request.content)
+            self.assertFalse(body["store"])
+            self.assertTrue(body["text"]["format"]["strict"])
+            return httpx.Response(200, json={
+                "status": "completed", "model": "test-model",
+                "usage": {"input_tokens": 12, "output_tokens": 7},
+                "output": [{"type": "message", "content": [{"type": "output_text",
+                    "text": '{"parent_should_know":false,"reason":"none","evidence_message_ids":[]}'}]}]})
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            engine = AnalysisEngine(OpenAIProvider(client, api_key="fake", model="test-model"))
+            result = await engine.analyze(AnalysisRequest.model_validate(payload()))
+            self.assertFalse(result.decision.parent_should_know)
+            self.assertEqual(result.input_tokens, 12)
+
+    async def test_refusal_fails(self):
+        def handler(request):
+            return httpx.Response(200, json={"status": "completed", "output": [
+                {"type": "message", "content": [{"type": "refusal", "refusal": "no"}]}]})
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            provider = OpenAIProvider(client, api_key="fake", model="test-model")
+            with self.assertRaises(ProviderError):
+                await provider.complete(prompt="test", data="test")
+
+    async def test_concurrency_bound(self):
+        class CountingStub(Stub):
+            active = 0
+            peak = 0
+            async def complete(self, **kwargs):
+                self.active += 1
+                self.peak = max(self.peak, self.active)
+                try:
+                    await asyncio.sleep(0.01)
+                    return await super().complete(**kwargs)
+                finally:
+                    self.active -= 1
+        provider = CountingStub()
+        engine = AnalysisEngine(provider, max_concurrency=2)
+        await asyncio.gather(*(engine.analyze(AnalysisRequest.model_validate(payload()))
+                               for _ in range(10)))
+        self.assertEqual(provider.peak, 2)
