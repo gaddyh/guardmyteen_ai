@@ -52,6 +52,11 @@ Use short message IDs M1, M2, ... and stable participant IDs P1, P2, ...
 within each analysis window for all other participants. The reserved sender
 value `monitored_child` identifies messages from the monitored child. Include
 monitored_child_name in the request metadata (not as a historical message).
+The model-facing representation renders the reserved sender as
+`<monitored_child_name> (monitored child)` in both context and latest, while
+retaining other participant IDs, message IDs and metadata. This is intended to
+help resolve name references and subsequent replies; its accuracy benefit
+remains a hypothesis to test on approved cases, including same-name collisions.
 Name matches in text alone are not sufficient evidence of identity. Keep context and latest messages chronological and disjoint.
 
 One binary decision, one primary category (null when false), concise reason,

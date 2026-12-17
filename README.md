@@ -48,6 +48,7 @@ Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitore
 }
 ```
 
+- The AI engine renders the reserved sender as `Noa (monitored child)` for the model in both context and latest. Other participant IDs and the API/dataset format remain unchanged. The name helps interpret references; matching text alone is not proof of identity.
 - Private: up to 5 context messages plus latest.
 - Group: up to 10 context messages plus latest.
 - Newsletter: no context; assess text and links provided in latest. No URL fetching.

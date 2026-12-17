@@ -5,7 +5,7 @@ import httpx
 from fastapi.testclient import TestClient
 from guardmyteen_ai.api import create_app
 from guardmyteen_ai.contracts import AnalysisRequest, Decision
-from guardmyteen_ai.engine import AnalysisEngine
+from guardmyteen_ai.engine import AnalysisEngine, model_input_json
 from guardmyteen_ai.providers.openai import Completion, OpenAIProvider, ProviderError
 
 
@@ -97,10 +97,26 @@ class ServiceTests(unittest.TestCase):
             response = client.post("/v1/analyze", json=data,
                                    headers={"Authorization": "Bearer secret"})
             self.assertEqual(response.status_code, 200)
-        self.assertIn('"monitored_child"', stub.prompt)
+        self.assertIn('" (monitored child)"', stub.prompt)
         request = AnalysisRequest.model_validate(data)
         self.assertEqual(request.latest[0].sender, "monitored_child")
         self.assertNotIn("monitored_child", request.latest[0].model_dump())
+
+    def test_model_representation_preserves_name_and_identity(self):
+        data = payload("group", n=2)
+        data["monitored_child_name"] = "מיקה"
+        data["context"][0]["sender"] = "monitored_child"
+        data["context"][1]["text"] = "מיקה"
+        data["latest"][0]["sender"] = "monitored_child"
+        request = AnalysisRequest.model_validate(data)
+        rendered = json.loads(model_input_json(request))
+        self.assertEqual(rendered["monitored_child_name"], "מיקה")
+        self.assertEqual(rendered["context"][0]["sender"], "מיקה (monitored child)")
+        self.assertEqual(rendered["context"][1], data["context"][1])
+        self.assertEqual(rendered["latest"][0]["sender"], "מיקה (monitored child)")
+        self.assertEqual(request.latest[0].sender, "monitored_child")
+        self.assertEqual(rendered["latest"][0]["id"], request.latest[0].id)
+        self.assertNotIn("request_id", rendered)
 
     def test_duplicate_ids_rejected(self):
         data = payload()
@@ -118,6 +134,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(request.url.path, "/v1/responses")
             body = json.loads(request.content)
             self.assertFalse(body["store"])
+            self.assertEqual(json.loads(body["input"])["latest"][0]["sender"], "Noa (monitored child)")
             self.assertTrue(body["text"]["format"]["strict"])
             return httpx.Response(200, json={
                 "status": "completed", "model": "test-model",
@@ -126,7 +143,9 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
                     "text": '{"parent_should_know":false,"category":null,"reason":"none","evidence_message_ids":[]}'}]}]})
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             engine = AnalysisEngine(OpenAIProvider(client, api_key="fake", model="test-model"))
-            result = await engine.analyze(AnalysisRequest.model_validate(payload()))
+            data = payload()
+            data["latest"][0]["sender"] = "monitored_child"
+            result = await engine.analyze(AnalysisRequest.model_validate(data))
             self.assertFalse(result.decision.parent_should_know)
             self.assertEqual(result.input_tokens, 12)
 

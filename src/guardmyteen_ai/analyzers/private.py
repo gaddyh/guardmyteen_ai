@@ -1,4 +1,4 @@
-VERSION = "private-v0.3.0"
+VERSION = "private-v0.4.0"
 PROMPT = """Assess a private conversation involving the monitored teenager.
 Flag credible actionable risks warranting parental attention:
 suspicious_contact (suspicious contact, not merely an unfamiliar sender);

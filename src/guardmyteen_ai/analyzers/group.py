@@ -1,4 +1,4 @@
-VERSION = "group-v0.3.0"
+VERSION = "group-v0.4.0"
 PROMPT = """Assess a group conversation involving the monitored teenager.
 Flag credible actionable risks warranting parental attention:
 social_exclusion (deliberate exclusion or coordinated ostracism, not just
