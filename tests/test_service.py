@@ -10,7 +10,7 @@ from guardmyteen_ai.providers.openai import Completion, OpenAIProvider, Provider
 
 
 def message(i):
-    return {"id": f"M{i+1}", "sender": "P1", "monitored_child": False, "text": "synthetic"}
+    return {"id": f"M{i+1}", "sender": "P1", "text": "synthetic"}
 
 
 def payload(channel="private", n=0):
@@ -81,13 +81,26 @@ class ServiceTests(unittest.TestCase):
         invalid.pop("monitored_child_name")
         cases.append(invalid)
         invalid = payload(n=1)
-        invalid["latest"][0]["monitored_child"] = True
+        invalid["latest"][0]["monitored_child"] = True  # legacy field must fail
         cases.append(invalid)
         with TestClient(create_app(AnalysisEngine(Stub()), "secret")) as client:
             for data in cases:
                 response = client.post("/v1/analyze", json=data,
                                        headers={"Authorization": "Bearer secret"})
                 self.assertEqual(response.status_code, 422)
+
+    def test_reserved_monitored_child_sender(self):
+        data = payload(n=1)
+        data["latest"][0]["sender"] = "monitored_child"
+        stub = Stub()
+        with TestClient(create_app(AnalysisEngine(stub), "secret")) as client:
+            response = client.post("/v1/analyze", json=data,
+                                   headers={"Authorization": "Bearer secret"})
+            self.assertEqual(response.status_code, 200)
+        self.assertIn('"monitored_child"', stub.prompt)
+        request = AnalysisRequest.model_validate(data)
+        self.assertEqual(request.latest[0].sender, "monitored_child")
+        self.assertNotIn("monitored_child", request.latest[0].model_dump())
 
     def test_duplicate_ids_rejected(self):
         data = payload()

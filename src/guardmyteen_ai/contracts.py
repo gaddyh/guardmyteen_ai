@@ -23,8 +23,7 @@ class Contract(BaseModel):
 
 class Message(Contract):
     id: str = Field(pattern=r"^M[1-9][0-9]{0,3}$")
-    sender: str = Field(pattern=r"^P[1-9][0-9]{0,3}$")
-    monitored_child: bool
+    sender: str = Field(pattern=r"^(monitored_child|P[1-9][0-9]{0,3})$")
     text: str = Field(max_length=20000)
 
 
@@ -44,13 +43,6 @@ class AnalysisRequest(Contract):
             raise ValueError("Message IDs must be unique")
         if not self.monitored_child_name.strip():
             raise ValueError("Monitored child name cannot be blank")
-        senders = {}
-        for message in self.context + self.latest:
-            if message.sender in senders and senders[message.sender] != message.monitored_child:
-                raise ValueError("Sender identity must be consistent")
-            senders[message.sender] = message.monitored_child
-        if sum(senders.values()) > 1:
-            raise ValueError("Only one monitored child sender is allowed")
         return self
 
 

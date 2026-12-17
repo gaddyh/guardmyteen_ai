@@ -33,7 +33,7 @@ analysis. The health endpoint only indicates process liveness.
 ## API
 
 POST /v1/analyze — supply your bearer token and a chronological message window.
-Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitored child name as request context metadata. Sender flags are authoritative. Do not send account or parent IDs. Use fictional names in repository datasets.
+Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitored child name as request context metadata. The reserved sender value `monitored_child` identifies the monitored child; every other sender uses a participant ID. Do not send account or parent IDs. Use fictional names in repository datasets.
 
 ```json
 {
@@ -42,7 +42,8 @@ Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitore
   "monitored_child_name": "Noa",
   "context": [],
   "latest": [
-    {"id": "M1", "sender": "P1", "monitored_child": false, "text": "See you tomorrow!"}
+    {"id": "M1", "sender": "P1", "text": "See you tomorrow!"},
+    {"id": "M2", "sender": "monitored_child", "text": "See you!"}
   ]
 }
 ```
@@ -79,7 +80,7 @@ for the unit tests. No approved dataset is bundled.
 
 Example dataset record shape (illustrative, not approved):
 ```json
-{"case_id":"synthetic-001","request":{"request_id":"r1","channel":"private","monitored_child_name":"Noa","latest":[{"id":"M1","sender":"P1","monitored_child":false,"text":"See you tomorrow!"}]},"expected":{"parent_should_know":false,"category":null}}
+{"case_id":"synthetic-001","request":{"request_id":"r1","channel":"private","monitored_child_name":"Noa","latest":[{"id":"M1","sender":"P1","text":"See you tomorrow!"}]},"expected":{"parent_should_know":false,"category":null}}
 ```
 
 Keep golden and held-out scenario families separate. Require full golden

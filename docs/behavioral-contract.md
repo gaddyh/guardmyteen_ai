@@ -49,10 +49,10 @@ processing are deferred, and provided text alone is presently analyzed.
 ## Canonical input and output
 
 Use short message IDs M1, M2, ... and stable participant IDs P1, P2, ...
-within each analysis window. Include monitored_child_name in the request
-metadata (not as a historical message). The monitored_child boolean identifies
-the sender; name matches in the text alone are not sufficient evidence of
-identity. Keep context and latest messages chronological and disjoint.
+within each analysis window for all other participants. The reserved sender
+value `monitored_child` identifies messages from the monitored child. Include
+monitored_child_name in the request metadata (not as a historical message).
+Name matches in text alone are not sufficient evidence of identity. Keep context and latest messages chronological and disjoint.
 
 One binary decision, one primary category (null when false), concise reason,
 and evidence message IDs. No confidence, severity, or uncertainty field.

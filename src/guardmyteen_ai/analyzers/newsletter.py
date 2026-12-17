@@ -1,4 +1,4 @@
-VERSION = "newsletter-v0.2.0"
+VERSION = "newsletter-v0.3.0"
 PROMPT = """Assess the latest newsletter/channel posts and supplied links for
 credible indications of harmful exposure warranting a parent's attention:
 sexual_content (explicit age-inappropriate sexual content, not education);
