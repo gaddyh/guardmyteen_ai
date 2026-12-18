@@ -183,6 +183,30 @@ To use a private review directory, pass `--cases path/to/private`. An explicit
 copy for review only; the report cannot pass the safety gate in this mode.
 Never use held-out outcomes to tune a prompt; no deployment is automatic.
 
+### Native Echo Security vs C on held-out
+
+Use a clean local Echo checkout and its existing virtual environment:
+
+```bash
+python -m experiments.optimization.run_echo_comparison --echo-repo ../echo-v2 --dry-run
+python -m experiments.optimization.run_echo_comparison --echo-repo ../echo-v2 --repeats 3
+```
+
+Set `--echo-python /path/to/echo/.venv/bin/python` if necessary. The bridge
+imports the actual Echo Security analyzer (no copied prompt/schema), records
+the Echo Git revision, prompt version/hash and analyzer version, and uses the
+same `OPENAI_MODEL` and `OPENAI_API_KEY` as C. Both arms receive the same five
+held-out conversations and message IDs. Echo retains its native serialization,
+Chat Completions structured output and category/role fields; C retains its
+Responses API and binary schema. This is an analyzer comparison, not a
+prompt-only ablation. All supplied previous messages are retained even across
+days; neither production scheduler is invoked. No judge, exposure analyzer,
+notification, database, or tracing upload is used. Echo caching is disabled
+for this offline comparison. Three repetitions alternate EC/CE/EC, 30
+nominal decisions (native Echo retries may add provider calls).
+Results and the exact prompts are saved only under the ignored
+`experiments/optimization/runs/heldout_echo_c` directory.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.

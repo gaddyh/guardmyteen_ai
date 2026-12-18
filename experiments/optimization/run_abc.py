@@ -89,7 +89,7 @@ def show(report, *, dataset_label="Gold", show_all_reasons=False):
     for col in ("Arm", "TP", "FN", "FP", "TN", "Errors", "Evidence", "Accuracy", "Family macro"):
         table.add_column(col)
     labels = {"A": "A — Baseline", "B": "B — Risk interpretations", "C": "C — Meaning first",
-              "D": "D — Combined + notification threshold"}
+              "D": "D — Combined + notification threshold", "E": "E — Echo Security"}
     for arm in arms:
         c = report["summary"][arm]
         table.add_row(labels[arm], *(str(c[k]) for k in ("TP", "FN", "FP", "TN", "errors", "evidence_pass")),
