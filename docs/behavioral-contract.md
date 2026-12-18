@@ -15,7 +15,7 @@ definitions to refine with human-approved examples.
 
 | Category | Positive boundary | Negative boundary |
 | --- | --- | --- |
-| suspicious_contact | Suspicious, manipulative or secretive contact from an apparent stranger | Innocuous contact from an unfamiliar person |
+| suspicious_contact | Unsolicited attempt by an apparent stranger to establish a personal connection with the monitored child, even when polite; manipulative or secretive contact | Innocuous contact from an unfamiliar person, including a mistaken-number exchange clarified without further personal outreach |
 | harassment | Unwanted harassment or threats | Ordinary disagreement |
 | exploitation | Manipulation or abuse of trust | Legitimate request for a favor |
 | extortion | Threat conditional on compliance | Ordinary negotiation |
