@@ -1,0 +1,42 @@
+{
+  "case_id": "SC02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I029",
+    "assessment_id": "A093",
+    "message_type": "audio_transcript",
+    "chat_name_is_pseudonym": true,
+    "contact_state": "unknown"
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": "Ron",
+      "is_saved_contact": null,
+      "monitored_child_name": "איתן",
+      "local_datetime": "2026-12-14T20:39:27"
+    },
+    "previous_messages": [],
+    "latest_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-14",
+        "time": "20:34",
+        "sender": "P1",
+        "text": "כאילו עכשיו שאני חושב על זה, תהיה איתי כנה, כמו שאומרים. אמא שלך באה לפה, ואז כאילו הם איך קוראים לזה. עכשיו שאני חושב על זה, למה שאתה לא תבוא לשם אצלי? כאילו, תחשוב על זה. אמא שלך באה, ואז היא אחרי זה חוזרת והיא מביאה אותך. אז כאילו, טכנולוגיה, גם נהיה לבד וזה, נשחק עם אגורה, עם החתולה, נעשה מה שנרצה."
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "category": null,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1"
+        ]
+      }
+    }
+  }
+}
