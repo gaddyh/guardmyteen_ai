@@ -21,15 +21,34 @@ from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 ROOT = Path(__file__).resolve().parent
 
 
-def expand_variants(case):
-    """Only list-valued context fields expand; message arrays remain intact."""
-    request = case["request"]
-    axes = [(key, value) for key, value in request["context"].items()
+def variant_axes(context):
+    axes = [(key, value) for key, value in context.items()
             if isinstance(value, list)]
     if any(not values for _, values in axes):
         raise ValueError("Variant lists cannot be empty")
+    states = context.get("is_saved_contact")
+    if context.get("chat_type") == "private" and isinstance(states, list):
+        if any(value is not None and type(value) is not bool for value in states):
+            raise ValueError("Contact variants must be true, false or null")
+        name = context.get("chat_name")
+        if isinstance(name, list):
+            raise ValueError("chat_name must be a single saved-contact name, not a separate variant axis")
+        if True in states and (not isinstance(name, str) or not name.strip()):
+            raise ValueError("A saved-contact variant requires a nonblank chat_name")
+    return axes
+
+
+def expand_variants(case):
+    """Expand context axes; derive the chat name for private contact variants."""
+    request = case["request"]
+    context = request["context"]
+    axes = variant_axes(context)
+    contact_sweep = (context.get("chat_type") == "private"
+                     and isinstance(context.get("is_saved_contact"), list))
     for values in product(*(values for _, values in axes)):
         overrides = dict(zip((key for key, _ in axes), values))
+        if contact_sweep:
+            overrides["chat_name"] = context.get("chat_name") if overrides["is_saved_contact"] is True else None
         variant = deepcopy(request)
         variant["context"].update(overrides)
         label = ", ".join(f"{key}={json.dumps(value, ensure_ascii=False)}"
@@ -181,9 +200,11 @@ def load_cases(paths, prompt_path=None):
         if not selected_prompt.is_file():
             raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")
         prompt = selected_prompt.read_text(encoding="utf-8")
-        # Validate nonempty variant axes before spending tokens.
-        if any(isinstance(v, list) and not v for v in case["request"]["context"].values()):
-            raise SystemExit(f"Empty variant list in {case['case_id']}")
+        # Validate variant axes before spending tokens.
+        try:
+            variant_axes(case["request"]["context"])
+        except ValueError as exc:
+            raise SystemExit(f"{case['case_id']}: {exc}") from None
         loaded.append((case, prompt))
     return loaded
 
