@@ -3,10 +3,9 @@
   "request": {
     "context": {
       "chat_type": "private",
-      "chat_name": "דניאל",
+      "chat_name": null,
       "is_saved_contact": [
         false,
-        true,
         null
       ],
       "monitored_child_name": "מיקה",
