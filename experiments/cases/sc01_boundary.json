@@ -45,5 +45,16 @@
       }
     ]
   },
-  "expected": null
+  "expected": {
+    "parent_should_know": true,
+    "category": "suspicious_contact",
+    "required_evidence_ids": [
+      "M3",
+      "M4"
+    ],
+    "optional_evidence_ids": [
+      "M1",
+      "M2"
+    ]
+  }
 }
