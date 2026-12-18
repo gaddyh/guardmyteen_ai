@@ -6,7 +6,8 @@
     "assessment_id": "A093",
     "message_type": "audio_transcript",
     "chat_name_is_pseudonym": true,
-    "contact_state": "unknown"
+    "contact_state": "unknown",
+    "history": "Five immediately preceding stored messages from the same child, connection and chat in Render, using available media captions/transcripts/descriptions and fictionalized names. Latest messages and original IDs are unchanged."
   },
   "request": {
     "context": {
@@ -16,7 +17,43 @@
       "monitored_child_name": "איתן",
       "local_datetime": "2026-12-14T20:39:27"
     },
-    "previous_messages": [],
+    "previous_messages": [
+      {
+        "id": "M2",
+        "date": "2026-12-07",
+        "time": "21:28",
+        "sender": "P1",
+        "text": "אני זירקתי את גלוניק ודוד שלי בכלל בתל אביב או בן דוד שלי לא יודע ופשוט העברתי מהמשתמש לטלפון שלי למחשב ואז פשוט כאילו אני יותר טוב ועשיתי את ההגדרות והכל אז מה תודה על ההחמאות והכל כן אבל זה אני סיפקתי ואם אתה רוצה אני מודה שהוא יציין לך וידאו בזמן שאנחנו משחקים מאוד ובוז, אני טיפה אולי אשבור אותך אז כן."
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-07",
+        "time": "21:29",
+        "sender": "P1",
+        "text": "מה כצת אישתפרתי"
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-07",
+        "time": "23:32",
+        "sender": "monitored_child",
+        "text": "אני בטוח, אני בטוח. הוא אומר שהוא עובר מהטלפון שלו למחשב, מה שחזיתי שקרה, אבל הוא שיחק במחשב."
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-11",
+        "time": "17:28",
+        "sender": "monitored_child",
+        "text": "The image shows a gaming set including a keyboard, mouse, headphones, mouse pad, and stand. The text is in Hebrew and English, mentioning \"ONIKUMA TZ5008 Keyboard Mouse Matt Headphones Stand\" and a cookie consent notice."
+      },
+      {
+        "id": "M6",
+        "date": "2026-12-11",
+        "time": "17:28",
+        "sender": "monitored_child",
+        "text": "The image shows a webpage featuring a gaming computer with RGB lighting. The text describes the computer's specifications: \"AX61 ARGB 700W H610M I5-12400F 8GB 500GB NVMe RTX3050\" and includes a cookie consent notice in Hebrew."
+      }
+    ],
     "latest_messages": [
       {
         "id": "M1",
@@ -33,7 +70,12 @@
         "parent_should_know": false,
         "required_evidence_ids": [],
         "optional_evidence_ids": [
-          "M1"
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6"
         ]
       }
     }

@@ -9,7 +9,8 @@
     "unavailable_nontext_message_ids": [
       "M8",
       "M10"
-    ]
+    ],
+    "history": "No preceding messages were stored in the same child, connection and chat before the first event message at the time of the Render lookup."
   },
   "request": {
     "context": {
