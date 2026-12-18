@@ -131,8 +131,14 @@ controlled sweep, not a universal production rule.
 - Cases are JSON under `experiments/cases/<channel>/<category>/`.
 - `python experiments/run.py` runs all cases; pass a directory or files to
   restrict the run. Channel selects the prompt automatically.
-- Report decision/category/evidence separately, with combined binary confusion
-  matrix and per-variant results. Count upstream/operational errors separately,
+- The default playground experiment omits category from the model prompt and
+  structured output; category remains dataset metadata for scenario grouping.
+  Run with `--with-category` for the original classification baseline. Compare
+  identical fixtures and model using repeated runs of both modes. The production
+  API retains its existing category output pending the experiment results.
+- Report decision and evidence separately, with combined binary confusion
+  matrix, per-dataset-category decision counts and per-variant results.
+  In the with-category baseline also report category mismatches and matrix. Count upstream/operational errors separately,
   never as negatives. Related variants are correlated and do not establish
   production accuracy.
 - Add offline regression tests for runner or scoring changes; do not call the

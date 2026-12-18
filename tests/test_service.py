@@ -160,6 +160,24 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(result.decision.parent_should_know)
             self.assertEqual(result.input_tokens, 12)
 
+    async def test_experimental_schema_has_no_category(self):
+        def handler(request):
+            body = json.loads(request.content)
+            schema = body["text"]["format"]["schema"]
+            self.assertEqual(set(schema["properties"]),
+                             {"parent_should_know", "reason", "evidence_message_ids"})
+            self.assertNotIn("category", schema["required"])
+            return httpx.Response(200, json={
+                "status": "completed", "model": "test-model",
+                "output": [{"type": "message", "content": [{"type": "output_text",
+                    "text": '{"parent_should_know":true,"reason":"test","evidence_message_ids":["M1"]}'}]}]})
+        async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+            provider = OpenAIProvider(client, api_key="fake", model="test-model")
+            result = await provider.complete(prompt="test", data="{}", channel="private",
+                                             with_category=False)
+            self.assertTrue(result.decision.parent_should_know)
+            self.assertNotIn("category", result.decision.model_dump())
+
     async def test_refusal_fails(self):
         def handler(request):
             return httpx.Response(200, json={"status": "completed", "output": [

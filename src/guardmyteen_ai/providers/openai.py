@@ -3,7 +3,7 @@ import re
 from typing import Protocol
 import httpx
 from pydantic import ValidationError
-from guardmyteen_ai.contracts import Channel, Decision, decision_schema
+from guardmyteen_ai.contracts import Channel, Decision, DecisionWithoutCategory, decision_schema
 
 
 class ProviderError(Exception):
@@ -36,7 +36,7 @@ def _http_error(exc: httpx.HTTPStatusError) -> str:
 
 @dataclass(frozen=True)
 class Completion:
-    decision: Decision
+    decision: Decision | DecisionWithoutCategory
     model: str
     input_tokens: int | None = None
     output_tokens: int | None = None
@@ -52,7 +52,10 @@ class OpenAIProvider:
         self.api_key = api_key
         self.model = model
 
-    async def complete(self, *, prompt: str, data: str, channel: Channel) -> Completion:
+    async def complete(self, *, prompt: str, data: str, channel: Channel,
+                       with_category: bool = True) -> Completion:
+        output_model = Decision if with_category else DecisionWithoutCategory
+        schema = decision_schema(channel) if with_category else output_model.model_json_schema()
         try:
             response = await self.client.post(
                 "https://api.openai.com/v1/responses",
@@ -64,7 +67,7 @@ class OpenAIProvider:
                     "input": data,
                     "text": {"format": {
                         "type": "json_schema", "name": "analysis_decision",
-                        "strict": True, "schema": decision_schema(channel),
+                        "strict": True, "schema": schema,
                     }},
                 },
             )
@@ -83,7 +86,7 @@ class OpenAIProvider:
                 raise ProviderError("Expected one structured output")
             usage = result.get("usage") or {}
             return Completion(
-                Decision.model_validate_json(output[0]),
+                output_model.model_validate_json(output[0]),
                 result["model"], usage.get("input_tokens"), usage.get("output_tokens"),
             )
         except httpx.HTTPStatusError as exc:

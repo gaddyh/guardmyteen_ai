@@ -55,6 +55,13 @@ class Decision(Contract):
     evidence_message_ids: list[str]
 
 
+class DecisionWithoutCategory(Contract):
+    """Experimental decision-only output; no category is sent or inferred."""
+    parent_should_know: bool
+    reason: str
+    evidence_message_ids: list[str]
+
+
 def decision_schema(channel: Channel) -> dict:
     """Use the same decision contract, with only the selected channel's categories."""
     schema = Decision.model_json_schema()

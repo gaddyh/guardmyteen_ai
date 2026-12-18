@@ -1,4 +1,5 @@
 """Offline tests for multi-case experiment discovery and scoring."""
+import asyncio
 import importlib.util
 import json
 from copy import deepcopy
@@ -145,6 +146,28 @@ class PlaygroundRunnerTests(unittest.TestCase):
             "required_evidence_ids": [], "optional_evidence_ids": ["M4"],
         }), "required: []; optional: M4")
         self.assertEqual(runner.expected_evidence_label({"evidence_message_ids": []}), "[]")
+
+    def test_decision_only_mode_does_not_score_category(self):
+        from guardmyteen_ai.contracts import Decision, DecisionWithoutCategory
+        from guardmyteen_ai.providers.openai import Completion
+
+        class Stub:
+            async def complete(self, *, prompt, data, channel, with_category):
+                decision = dict(parent_should_know=True, reason="test", evidence_message_ids=["M1"])
+                if with_category:
+                    return Completion(Decision(category="harassment_and_violence", **decision), "stub")
+                return Completion(DecisionWithoutCategory(**decision), "stub")
+
+        case = {"request": {"context": {"chat_type": "private"}},
+                "expected": {"parent_should_know": True, "category": "suspicious_contact",
+                             "evidence_message_ids": ["M1"]}}
+        rows = asyncio.run(runner.evaluate(case, "test", Stub()))
+        self.assertNotIn("category", rows[0]["actual"])
+        self.assertNotIn("category", rows[0])
+        self.assertEqual(runner.exit_status([(case, rows)]), 0)
+        baseline = asyncio.run(runner.evaluate(case, "test", Stub(), with_category=True))
+        self.assertFalse(baseline[0]["category"])
+        self.assertEqual(runner.exit_status([(case, baseline)]), 1)
 
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
