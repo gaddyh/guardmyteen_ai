@@ -128,6 +128,11 @@ The product prepares this envelope; the AI service does not query WAHA.
   or safety. Never interpret missing as false. Use the most recent observed
   contact state available at analysis time, without additional WAHA API calls.
   Omit for groups and newsletters.
+- Playground contact-state variants: the fixture's nonblank `chat_name` is
+  a fictional saved-contact label. The runner includes it when `is_saved_contact`
+  is true, and sets `chat_name` to null for false or unknown in this controlled
+  sweep. These two fields vary together, not as independent axes. Other real
+  inputs may carry available chat metadata under the product contract.
 - Regression: compare identical private conversations with saved, unsaved and
   unknown contact state, including benign unsaved contacts, risky saved contacts,
   and recently saved contacts with potentially stale sync state.
