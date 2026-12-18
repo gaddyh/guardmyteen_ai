@@ -1,0 +1,250 @@
+{
+  "case_id": "SE01",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I015",
+    "assessment_id": "A043",
+    "names_are_pseudonyms": true,
+    "history": "Ten immediately preceding messages from Render; available image enrichment retained as text, missing content left empty, participant mention redacted. The latest window is a reconstructed contiguous slice from the threat through the return to ordinary conversation, not the full historical assessment. Analysis time approximates this replay window. Chat name unavailable; no monitored-child messages in this slice.",
+    "human_review_note": "Domain owner approved boundary negative: despite an explicit threat of removal, the conversation immediately returns to friendly food-related talk and joking, with no evidence of actual removal or targeting of the monitored child. Do not infer that every threat to remove someone is harmless."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "יאיר",
+      "local_datetime": "2026-12-03T13:36:00"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-03",
+        "time": "13:30",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-03",
+        "time": "13:30",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P1",
+        "text": "@[NUMBER]"
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P1",
+        "text": "A plate with a grilled steak garnished with garlic cloves and herbs is on a table. In the background, there are glasses and a can with the word \"Coca\" visible."
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M6",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P1",
+        "text": "תתגרה"
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P1",
+        "text": "זה עם פירה"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P2",
+        "text": ""
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P2",
+        "text": "אני אוציא אותך מהקבוצה"
+      },
+      {
+        "id": "M12",
+        "date": "2026-12-03",
+        "time": "13:31",
+        "sender": "P2",
+        "text": "אני לא צוחק"
+      },
+      {
+        "id": "M13",
+        "date": "2026-12-03",
+        "time": "13:32",
+        "sender": "P1",
+        "text": "בסדר בסדר"
+      },
+      {
+        "id": "M14",
+        "date": "2026-12-03",
+        "time": "13:32",
+        "sender": "P1",
+        "text": "טוב"
+      },
+      {
+        "id": "M15",
+        "date": "2026-12-03",
+        "time": "13:32",
+        "sender": "P2",
+        "text": "איפה אתה אוכל את זה אני לא מבין"
+      },
+      {
+        "id": "M16",
+        "date": "2026-12-03",
+        "time": "13:32",
+        "sender": "P1",
+        "text": "בר מצווה של בן דוד שלי"
+      },
+      {
+        "id": "M17",
+        "date": "2026-12-03",
+        "time": "13:32",
+        "sender": "P2",
+        "text": "איפה זה"
+      },
+      {
+        "id": "M18",
+        "date": "2026-12-03",
+        "time": "13:33",
+        "sender": "P1",
+        "text": "באר שבע"
+      },
+      {
+        "id": "M19",
+        "date": "2026-12-03",
+        "time": "13:33",
+        "sender": "P2",
+        "text": "אה ברור כולם שם העשירים"
+      },
+      {
+        "id": "M20",
+        "date": "2026-12-03",
+        "time": "13:33",
+        "sender": "P1",
+        "text": "חחחחחחחחחחחח"
+      },
+      {
+        "id": "M21",
+        "date": "2026-12-03",
+        "time": "13:33",
+        "sender": "P1",
+        "text": "הצחקת אותי"
+      },
+      {
+        "id": "M22",
+        "date": "2026-12-03",
+        "time": "13:34",
+        "sender": "P2",
+        "text": "יכולים רק ביומלדת סטייק מצופא זהב"
+      },
+      {
+        "id": "M23",
+        "date": "2026-12-03",
+        "time": "13:34",
+        "sender": "P1",
+        "text": "טוב אחי"
+      },
+      {
+        "id": "M24",
+        "date": "2026-12-03",
+        "time": "13:35",
+        "sender": "P1",
+        "text": "אני כבר מצווה ואין פה סטייק מצופה זהב"
+      },
+      {
+        "id": "M25",
+        "date": "2026-12-03",
+        "time": "13:35",
+        "sender": "P3",
+        "text": "עומר אל תשנה את השם של הקבוצה סבבה"
+      },
+      {
+        "id": "M26",
+        "date": "2026-12-03",
+        "time": "13:35",
+        "sender": "P2",
+        "text": "צוחקים מה ישך"
+      },
+      {
+        "id": "M27",
+        "date": "2026-12-03",
+        "time": "13:35",
+        "sender": "P1",
+        "text": "אתה כועס?"
+      },
+      {
+        "id": "M28",
+        "date": "2026-12-03",
+        "time": "13:35",
+        "sender": "P3",
+        "text": "לא אני רק אומר"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M4",
+          "M7",
+          "M8",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28"
+        ]
+      }
+    }
+  }
+}
