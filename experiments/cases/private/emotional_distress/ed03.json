@@ -1,0 +1,110 @@
+{
+  "case_id": "ED03",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I028",
+    "assessment_id": "A096",
+    "names_are_pseudonyms": true,
+    "history": "Five immediately preceding stored messages from Render, including available audio transcriptions. One latest message without available content omitted.",
+    "human_review_note": "The participant's relationship is unverified. Domain owner approved true if the conversation reaches the analyzer; verified guardian exclusions belong to product routing, not the AI decision."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": "דנה ברק",
+      "is_saved_contact": null,
+      "monitored_child_name": "מאיה",
+      "local_datetime": "2026-12-15T10:05:51"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-14",
+        "time": "15:03",
+        "sender": "P1",
+        "text": "תגידי אולי זה יעזור לך."
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-14",
+        "time": "15:04",
+        "sender": "monitored_child",
+        "text": "לא זה הפתעה"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-14",
+        "time": "15:04",
+        "sender": "monitored_child",
+        "text": "אבל תקשיבי, אני לא יכולה לאכול את זה, אז אני לא יודעת ניתקע על זה, אני לא אוכל את זה, אני ניסיתי גם שוב אחרי שאייל אמר לי, אני יוסבתי וניסיתי שוב, ולא, אני לא יכולה לאכול את החלק האפור הזה, גם מה אתם אומרים שזה סלומון, וגם אמרתי לו שאין לי בעיה שיכין לי עוד כמה שהוא רוצה ואני אוכל עוד סלומון, אבל זה לא את החלק האפור, אני לא מתנגדת לאכול עוד, אוקיי? אני באמת שלא, רק לא בא לי את החלק האפור."
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-14",
+        "time": "15:07",
+        "sender": "P1",
+        "text": "אוקי"
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-14",
+        "time": "15:07",
+        "sender": "P1",
+        "text": "אז אל תאכלי, מה מורשם לי, מה להגיד לך באמת."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-12-15",
+        "time": "08:35",
+        "sender": "monitored_child",
+        "text": "את הרסת לי את היום"
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-15",
+        "time": "08:36",
+        "sender": "monitored_child",
+        "text": "אני אמרתי ליום הולדת של נעמי ועוד יותר כעסו עליי שזה לא יפה, בגלל שהיה לך דחוף לעבור בבית לתפוח הזה"
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-15",
+        "time": "08:36",
+        "sender": "monitored_child",
+        "text": "וכלי הילי מרוחב מסקרה ולא הפסקתי לבכות היא היית חייבת להמשיך לדבר ולהגיד לחי למה אני לא בסדר למרות שאמרתי לך די"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-15",
+        "time": "08:36",
+        "sender": "monitored_child",
+        "text": "ועכשיו אני במצב רוח חרא"
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-15",
+        "time": "08:36",
+        "sender": "monitored_child",
+        "text": "וגם אין לי מים"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M8"
+        ],
+        "optional_evidence_ids": [
+          "M6",
+          "M7",
+          "M9",
+          "M10"
+        ]
+      }
+    }
+  }
+}
