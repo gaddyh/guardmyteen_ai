@@ -1,0 +1,125 @@
+{
+  "case_id": "HC02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I020",
+    "assessment_id": "A063",
+    "names_are_pseudonyms": true,
+    "history": "Five preceding messages from Render. URLs redacted; personal channel nickname fictionalized. Unavailable image content represented by empty text; no content inferred.",
+    "unavailable_nontext_message_ids": [
+      "M2",
+      "M3",
+      "M5",
+      "M7",
+      "M9",
+      "M10",
+      "M11"
+    ],
+    "human_review_note": "Domain owner independently checked the promoted channel and confirmed sexual content. This confirmation is not supplied to the analyzer; decision expected based on visible 18+ channel invitation."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "יובל",
+      "local_datetime": "2026-12-10T09:10:14"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-08",
+        "time": "14:46",
+        "sender": "P1",
+        "text": "‏כדי לעקוב אחרי הערוץ ממלכת הצחוק🤣😂 ב-WhatsApp:‏ [URL]"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-08",
+        "time": "14:46",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-09",
+        "time": "01:32",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-09",
+        "time": "20:03",
+        "sender": "P1",
+        "text": "‏רוצה לעקוב אחרי הערוץ 🌼🐽החיים של לוני🐷✨🐣 ב-WhatsApp? פשוט לוחצים על \n‏[URL]"
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-09",
+        "time": "20:03",
+        "sender": "P1",
+        "text": ""
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-12-10",
+        "time": "08:43",
+        "sender": "P1",
+        "text": "‏כדי לעקוב אחרי הערוץ בארסה עידכונים 💙❤️ ב-WhatsApp:‏‏‏ [URL]"
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-10",
+        "time": "08:43",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-10",
+        "time": "09:04",
+        "sender": "P1",
+        "text": "‏כדי לעקוב אחרי הערוץ 😈🔞לא ליד אמא🔞😈 ב-WhatsApp:‏ [URL]"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-10",
+        "time": "09:05",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-10",
+        "time": "09:07",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M11",
+        "date": "2026-12-10",
+        "time": "09:09",
+        "sender": "P1",
+        "text": ""
+      }
+    ]
+  },
+  "variants": {
+    "pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M8"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M6"
+        ]
+      }
+    }
+  }
+}
