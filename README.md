@@ -94,3 +94,61 @@ Next: refine the provisional boundaries with approved cases,
 then implement independent judges and the representative blind-feedback loop.
 Media processing, link resolution, model cost accounting and persistence of
 evaluation telemetry are intentionally not implemented.
+
+
+## Offline prompt optimization (DSPy GEPA)
+
+DSPy is an optional development dependency, never used by the API or worker.
+GEPA mutates only the selected channel's prompt; student rollouts call the
+existing AnalysisEngine and OpenAI Responses provider, with the exact
+model-facing JSON and decision schema. There are no few-shot demonstrations.
+The separate reflection LM receives the synthetic/de-identified training
+conversations, decisions and evaluation feedback; only use approved inputs.
+Caching and DSPy LM history are disabled, and provider storage is disabled
+for student and reflection requests (not a zero-retention guarantee).
+
+```bash
+pip install -e '.[optimization]'
+set -a; source .env; set +a
+python -m experiments.optimization.run_gepa --channel private --dry-run
+python -m experiments.optimization.run_gepa --channel private --budget 150
+```
+
+Run per channel (`private` or `group`); if there are insufficient distinct
+families, the experiment refuses to split rather than leaking siblings.
+The deterministic split keeps contact/context variants, legacy SC01
+siblings, and ET01 mirrors together. Validation is used for selection,
+not an independent test. Optional `--reflection-model` (or
+`OPENAI_REFLECTION_MODEL`) defaults to the same configured model.
+The GEPA budget is approximate, excluding reflection and the two full
+selected-channel Gold passes. For 56 private examples, a budget of 150
+means roughly 262 student calls plus reflection.
+
+The search metric is binary decision correctness. Evidence feedback is
+recorded separately. After the search, baseline and candidate are run on
+every selected-channel Gold variant, producing confusion counts and
+per-case decision/evidence comparisons. The candidate is rejected for
+operational errors, new FNs, increased FN/FP counts, reduced evidence-pass
+count, or lack of FP improvement on Gold. Correlated variants are not
+independent production samples.
+
+Artifacts (`baseline.txt`, `candidate.txt`, `report.json`) are written to
+an ignored local directory; use `--output experiments/optimization/runs/second`
+for a new run. Candidate instructions can contain conversation excerpts:
+review them, and do not commit raw optimization artifacts.
+
+For a separate approved, de-identified held-out set, pass
+`--heldout /path/to/heldout`. It is evaluated only after selection.
+Identical inputs and overlapping family IDs are rejected; the owner must
+also verify that different IDs do not encode the same underlying events.
+Without a held-out set, the candidate remains provisional. A passing
+report is not deployment approval. No prompt is installed automatically.
+Before installing any candidate, run the full Gold regression, including
+the unchanged channels, and obtain an independent held-out result and
+human approval. For manual candidate replay:
+
+```bash
+python experiments/run.py experiments/cases/private \
+  --prompt experiments/optimization/runs/candidate/candidate.txt
+python experiments/run.py experiments/cases/group
+```

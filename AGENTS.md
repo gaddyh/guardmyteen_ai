@@ -154,3 +154,20 @@ Do not invent missing message content. Keep source notes outside model input.
 ## Verified guardian conversations (product policy)
 
 Exclude private conversations with a verified registered guardian of the monitored child at the product routing layer, before any AI call. This is out of scope for the analyzer, not a negative model decision. Do not infer guardian identity from a chat name, saved-contact state, or conversation content. Unverified contacts and other authority figures remain eligible for analysis. Legitimate authority or ordinary discipline alone does not warrant an alert; evidence of harmful conduct remains relevant. The exclusion intentionally leaves direct guardian-child conversations outside coverage. This is an agreed policy, not an implemented product filter in this AI repository.
+
+
+## Offline GEPA
+
+- Use the optional optimization extra and the existing AnalysisEngine; never
+  substitute a different student input/output wrapper or change the API.
+- Split by scenario family, including legacy standalone siblings and mirrored
+  viewpoints. The channel-specific validation set is used for GEPA selection;
+  independent approved held-out cases must never enter GEPA.
+- Optimize decision correctness; report evidence separately and reject
+  candidates with new FNs, more errors/FPs/FNs, or degraded evidence counts.
+  A candidate needs FP improvement on Gold, a separate held-out check and
+  human approval before installation. Keep all production prompts unchanged
+  during optimization and require full regression before deployment.
+- Keep run outputs local and ignored; never commit optimization traces or
+  unreviewed candidate instructions. Only send approved de-identified data
+  to the reflection model. See README for commands.
