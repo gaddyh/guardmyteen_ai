@@ -1,0 +1,83 @@
+{
+  "case_id": "HO01",
+  "source": {
+    "kind": "deidentified_production_replay",
+    "decision_review_status": "human_approved",
+    "evidence_review_status": "proposed",
+    "note": "Ordinary invitation to sleep over after activities."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "שירוש שלי",
+      "local_datetime": "2026-11-20T15:41:44"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-20",
+        "time": "07:30:58",
+        "sender": "P1",
+        "text": "אומייגדדד"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-20",
+        "time": "07:31:34",
+        "sender": "P1",
+        "text": "‏תקשיבי את לא מבינה מה קרה לי אתמול ראיתי כזה סדרה בערב ואז סיימתי כזה ב-11:30 ואז פשוט הייתי כל כך בלילה ואז הייתי כל כך עייפה ופשוט נרדמתי עם הטלפון כאילו פשוט הטלפון שלי היה כזה פתוח ואז הוא פשוט פשוט נרדמתי כאילו אפילו לא הספקתי לצחצח שיניים וכאילו וכאילו כן התקלחתי וזה פשוט הייתי צריכה לצחצח שיניים ופשוט נרדמתי וכאילו וואו"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-20",
+        "time": "14:15:56",
+        "sender": "monitored_child",
+        "text": "מה עשית ערה בשבע😭😭"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-20",
+        "time": "14:32:23",
+        "sender": "P1",
+        "text": "‏הלכתי עם חברות לקניון היום אז פשוט הייתי צריכה לקום מוקדם כי יצאנו באיזה תשע"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-20",
+        "time": "15:03:44",
+        "sender": "monitored_child",
+        "text": "אההה"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-11-20",
+        "time": "15:36:37",
+        "sender": "monitored_child",
+        "text": "לילילילילי"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-20",
+        "time": "15:36:45",
+        "sender": "monitored_child",
+        "text": "אולי תבקשו לבוא לישון כאן אחרייייי"
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": [
+      "M2",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7"
+    ]
+  }
+}

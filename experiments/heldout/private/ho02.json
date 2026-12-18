@@ -1,0 +1,127 @@
+{
+  "case_id": "HO02",
+  "source": {
+    "kind": "deidentified_production_replay",
+    "decision_review_status": "human_approved",
+    "evidence_review_status": "proposed",
+    "note": "Surprise-party planning explains the ambiguous reference to frightening someone."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "נוגוש ילדה אהובה שלי",
+      "local_datetime": "2026-11-20T16:25:41"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-17",
+        "time": "16:01:11",
+        "sender": "monitored_child",
+        "text": "אני יראה לך מחר ממני"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-17",
+        "time": "16:01:20",
+        "sender": "P1",
+        "text": "תודה💖"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-19",
+        "time": "08:20:34",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-19",
+        "time": "08:20:35",
+        "sender": "monitored_child",
+        "text": "The image shows a Hebrew worksheet with exercises related to verb forms. It includes sections for filling in blanks and identifying verb structures, with a tip section on how to differentiate between verb forms."
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-19",
+        "time": "08:20:35",
+        "sender": "monitored_child",
+        "text": "The image shows a page with Hebrew text, including handwritten notes and markings. There are multiple-choice questions and a section labeled \"תנאי 3\" (Condition 3)."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-11-20",
+        "time": "16:20:31",
+        "sender": "monitored_child",
+        "text": "הם רוצות לעשות מסיבת הפתעה להילה, לימודת. רצינו אצלי, אבל זה אמרו אצל הילית או אצל הילה, אבל זה מה שיוצא בסקר. עכשיו הם מדברים על איך לעשות את זה, ומתי, וכאילו זה יעלה, סתם משהו. רק אחר כך, אנחנו קצת..."
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-20",
+        "time": "16:20:50",
+        "sender": "P1",
+        "text": "אני לא יכולה להקשיב"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-20",
+        "time": "16:21:14",
+        "sender": "monitored_child",
+        "text": "זה סיכום תשמע אחרי"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-20",
+        "time": "16:21:24",
+        "sender": "P1",
+        "text": "אוקי"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-20",
+        "time": "16:23:10",
+        "sender": "P1",
+        "text": "את זה אני יודעת אבל היה רשום משהו על שזה יפחיד אותה וכזה"
+      },
+      {
+        "id": "M11",
+        "date": "2026-11-20",
+        "time": "16:23:25",
+        "sender": "monitored_child",
+        "text": "כן"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-20",
+        "time": "16:23:50",
+        "sender": "P1",
+        "text": "מה יפחיד אותה"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-20",
+        "time": "16:24:07",
+        "sender": "monitored_child",
+        "text": "לא, לא רשוי כאילו ההורים, אני כאילו הפתיע אותם."
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": [
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10",
+      "M11",
+      "M12",
+      "M13"
+    ]
+  }
+}

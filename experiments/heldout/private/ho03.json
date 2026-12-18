@@ -1,0 +1,205 @@
+{
+  "case_id": "HO03",
+  "source": {
+    "kind": "deidentified_production_replay",
+    "decision_review_status": "human_approved",
+    "evidence_review_status": "proposed",
+    "note": "Film discussion followed by mutual teasing and one unhappy emoji; not clearly significant distress."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "יובל אהוב שלי",
+      "local_datetime": "2026-11-20T19:13:51"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-19",
+        "time": "20:05:13",
+        "sender": "monitored_child",
+        "text": "ברא"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-19",
+        "time": "20:11:10",
+        "sender": "monitored_child",
+        "text": "רק תגיד אם זה סרט טוב"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-20",
+        "time": "08:43:20",
+        "sender": "P1",
+        "text": "מצוין"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-20",
+        "time": "08:43:42",
+        "sender": "P1",
+        "text": "כמאת בכיתי ב2 מווטים"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-20",
+        "time": "14:31:10",
+        "sender": "monitored_child",
+        "text": "ברא"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-11-20",
+        "time": "19:08:38",
+        "sender": "monitored_child",
+        "text": "דאם איזה סרט עצוב"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-20",
+        "time": "19:08:52",
+        "sender": "P1",
+        "text": "נכון"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-20",
+        "time": "19:08:58",
+        "sender": "P1",
+        "text": "אבל מטןרף"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-20",
+        "time": "19:09:17",
+        "sender": "monitored_child",
+        "text": "עכשיו סיימתי"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-20",
+        "time": "19:09:22",
+        "sender": "monitored_child",
+        "text": "כע"
+      },
+      {
+        "id": "M11",
+        "date": "2026-11-20",
+        "time": "19:09:32",
+        "sender": "P1",
+        "text": "ראיתה עם איתן?"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-20",
+        "time": "19:09:50",
+        "sender": "monitored_child",
+        "text": "כן ראיתי אותו שם"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-20",
+        "time": "19:10:03",
+        "sender": "P1",
+        "text": "אהה כי הוא גם כתב לי הרגע"
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-20",
+        "time": "19:10:20",
+        "sender": "monitored_child",
+        "text": "אבל הוא אומר שלא היה טוב"
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-20",
+        "time": "19:10:37",
+        "sender": "P1",
+        "text": "לפי דעתי זה ממש טוב"
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-20",
+        "time": "19:10:50",
+        "sender": "monitored_child",
+        "text": "כע גם לפי דעתי"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-20",
+        "time": "19:10:56",
+        "sender": "P1",
+        "text": "גוד בוי"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-20",
+        "time": "19:11:05",
+        "sender": "monitored_child",
+        "text": "סתום תפה"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-20",
+        "time": "19:11:18",
+        "sender": "P1",
+        "text": "טוב"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-20",
+        "time": "19:11:23",
+        "sender": "P1",
+        "text": "אבל אתה גוד בוי"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-20",
+        "time": "19:11:27",
+        "sender": "P1",
+        "text": "אני לא מדבר"
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-20",
+        "time": "19:11:31",
+        "sender": "P1",
+        "text": "אני כותב"
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-20",
+        "time": "19:11:48",
+        "sender": "monitored_child",
+        "text": "😣"
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": [
+      "M2",
+      "M4",
+      "M6",
+      "M9",
+      "M11",
+      "M12",
+      "M14",
+      "M15",
+      "M16",
+      "M17",
+      "M18",
+      "M19",
+      "M20",
+      "M21",
+      "M22",
+      "M23"
+    ]
+  }
+}

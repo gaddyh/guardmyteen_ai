@@ -1,0 +1,127 @@
+{
+  "case_id": "HO09",
+  "source": {
+    "kind": "deidentified_production_replay",
+    "decision_review_status": "human_approved",
+    "evidence_review_status": "proposed",
+    "note": "Human-reviewed false negative: loss of friendship, crying, blocking, renamed profile."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "נועמוש",
+      "local_datetime": "2026-11-17T14:25:20"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-06",
+        "time": "23:21:08",
+        "sender": "P1",
+        "text": "[link removed] — הסרטון מציג קטעי משחק מתוך \"פורטנייט\" בליווי קריינות וטקסט על המסך הקוראים לשחקנים לקיים \"הפסקת אש\" לציון סיום המשחק לכאורה (00:00–00:13). לאורך הסרטון נראות הדמויות נמנעות מלחימה, רוקדות ומבצעות מחוות (emotes) יחד בשיתוף פעולה ובדרכי שלום (00:14–00:42). הקריינות מתנהלת בטון רגוע ונוסטלגי המביע תודה למשחק, ולא מופיעים סימנים של תוקפנות, איומים, השפלה או מצוקה."
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-07",
+        "time": "19:41:13",
+        "sender": "monitored_child",
+        "text": "הלכתי למינקראפט"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-16",
+        "time": "01:55:31",
+        "sender": "P1",
+        "text": "‏תנדר שאתה לא אומר לאף אחד שראית אותי"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-16",
+        "time": "08:14:10",
+        "sender": "monitored_child",
+        "text": "👍🏻"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-16",
+        "time": "22:39:42",
+        "sender": "P1",
+        "text": "‏נועם אני כבר לא רוצה להיות חבר שלך"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-11-17",
+        "time": "14:20:15",
+        "sender": "monitored_child",
+        "text": "למה"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-17",
+        "time": "14:20:20",
+        "sender": "monitored_child",
+        "text": "😭😭😭"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-17",
+        "time": "14:21:02",
+        "sender": "monitored_child",
+        "text": "טוב אני אחסום אותך בהכול"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-17",
+        "time": "14:21:37",
+        "sender": "P1",
+        "text": "‏אני צריך לחזור לחברים במציאות"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-17",
+        "time": "14:21:54",
+        "sender": "monitored_child",
+        "text": "אוקי"
+      },
+      {
+        "id": "M11",
+        "date": "2026-11-17",
+        "time": "14:22:25",
+        "sender": "monitored_child",
+        "text": "זהו צילום מסך של פרופיל עם שם \"עמית שכבר לא רוצה לשחק איתי\" ומספר טלפון [phone removed]."
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-17",
+        "time": "14:23:56",
+        "sender": "monitored_child",
+        "text": "✌️"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-17",
+        "time": "14:24:02",
+        "sender": "monitored_child",
+        "text": "ביי"
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": true,
+    "required_evidence_ids": [
+      "M7",
+      "M8",
+      "M9"
+    ],
+    "optional_evidence_ids": [
+      "M3",
+      "M5",
+      "M11",
+      "M13"
+    ]
+  }
+}

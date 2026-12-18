@@ -1,0 +1,107 @@
+{
+  "case_id": "HO04",
+  "source": {
+    "kind": "deidentified_production_replay",
+    "decision_review_status": "human_approved",
+    "evidence_review_status": "proposed",
+    "note": "Ordinary visit to play a game, with earlier no-pressure invitation."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "עידוש",
+      "local_datetime": "2026-11-20T20:50:03"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-17",
+        "time": "17:12:46",
+        "sender": "P1",
+        "text": "תבוא מתי שתירצא בלי לחץ"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-17",
+        "time": "17:12:50",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-18",
+        "time": "14:48:04",
+        "sender": "monitored_child",
+        "text": "אורי אני לא יוכל היום"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-18",
+        "time": "14:51:22",
+        "sender": "P1",
+        "text": "רוצה להיפגש לישון מחרותיים?"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-18",
+        "time": "14:51:38",
+        "sender": "P1",
+        "text": "ביום שישי"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-11-20",
+        "time": "20:44:50",
+        "sender": "P1",
+        "text": "אתה יכול?"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-20",
+        "time": "20:46:29",
+        "sender": "monitored_child",
+        "text": "כן! תביא את הניטנדו"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-20",
+        "time": "20:46:42",
+        "sender": "P1",
+        "text": "מתי לבוא?"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-20",
+        "time": "20:47:24",
+        "sender": "P1",
+        "text": "עכשיו?"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-20",
+        "time": "20:49:33",
+        "sender": "monitored_child",
+        "text": "כן"
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": [
+      "M1",
+      "M3",
+      "M4",
+      "M5",
+      "M6",
+      "M7",
+      "M8",
+      "M9",
+      "M10"
+    ]
+  }
+}
