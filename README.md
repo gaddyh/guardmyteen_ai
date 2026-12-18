@@ -166,6 +166,23 @@ locally in `experiments/optimization/runs/ambiguity_cd`. This compares the
 combined intervention, not the isolated contribution of each change.
 No production prompt or held-out cases are changed or used.
 
+### Independent held-out A/C comparison
+
+```bash
+python -m experiments.optimization.run_heldout --dry-run
+python -m experiments.optimization.run_heldout --repeats 3
+```
+
+The default folder is `experiments/heldout/private`, separate from Gold.
+A is the production baseline and C is the exact meaning-first prompt.
+The runner checks family and model-input overlap with private Gold, sends
+only held-out cases to the model, displays every held-out reason, and
+stores separate Gold and held-out fingerprints. Pending labels are rejected.
+To use a private review directory, pass `--cases path/to/private`. An explicit
+`--provisional-labels` permits scoring the proposed labels in a temporary
+copy for review only; the report cannot pass the safety gate in this mode.
+Never use held-out outcomes to tune a prompt; no deployment is automatic.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.

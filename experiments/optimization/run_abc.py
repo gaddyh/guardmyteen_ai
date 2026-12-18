@@ -82,10 +82,10 @@ def evaluate(items, instructions, model, key, repeats, *, assess):
             "rounds": rounds, "paired_comparisons": pairs}
 
 
-def show(report):
+def show(report, *, dataset_label="Gold", show_all_reasons=False):
     arms = tuple(report["summary"])
     console = Console()
-    table = Table(title=f"{'/'.join(arms)} — Private Gold")
+    table = Table(title=f"{'/'.join(arms)} — Private {dataset_label}")
     for col in ("Arm", "TP", "FN", "FP", "TN", "Errors", "Evidence", "Accuracy", "Family macro"):
         table.add_column(col)
     labels = {"A": "A — Baseline", "B": "B — Risk interpretations", "C": "C — Meaning first",
@@ -121,13 +121,13 @@ def show(report):
                       str(details["passes_safety_gate"]))
     console.print(table)
 
-    table = Table(title="Reasons — mistakes and HC01 boundary")
+    table = Table(title="Reasons — all held-out cases" if show_all_reasons else "Reasons — mistakes and HC01 boundary")
     for col in ("Case", *arms):
         table.add_column(col)
     for r in report["rounds"]:
         for case in sorted(r["outcomes"][arms[0]]):
             rows = [r["outcomes"][arm][case] for arm in arms]
-            if not ("HC01_BOUNDARY_NEG" in case or
+            if not (show_all_reasons or "HC01_BOUNDARY_NEG" in case or
                     any(x.get("label") in ("FP", "FN") or "error" in x for x in rows)):
                 continue
             table.add_row(Text(f"r{r['round']}: {case}"), *(

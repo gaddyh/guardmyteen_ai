@@ -188,6 +188,11 @@ Exclude private conversations with a verified registered guardian of the monitor
   ambiguity instructions plus the notification-threshold question).
   Keep C unchanged and label D as a combined intervention; isolate individual
   changes later if warranted. Use the same Gold and binary schema.
+  Run `experiments.optimization.run_heldout` only after freezing A/C. Keep
+  held-out data outside `experiments/cases`, require privacy review before
+  public commits and human-approved decisions for release evaluation.
+  Provisional labels are explicitly marked and cannot pass a safety gate.
+  Never use held-out results for prompt tuning.
   Default to three repetitions; quick single-repeat runs are exploratory.
   Alternate arm order, report per-round and family-macro accuracy alongside
   variant confusion counts, and never use held-out to tune.
