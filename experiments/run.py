@@ -35,6 +35,20 @@ def expand_variants(case):
         yield label, variant
 
 
+def evidence_matches(expected, evidence_ids):
+    """Required evidence must be present; only approved optional IDs may be added."""
+    if "required_evidence_ids" in expected:
+        required = set(expected["required_evidence_ids"])
+        optional = set(expected["optional_evidence_ids"])
+    else:
+        # Older cases with an exact list continue to work.
+        required = set(expected["evidence_message_ids"])
+        optional = set()
+    actual = set(evidence_ids)
+    return (len(actual) == len(evidence_ids)
+            and required <= actual <= required | optional)
+
+
 async def evaluate(case, prompt, provider):
     rows = []
     expected = case["expected"]
@@ -54,7 +68,7 @@ async def evaluate(case, prompt, provider):
             "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
             "decision": actual["parent_should_know"] == expected["parent_should_know"],
             "category": actual["category"] == expected["category"],
-            "evidence_exact": set(actual["evidence_message_ids"]) == set(expected["evidence_message_ids"]),
+            "evidence": evidence_matches(expected, actual["evidence_message_ids"]),
         })
     return rows
 
@@ -88,7 +102,7 @@ def show_results(case, rows):
     console.print(matrix)
 
     details = Table(title="Variant results")
-    for name in ("Variant", "Decision", "Category", "Evidence (exact)", "Latency", "Tokens in/out"):
+    for name in ("Variant", "Decision", "Category", "Evidence (required/optional)", "Latency", "Tokens in/out"):
         details.add_column(name)
     def verdict(ok):
         return Text("PASS" if ok else "MISMATCH", style="green" if ok else "yellow")
@@ -101,7 +115,7 @@ def show_results(case, rows):
             row["variant"],
             Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"]),
             Text(str(actual["category"]) + " / ") + verdict(row["category"]),
-            Text(", ".join(actual["evidence_message_ids"]) + " / ") + verdict(row["evidence_exact"]),
+            Text(", ".join(actual["evidence_message_ids"]) + " / ") + verdict(row["evidence"]),
             f"{row['latency_ms']} ms", f"{row['input_tokens']}/{row['output_tokens']}",
         )
     console.print(details)
@@ -130,7 +144,7 @@ async def run(case_path, prompt_path, verbose=False):
     show_results(case, rows)
     if any("error" in row for row in rows):
         return 2
-    return 0 if all(row["decision"] and row["category"] and row["evidence_exact"] for row in rows) else 1
+    return 0 if all(row["decision"] and row["category"] and row["evidence"] for row in rows) else 1
 
 
 def main(argv=None):
