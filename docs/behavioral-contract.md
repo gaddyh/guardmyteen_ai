@@ -6,6 +6,10 @@ supports interpretation, not a new alert for an old event alone. A false
 decision means no actionable evidence was found in the supplied window, not
 a guarantee of safety. Operational errors are not false decisions.
 
+## Product-side guardian exclusion (agreed policy)
+
+Private conversations between the monitored child and a verified registered guardian of that child are excluded from analysis by product-side routing, not categorized as negative model results. Identity must be verified by product account/identity mapping, not guessed from names or message content. Other authority figures and unverified contacts remain eligible for analysis; ordinary school discipline or legitimate parental-like authority alone is not enough to warrant an alert. The exclusion is a deliberate coverage limitation: harmful exchanges within excluded guardian chats will not be detected by this analyzer. This policy is documented here for future product implementation; no routing code or API change is included.
+
 ## Channel scope and category boundaries (taxonomy v2)
 
 Categories describe scenario families for dataset coverage, not model inputs, outputs, or alert thresholds. The seven agreed dataset categories are:

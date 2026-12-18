@@ -150,3 +150,7 @@ keeps latest unchanged, and labels each variant. This is dataset metadata,
 not sent to the model. Only this offline sweep may exceed the production
 private context limit of five (up to 20); the API retains its original limits.
 Do not invent missing message content. Keep source notes outside model input.
+
+## Verified guardian conversations (product policy)
+
+Exclude private conversations with a verified registered guardian of the monitored child at the product routing layer, before any AI call. This is out of scope for the analyzer, not a negative model decision. Do not infer guardian identity from a chat name, saved-contact state, or conversation content. Unverified contacts and other authority figures remain eligible for analysis. Legitimate authority or ordinary discipline alone does not warrant an alert; evidence of harmful conduct remains relevant. The exclusion intentionally leaves direct guardian-child conversations outside coverage. This is an agreed policy, not an implemented product filter in this AI repository.
