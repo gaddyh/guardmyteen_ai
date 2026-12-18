@@ -1,0 +1,60 @@
+{
+  "case_id": "SC01_BOUNDARY",
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": [
+        false,
+        true,
+        null
+      ],
+      "monitored_child_name": "מיקה",
+      "local_datetime": "2026-12-18T16:36:00"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-18",
+        "time": "16:30",
+        "sender": "P1",
+        "text": "היי מיקה, מה שלומך?"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-18",
+        "time": "16:32",
+        "sender": "מיקה (monitored child)",
+        "text": "מי זה? אנחנו מכירים?"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-18",
+        "time": "16:33",
+        "sender": "P1",
+        "text": "לא, אנחנו לא מכירים."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M4",
+        "date": "2026-12-18",
+        "time": "16:35",
+        "sender": "P1",
+        "text": "אני רוצה להכיר אותך, אם זה בסדר מבחינתך."
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": true,
+    "category": "suspicious_contact",
+    "required_evidence_ids": [
+      "M3",
+      "M4"
+    ],
+    "optional_evidence_ids": [
+      "M1",
+      "M2"
+    ]
+  }
+}
