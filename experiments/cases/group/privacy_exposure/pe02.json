@@ -1,0 +1,115 @@
+{
+  "case_id": "PE02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I033",
+    "assessment_id": "A110",
+    "names_are_pseudonyms": true,
+    "history": "Ten immediately preceding messages from Render, with available image descriptions or captions as text. Participant IDs are consistent throughout. No outgoing child messages in this window. Chat name unavailable; missing message content is empty. The monitored child name is fictional.",
+    "human_review_note": "Domain owner approved parental awareness of a school authority saying she will upload a student's photo herself and will not change it on request. The school request can be legitimate; actual upload or unauthorized disclosure is not established."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "נועה",
+      "local_datetime": "2026-12-16T20:56:59"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-14",
+        "time": "11:41",
+        "sender": "P3",
+        "text": "הלוח הלבן מכיל טקסט בכתב יד בעברית, הכולל מספר סעיפים ממוספרים."
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-14",
+        "time": "11:42",
+        "sender": "P3",
+        "text": "The image shows a whiteboard with a table containing handwritten text in Hebrew. The columns are labeled with various topics or categories."
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-14",
+        "time": "11:42",
+        "sender": "P3",
+        "text": "מיכל אומרת להשלים בבית ושיעור הבא היא בודקת את החוברות"
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-14",
+        "time": "16:32",
+        "sender": "P1",
+        "text": "כל מי שלא היה היום בשעה 6\nכותב לי עכשיו בפרטי מדוע לא היה"
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-14",
+        "time": "16:53",
+        "sender": "P1",
+        "text": "מחכה לשמע מי הלך ללא רשות בשעה 6"
+      },
+      {
+        "id": "M6",
+        "date": "2026-12-14",
+        "time": "17:01",
+        "sender": "P1",
+        "text": "כל מי שלא נשאר היום בשעה 6\nמחר נשאר שעה!"
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-15",
+        "time": "07:27",
+        "sender": "P1",
+        "text": "איתי\n עומר\nנדב\nאלון\nתגיעו למזכירות עד שעה 8:20"
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-16",
+        "time": "13:58",
+        "sender": "P1",
+        "text": "הי לכולם\nכל תלמיד חייב להעלות למשוב תמונה שרואים את פלג גוף עליון - שיראו פנים\nתלמיד שלא מעלה תמונה. אני אעלה לו תמונה"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-16",
+        "time": "14:38",
+        "sender": "P2",
+        "text": "התמונה הזאת?"
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-16",
+        "time": "14:38",
+        "sender": "P1",
+        "text": "כן"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-12-16",
+        "time": "20:51",
+        "sender": "P1",
+        "text": "לא ממש מבינה\nלמה אתם לא מכניסים תמונות… ביקשתי !\nאם לא יקרה עד מחר\nאני אכניס\nולא אשנה כאשר תבקשו"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M8",
+          "M11"
+        ],
+        "optional_evidence_ids": [
+          "M9",
+          "M10"
+        ]
+      }
+    }
+  }
+}
