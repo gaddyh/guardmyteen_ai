@@ -61,7 +61,11 @@ Name matches in text alone are not sufficient evidence of identity. Keep context
 
 One binary decision, one primary category (null when false), concise reason,
 and evidence message IDs. No confidence, severity, or uncertainty field.
-Positive evidence must include a latest message; negative evidence is empty.
+Positive evidence must include a latest message; the current production API
+expects empty negative evidence. In playground evaluation, an explicitly
+approved optional evidence ID may also be cited on a negative decision when
+it explains why an apparent concern was resolved (e.g. SC01_NEG M4). Empty
+evidence remains valid for that case; unrelated IDs are not accepted.
 Category must belong to the requested channel. Operational failures remain
 separate errors.
 
