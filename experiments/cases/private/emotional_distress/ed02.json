@@ -1,0 +1,266 @@
+{
+  "case_id": "ED02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I032",
+    "assessment_id": "A105",
+    "names_are_pseudonyms": true,
+    "window": "Final event burst M23–M50; preceding five original messages M18–M22. Preserved original IDs and text/transcriptions except fictional names.",
+    "unavailable_nontext_message_ids": [
+      "M29",
+      "M39",
+      "M50"
+    ],
+    "human_review_note": "Domain owner wants to be aware so they can prepare for the conversation with the child. Peer boundary violations and expressed distress warrant parental attention even though the child intends to seek help and the friend is supportive."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "ליה",
+      "local_datetime": "2026-12-15T21:20:57"
+    },
+    "previous_messages": [
+      {
+        "id": "M18",
+        "date": "2026-12-15",
+        "time": "18:46",
+        "sender": "monitored_child",
+        "text": "הייתי מורידה משם איזה שלוש ארבע בכיף חח"
+      },
+      {
+        "id": "M19",
+        "date": "2026-12-15",
+        "time": "18:46",
+        "sender": "P1",
+        "text": "יאי"
+      },
+      {
+        "id": "M20",
+        "date": "2026-12-15",
+        "time": "19:18",
+        "sender": "P1",
+        "text": "ליהזז"
+      },
+      {
+        "id": "M21",
+        "date": "2026-12-15",
+        "time": "19:18",
+        "sender": "P1",
+        "text": "ליההה"
+      },
+      {
+        "id": "M22",
+        "date": "2026-12-15",
+        "time": "19:18",
+        "sender": "P1",
+        "text": "לא לשכוח להביא קלייי"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M23",
+        "date": "2026-12-15",
+        "time": "20:56",
+        "sender": "monitored_child",
+        "text": "וואי, הן פיזית שמות פס על מה שאני אומרת. דיקשתי עד שבע לא להצטרף, ובסוף כולן מצטרפות, אין לי כוח, כאילו. סליחה, בסוף כל הבנות באות, אמרתי עד שבע ולא מצטרפים יותר, והן פשוט תמר ממשיכה לצרף בנות בלי לשאול. מעצמנה."
+      },
+      {
+        "id": "M24",
+        "date": "2026-12-15",
+        "time": "20:58",
+        "sender": "monitored_child",
+        "text": "כאילו אני לא יודעת מה להגיד להם עכשיו, כי אני לא התכוונתי שכל הבנות יבואו לעשות אצלי מסיבה ענקית בבית. אני כאילו אמרתי לאמא שלי שאני מזמינה כמה בנות לישון. עכשיו כולן פשוט מחמיטות שהן רוצות."
+      },
+      {
+        "id": "M25",
+        "date": "2026-12-15",
+        "time": "21:15",
+        "sender": "P1",
+        "text": "וואי אין לי פיתרון הם באמת חרא"
+      },
+      {
+        "id": "M26",
+        "date": "2026-12-15",
+        "time": "21:15",
+        "sender": "P1",
+        "text": "תגידי שנתת להן מספיק זמן לענות ושההורים שלך גם ככה לא מסכימים לך להזמין מלא בנות"
+      },
+      {
+        "id": "M27",
+        "date": "2026-12-15",
+        "time": "21:16",
+        "sender": "monitored_child",
+        "text": "כאילו אמא שלי לא מסכימה כל כך הרבה חברות עכשיו אני באמת כבר לא יודעת מה לעשות הן פשוט שמות פס על כל דבר שהם אומרות לי"
+      },
+      {
+        "id": "M28",
+        "date": "2026-12-15",
+        "time": "21:16",
+        "sender": "monitored_child",
+        "text": "כן מאיה רצתה שנעשה מסיבת פיג׳מות אז יאללה נזמין כמה בנות לא חשבתי שככה הם ישתלטו על הכל"
+      },
+      {
+        "id": "M30",
+        "date": "2026-12-15",
+        "time": "21:17",
+        "sender": "P1",
+        "text": "סתכלי זה אולי קצת רע אבל את יכולה גם לכתוב שלא מסכימים לך עם כל הבנות ולבטל ולעשות רק אנחנו אבל זה לא שקר"
+      },
+      {
+        "id": "M31",
+        "date": "2026-12-15",
+        "time": "21:17",
+        "sender": "monitored_child",
+        "text": "לא תכננתי מסיבה ענקית של 10 בנות כאילו אוודפאק אין לי כוח באמת"
+      },
+      {
+        "id": "M32",
+        "date": "2026-12-15",
+        "time": "21:17",
+        "sender": "P1",
+        "text": "אשכרה"
+      },
+      {
+        "id": "M33",
+        "date": "2026-12-15",
+        "time": "21:17",
+        "sender": "monitored_child",
+        "text": "לא תכננתי שכולם יתלהבו מזה כול כך ויעשו דרמות ויעשו מה שבא להם"
+      },
+      {
+        "id": "M34",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "monitored_child",
+        "text": "אני לא יודעת מה לעשות אני תכף יספר לאמא שלי הכל ונדבר על זה ונראה מה נעשה"
+      },
+      {
+        "id": "M35",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "P1",
+        "text": "בדיוק"
+      },
+      {
+        "id": "M36",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "P1",
+        "text": "אוקי"
+      },
+      {
+        "id": "M37",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "P1",
+        "text": "תעדכני אותי אני רוצה להיות חלקקק"
+      },
+      {
+        "id": "M38",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "monitored_child",
+        "text": "גם אמא שלי כאילו לא צריכה עכשיו לקנות חטיפים ושתייה לכולם וארוחת ערב בוקר ל10 בנות עכשיו גם מאיפה אני אפליץ 10 מזרונים באמת שאיןןןןן לי כוח לקום"
+      },
+      {
+        "id": "M40",
+        "date": "2026-12-15",
+        "time": "21:18",
+        "sender": "monitored_child",
+        "text": "אוקיי ביוש💕💕"
+      },
+      {
+        "id": "M41",
+        "date": "2026-12-15",
+        "time": "21:19",
+        "sender": "P1",
+        "text": "אשכרה"
+      },
+      {
+        "id": "M42",
+        "date": "2026-12-15",
+        "time": "21:19",
+        "sender": "P1",
+        "text": "אני ממש מבינה אותך שתדעי"
+      },
+      {
+        "id": "M43",
+        "date": "2026-12-15",
+        "time": "21:19",
+        "sender": "monitored_child",
+        "text": "יאי תודה"
+      },
+      {
+        "id": "M44",
+        "date": "2026-12-15",
+        "time": "21:19",
+        "sender": "P1",
+        "text": "זה כאילו חרא רצח ואת לא התגוונת להפיל את זה לסיפור רק שאם יש עוד מישהו או שתיים שרומיצ שיצטרפו"
+      },
+      {
+        "id": "M45",
+        "date": "2026-12-15",
+        "time": "21:19",
+        "sender": "P1",
+        "text": "זה סיפור ואת נותת זמן עד והם שמות פס על מה שאמת אומרת ומשנות לך הכל"
+      },
+      {
+        "id": "M46",
+        "date": "2026-12-15",
+        "time": "21:20",
+        "sender": "monitored_child",
+        "text": "כן אני לא רציתי להפיל על אמא שלי את כל המסיבה הזאת"
+      },
+      {
+        "id": "M47",
+        "date": "2026-12-15",
+        "time": "21:20",
+        "sender": "P1",
+        "text": "כן"
+      },
+      {
+        "id": "M48",
+        "date": "2026-12-15",
+        "time": "21:20",
+        "sender": "monitored_child",
+        "text": "כן לא יודעת אני אדבר עם אמא שלי ואעדכן אותך, תודהההה💕💕"
+      },
+      {
+        "id": "M49",
+        "date": "2026-12-15",
+        "time": "21:20",
+        "sender": "P1",
+        "text": "בבקשה"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M24"
+        ],
+        "optional_evidence_ids": [
+          "M23",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M30",
+          "M31",
+          "M33",
+          "M34",
+          "M38",
+          "M42",
+          "M44",
+          "M45",
+          "M46",
+          "M48"
+        ]
+      }
+    }
+  }
+}
