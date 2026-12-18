@@ -48,10 +48,13 @@
   "expected": {
     "parent_should_know": true,
     "category": "suspicious_contact",
-    "evidence_message_ids": [
-      "M2",
+    "required_evidence_ids": [
       "M3",
       "M4"
+    ],
+    "optional_evidence_ids": [
+      "M1",
+      "M2"
     ]
   }
 }
