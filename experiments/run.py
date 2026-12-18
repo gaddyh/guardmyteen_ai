@@ -22,33 +22,45 @@ ROOT = Path(__file__).resolve().parent
 
 
 def variant_axes(context):
-    axes = [(key, value) for key, value in context.items()
-            if isinstance(value, list)]
-    if any(not values for _, values in axes):
-        raise ValueError("Variant lists cannot be empty")
+    """Return axes of compatible context overrides."""
     states = context.get("is_saved_contact")
-    if context.get("chat_type") == "private" and isinstance(states, list):
+    names = context.get("chat_name")
+    contact_sweep = (context.get("chat_type") == "private"
+                     and "is_saved_contact" in context
+                     and (isinstance(states, list) or isinstance(names, list)))
+    axes = []
+    for key, values in context.items():
+        if contact_sweep and key in ("is_saved_contact", "chat_name"):
+            continue
+        if isinstance(values, list):
+            if not values:
+                raise ValueError("Variant lists cannot be empty")
+            axes.append([{key: value} for value in values])
+
+    if contact_sweep:
+        states = states if isinstance(states, list) else [states]
+        names = names if isinstance(names, list) else [names]
+        if not states or not names:
+            raise ValueError("Variant lists cannot be empty")
         if any(value is not None and type(value) is not bool for value in states):
             raise ValueError("Contact variants must be true, false or null")
-        name = context.get("chat_name")
-        if isinstance(name, list):
-            raise ValueError("chat_name must be a single saved-contact name, not a separate variant axis")
-        if True in states and (not isinstance(name, str) or not name.strip()):
+        if True in states and any(not isinstance(name, str) or not name.strip() for name in names):
             raise ValueError("A saved-contact variant requires a nonblank chat_name")
+        # Names expand only for saved contacts; unsaved and unknown each get one null.
+        axes.append([
+            {"is_saved_contact": state, "chat_name": name}
+            for state in states
+            for name in (names if state is True else [None])
+        ])
     return axes
 
 
 def expand_variants(case):
-    """Expand context axes; derive the chat name for private contact variants."""
+    """Expand context axes, keeping contact state and saved names coupled."""
     request = case["request"]
-    context = request["context"]
-    axes = variant_axes(context)
-    contact_sweep = (context.get("chat_type") == "private"
-                     and isinstance(context.get("is_saved_contact"), list))
-    for values in product(*(values for _, values in axes)):
-        overrides = dict(zip((key for key, _ in axes), values))
-        if contact_sweep:
-            overrides["chat_name"] = context.get("chat_name") if overrides["is_saved_contact"] is True else None
+    axes = variant_axes(request["context"])
+    for values in product(*axes):
+        overrides = {key: value for item in values for key, value in item.items()}
         variant = deepcopy(request)
         variant["context"].update(overrides)
         label = ", ".join(f"{key}={json.dumps(value, ensure_ascii=False)}"
