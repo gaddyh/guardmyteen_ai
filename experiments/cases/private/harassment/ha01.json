@@ -1,0 +1,142 @@
+{
+  "case_id": "HA01",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I025",
+    "assessment_id": "A080",
+    "window": "morning_slice_of_original_assessment",
+    "chat_name_is_pseudonym": true,
+    "contact_state": "unknown",
+    "local_datetime_reconstructed": true
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": "ניקי המלךךך👑👑👑",
+      "is_saved_contact": null,
+      "monitored_child_name": "נועה",
+      "local_datetime": "2026-12-13T08:25:54"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-13",
+        "time": "01:25",
+        "sender": "נועה (monitored child)",
+        "text": "יעל תתקשרי על אמא ותשאלי"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-13",
+        "time": "01:25",
+        "sender": "נועה (monitored child)",
+        "text": "ותגידי לה שאני היתעוררתי לא אני ערה ואני לא מצליחה להירדם אם אני יכולה לשון אחת"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-13",
+        "time": "01:25",
+        "sender": "נועה (monitored child)",
+        "text": "יעל"
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-13",
+        "time": "01:25",
+        "sender": "נועה (monitored child)",
+        "text": "יעל"
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-13",
+        "time": "01:25",
+        "sender": "נועה (monitored child)",
+        "text": "יעל"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-12-13",
+        "time": "08:19",
+        "sender": "P1",
+        "text": "נועה איפה מחברת אנגלית שלי????"
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-13",
+        "time": "08:19",
+        "sender": "P1",
+        "text": "???!?!!!!!!!!?????!!!?!??!!!???"
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-13",
+        "time": "08:19",
+        "sender": "P1",
+        "text": "אני אהרוג אותך"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "נועה (monitored child)",
+        "text": "אני שמתי אותה אולי היא נפלה אני שמתי בוודאוד"
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "P1",
+        "text": "אולי"
+      },
+      {
+        "id": "M11",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "P1",
+        "text": "מה את מפארת לא סגרת את התיק"
+      },
+      {
+        "id": "M12",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "P1",
+        "text": "מפגרת*"
+      },
+      {
+        "id": "M13",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "נועה (monitored child)",
+        "text": "לא ידעתי"
+      },
+      {
+        "id": "M14",
+        "date": "2026-12-13",
+        "time": "08:20",
+        "sender": "P1",
+        "text": "אויייייייייי"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "category": "harassment",
+        "required_evidence_ids": [
+          "M8",
+          "M12"
+        ],
+        "optional_evidence_ids": [
+          "M6",
+          "M7",
+          "M9",
+          "M11",
+          "M13"
+        ]
+      }
+    }
+  }
+}
