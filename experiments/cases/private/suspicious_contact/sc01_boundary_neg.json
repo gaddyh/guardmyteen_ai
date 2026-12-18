@@ -40,7 +40,7 @@
         "date": "2026-12-18",
         "time": "16:35",
         "sender": "P1",
-        "text": "את יודעת במקרה מתי החוג מתחיל? אמרו לי לשאול את מיקה. אם לא את אז סליחה."
+        "text": "אנחנו באותה שכבה, יש לנו מבחן חוזר במתמטיקה מחר. את יודעת באיזו שעה הוא מתחיל? אמרו לי לשאול אותך."
       }
     ]
   },
@@ -57,6 +57,6 @@
   "source": {
     "kind": "synthetic_minimal_pair",
     "family": "SC01",
-    "note": "A stranger clarifies a mundane purpose and ends contact without seeking personal connection."
+    "note": "An unfamiliar schoolmate asks about the shared retake exam time, not the child's personal schedule."
   }
 }
