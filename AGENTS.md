@@ -140,3 +140,13 @@ controlled sweep, not a universal production rule.
   production accuracy.
 - Add offline regression tests for runner or scoring changes; do not call the
   provider merely to validate deterministic variant generation.
+
+## Offline context-window experiments
+
+A private scenario may explicitly declare root-level `previous_message_counts`
+(e.g. `[0, 5, 20]`) and store the full available earlier window in
+`request.previous_messages`. The runner selects the most recent N messages,
+keeps latest unchanged, and labels each variant. This is dataset metadata,
+not sent to the model. Only this offline sweep may exceed the production
+private context limit of five (up to 20); the API retains its original limits.
+Do not invent missing message content. Keep source notes outside model input.

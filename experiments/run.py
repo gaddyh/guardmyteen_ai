@@ -14,12 +14,24 @@ import os
 from pathlib import Path
 
 import httpx
+from pydantic import Field
 
-from guardmyteen_ai.contracts import AnalysisRequest
+from guardmyteen_ai.contracts import AnalysisRequest, Message, CONTEXT_LIMITS
 from guardmyteen_ai.engine import ANALYZERS, AnalysisEngine, model_input_json
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
 ROOT = Path(__file__).resolve().parent
+
+
+class ContextSweepRequest(AnalysisRequest):
+    """Explicit offline experiment only; the API retains its normal limits."""
+    context_limits = {**CONTEXT_LIMITS, "private": 20}
+    previous_messages: list[Message] = Field(default_factory=list, max_length=20)
+
+
+def validate_request(case, request):
+    contract = ContextSweepRequest if "previous_message_counts" in case else AnalysisRequest
+    return contract.model_validate({"request_id": case["case_id"], **request})
 
 
 DIALOGUE_VARIANTS = {"neg": False, "boundary_neg": False, "pos": True, "boundary_pos": True}
@@ -66,7 +78,10 @@ def expand_family(case):
                 and context_overrides["chat_type"] != request["context"]["chat_type"]):
             raise ValueError(f"{case_id}: channel cannot change within a family")
         request["context"].update(deepcopy(context_overrides))
-        yield {"case_id": case_id, "request": request, "expected": deepcopy(expected)}
+        expanded = {"case_id": case_id, "request": request, "expected": deepcopy(expected)}
+        if "previous_message_counts" in case:
+            expanded["previous_message_counts"] = deepcopy(case["previous_message_counts"])
+        yield expanded
 
 
 def variant_axes(context):
@@ -110,13 +125,26 @@ def expand_variants(case):
     """Expand context axes, keeping contact state and saved names coupled."""
     request = case["request"]
     axes = variant_axes(request["context"])
-    for values in product(*axes):
+    history = request.get("previous_messages", [])
+    counts = case.get("previous_message_counts")
+    if "previous_message_counts" in case:
+        if (request["context"]["chat_type"] != "private"
+                or not isinstance(counts, list) or not counts
+                or any(type(n) is not int or not 0 <= n <= min(20, len(history)) for n in counts)
+                or len(counts) != len(set(counts))):
+            raise ValueError("Invalid private context sweep: use unique counts within available history, up to 20")
+    else:
+        counts = [None]
+    for values, count in product(product(*axes), counts):
         overrides = {key: value for item in values for key, value in item.items()}
         variant = deepcopy(request)
         variant["context"].update(overrides)
-        label = ", ".join(f"{key}={json.dumps(value, ensure_ascii=False)}"
-                          for key, value in overrides.items()) or "base"
-        yield label, variant
+        labels = [f"{key}={json.dumps(value, ensure_ascii=False)}"
+                  for key, value in overrides.items()]
+        if count is not None:
+            variant["previous_messages"] = deepcopy(history[-count:] if count else [])
+            labels.append(f"previous_messages={count}")
+        yield ", ".join(labels) or "base", variant
 
 
 def evidence_matches(expected, evidence_ids):
@@ -138,7 +166,7 @@ async def evaluate(case, prompt, engine):
     expected = case["expected"]
     for label, request in expand_variants(case):
         try:
-            payload = AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
+            payload = validate_request(case, request)
             result = await engine.analyze(payload, prompt=prompt)
         except ProviderError as exc:
             rows.append({"variant": label, "error": str(exc)})
@@ -289,7 +317,7 @@ def load_cases(paths, prompt_path=None):
             # Validate variant axes before spending tokens.
             try:
                 for _, request in expand_variants(case):
-                    AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
+                    validate_request(case, request)
             except ValueError as exc:
                 raise SystemExit(f"{case['case_id']}: {exc}") from None
             loaded.append((case, prompt))
@@ -316,7 +344,7 @@ async def run(case_paths, prompt_path=None, verbose=False):
             if verbose:
                 print(case["case_id"] + "\nPROMPT:\n" + prompt)
                 for label, request in expand_variants(case):
-                    payload = AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
+                    payload = validate_request(case, request)
                     print(label + "\n" + model_input_json(payload))
             rows = await evaluate(case, prompt, engine)
             results.append((case, rows))

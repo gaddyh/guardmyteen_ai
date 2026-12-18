@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import ClassVar, Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Channel = Literal["private", "group", "newsletter"]
@@ -26,6 +26,7 @@ class Message(Contract):
 
 
 class AnalysisRequest(Contract):
+    context_limits: ClassVar[dict[str, int]] = CONTEXT_LIMITS
     request_id: str = Field(min_length=1, max_length=128)
     context: ChatContext
     previous_messages: list[Message] = Field(default_factory=list, max_length=10)
@@ -34,7 +35,7 @@ class AnalysisRequest(Contract):
     @model_validator(mode="after")
     def validate_window(self):
         ctx = self.context
-        if len(self.previous_messages) > CONTEXT_LIMITS[ctx.chat_type]:
+        if len(self.previous_messages) > self.context_limits[ctx.chat_type]:
             raise ValueError("Context exceeds channel limit")
         if not ctx.monitored_child_name.strip():
             raise ValueError("Monitored child name cannot be blank")

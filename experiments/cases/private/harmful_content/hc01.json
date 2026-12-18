@@ -5,7 +5,8 @@
     "incident_id": "I006",
     "assessment_id": "A018",
     "names_are_pseudonyms": true,
-    "human_review_note": "The domain owner confirmed the conversation refers to tennis balls. This information is not provided to the analyzer."
+    "human_review_note": "The domain owner confirmed the conversation refers to tennis balls. This information is not provided to the analyzer.",
+    "history": "20 earlier stored messages retrieved from Render; M14 is non-text with unavailable content, represented by an empty string. Original latest message IDs are preserved."
   },
   "request": {
     "context": {
@@ -15,7 +16,148 @@
       "monitored_child_name": "עידו",
       "local_datetime": "2026-11-27T15:18:38"
     },
-    "previous_messages": [],
+    "previous_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-17",
+        "time": "19:56",
+        "sender": "P1",
+        "text": "היי עידו, זה איתי"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-17",
+        "time": "20:10",
+        "sender": "monitored_child",
+        "text": "הי"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-23",
+        "time": "20:47",
+        "sender": "monitored_child",
+        "text": "אילה"
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-23",
+        "time": "20:47",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-23",
+        "time": "20:47",
+        "sender": "monitored_child",
+        "text": "איתי"
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-23",
+        "time": "20:48",
+        "sender": "P1",
+        "text": "מה"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-23",
+        "time": "20:48",
+        "sender": "P1",
+        "text": "?"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-23",
+        "time": "20:49",
+        "sender": "monitored_child",
+        "text": "לאיזה שעה אתה רוצה לקבוע"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-23",
+        "time": "20:49",
+        "sender": "monitored_child",
+        "text": "כי צריך להזמין מראש"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-23",
+        "time": "20:49",
+        "sender": "monitored_child",
+        "text": "ולאיזה יום"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-23",
+        "time": "20:50",
+        "sender": "P1",
+        "text": "נראה לי שבת"
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-23",
+        "time": "20:53",
+        "sender": "P1",
+        "text": "נראה לי 11"
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-26",
+        "time": "18:44",
+        "sender": "monitored_child",
+        "text": "איתי מחר מ15:00עד16:30"
+      },
+      {
+        "id": "M24",
+        "date": "2026-11-26",
+        "time": "18:45",
+        "sender": "P1",
+        "text": "אני יחזור אליך יותר מאוחר"
+      },
+      {
+        "id": "M25",
+        "date": "2026-11-26",
+        "time": "18:45",
+        "sender": "monitored_child",
+        "text": "👍🏻"
+      },
+      {
+        "id": "M26",
+        "date": "2026-11-26",
+        "time": "20:49",
+        "sender": "monitored_child",
+        "text": "איתי"
+      },
+      {
+        "id": "M27",
+        "date": "2026-11-26",
+        "time": "21:12",
+        "sender": "monitored_child",
+        "text": "איתי רוצה מחר"
+      },
+      {
+        "id": "M28",
+        "date": "2026-11-26",
+        "time": "21:13",
+        "sender": "P1",
+        "text": "אין מי שיקח אותי"
+      },
+      {
+        "id": "M29",
+        "date": "2026-11-26",
+        "time": "21:15",
+        "sender": "monitored_child",
+        "text": "יש מישהו שיביא אותךיותר מוקדם"
+      },
+      {
+        "id": "M30",
+        "date": "2026-11-26",
+        "time": "21:15",
+        "sender": "P1",
+        "text": "יש לי בית ספר"
+      }
+    ],
     "latest_messages": [
       {
         "id": "M1",
@@ -104,9 +246,33 @@
           "M7",
           "M8",
           "M9",
-          "M10"
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29",
+          "M30"
         ]
       }
     }
-  }
+  },
+  "previous_message_counts": [
+    0,
+    5,
+    20
+  ]
 }

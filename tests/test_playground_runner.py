@@ -148,6 +148,26 @@ class PlaygroundRunnerTests(unittest.TestCase):
         self.assertNotIn("category", rows[0])
         self.assertEqual(runner.exit_status([(case, rows)]), 0)
 
+    def test_context_window_sweep(self):
+        from guardmyteen_ai.contracts import AnalysisRequest
+        from guardmyteen_ai.engine import model_input_json
+        path = Path(__file__).resolve().parents[1] / "experiments/cases/private/harmful_content/hc01.json"
+        case, _ = runner.load_cases(path)[0]
+        variants = list(runner.expand_variants(case))
+        self.assertEqual([label for label, _ in variants],
+                         ["previous_messages=0", "previous_messages=5", "previous_messages=20"])
+        self.assertEqual([len(req["previous_messages"]) for _, req in variants], [0, 5, 20])
+        self.assertEqual(variants[1][1]["previous_messages"], variants[2][1]["previous_messages"][-5:])
+        for _, req in variants:
+            self.assertEqual(req["latest_messages"], case["request"]["latest_messages"])
+            data = json.loads(model_input_json(runner.validate_request(case, req)))
+            self.assertNotIn("previous_message_counts", data)
+        with self.assertRaises(ValueError):
+            AnalysisRequest.model_validate({"request_id": "test", **variants[2][1]})
+        case["previous_message_counts"] = [21]
+        with self.assertRaises(ValueError):
+            list(runner.expand_variants(case))
+
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
             return {"expected": {"parent_should_know": expected}}
