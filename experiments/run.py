@@ -21,6 +21,53 @@ from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 ROOT = Path(__file__).resolve().parent
 
 
+DIALOGUE_VARIANTS = {"neg": False, "boundary_neg": False, "pos": True, "boundary_pos": True}
+
+
+def expand_family(case):
+    """Turn a dialogue family into independent cases before context expansion."""
+    if "variants" not in case:
+        yield case
+        return
+    family_id = case["case_id"]
+    variants = case["variants"]
+    if not isinstance(variants, dict) or not variants:
+        raise ValueError(f"{family_id}: variants must be a nonempty object")
+    for name, patch in variants.items():
+        case_id = f"{family_id}_{name.upper()}"
+        if name not in DIALOGUE_VARIANTS:
+            raise ValueError(f"{case_id}: unknown dialogue variant")
+        if not isinstance(patch, dict) or set(patch) - {"text_overrides", "context_overrides", "expected"}:
+            raise ValueError(f"{case_id}: invalid variant fields")
+        if "expected" not in patch:
+            raise ValueError(f"{case_id}: each variant requires its own expected output")
+        expected = patch["expected"]
+        if expected is not None and (not isinstance(expected, dict)
+                or expected.get("parent_should_know") is not DIALOGUE_VARIANTS[name]):
+            raise ValueError(f"{case_id}: expected decision must match the variant suffix")
+
+        request = deepcopy(case["request"])
+        messages = request.get("previous_messages", []) + request["latest_messages"]
+        by_id = {message["id"]: message for message in messages}
+        if len(by_id) != len(messages):
+            raise ValueError(f"{case_id}: duplicate message IDs in base request")
+        text_overrides = patch.get("text_overrides", {})
+        context_overrides = patch.get("context_overrides", {})
+        if not isinstance(text_overrides, dict) or not isinstance(context_overrides, dict):
+            raise ValueError(f"{case_id}: overrides must be objects")
+        for message_id, text in text_overrides.items():
+            if message_id not in by_id:
+                raise ValueError(f"{case_id}: unknown message ID {message_id}")
+            if not isinstance(text, str):
+                raise ValueError(f"{case_id}: message text override must be a string")
+            by_id[message_id]["text"] = text
+        if ("chat_type" in context_overrides
+                and context_overrides["chat_type"] != request["context"]["chat_type"]):
+            raise ValueError(f"{case_id}: channel cannot change within a family")
+        request["context"].update(deepcopy(context_overrides))
+        yield {"case_id": case_id, "request": request, "expected": deepcopy(expected)}
+
+
 def variant_axes(context):
     """Return axes of compatible context overrides."""
     states = context.get("is_saved_contact")
@@ -28,6 +75,9 @@ def variant_axes(context):
     contact_sweep = (context.get("chat_type") == "private"
                      and "is_saved_contact" in context
                      and (isinstance(states, list) or isinstance(names, list)))
+    if (context.get("chat_type") == "private" and states is True
+            and not isinstance(names, list) and (not isinstance(names, str) or not names.strip())):
+        raise ValueError("A saved-contact variant requires a nonblank chat_name")
     axes = []
     for key, values in context.items():
         if contact_sweep and key in ("is_saved_contact", "chat_name"):
@@ -199,25 +249,30 @@ def load_cases(paths, prompt_path=None):
     loaded = []
     seen = set()
     for path in discover_cases(paths):
-        case = json.loads(path.read_text(encoding="utf-8"))
-        if case.get("expected") is None or type(case["expected"].get("parent_should_know")) is not bool:
-            raise SystemExit(f"{case['case_id']}: ground truth pending; not scored")
-        if case["case_id"] in seen:
-            raise SystemExit(f"Duplicate case ID: {case['case_id']}")
-        seen.add(case["case_id"])
-        channel = case["request"]["context"]["chat_type"]
-        if channel not in ("private", "group", "newsletter"):
-            raise SystemExit(f"Unknown channel in {case['case_id']}: {channel}")
-        selected_prompt = Path(prompt_path) if prompt_path is not None else ROOT / "prompts" / f"{channel}.txt"
-        if not selected_prompt.is_file():
-            raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")
-        prompt = selected_prompt.read_text(encoding="utf-8")
-        # Validate variant axes before spending tokens.
+        document = json.loads(path.read_text(encoding="utf-8"))
         try:
-            variant_axes(case["request"]["context"])
+            cases = list(expand_family(document))
         except ValueError as exc:
-            raise SystemExit(f"{case['case_id']}: {exc}") from None
-        loaded.append((case, prompt))
+            raise SystemExit(f"{path}: {exc}") from None
+        for case in cases:
+            if case.get("expected") is None or type(case["expected"].get("parent_should_know")) is not bool:
+                raise SystemExit(f"{case['case_id']}: ground truth pending; not scored")
+            if case["case_id"] in seen:
+                raise SystemExit(f"Duplicate case ID: {case['case_id']}")
+            seen.add(case["case_id"])
+            channel = case["request"]["context"]["chat_type"]
+            if channel not in ("private", "group", "newsletter"):
+                raise SystemExit(f"Unknown channel in {case['case_id']}: {channel}")
+            selected_prompt = Path(prompt_path) if prompt_path is not None else ROOT / "prompts" / f"{channel}.txt"
+            if not selected_prompt.is_file():
+                raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")
+            prompt = selected_prompt.read_text(encoding="utf-8")
+            # Validate variant axes before spending tokens.
+            try:
+                variant_axes(case["request"]["context"])
+            except ValueError as exc:
+                raise SystemExit(f"{case['case_id']}: {exc}") from None
+            loaded.append((case, prompt))
     return loaded
 
 
