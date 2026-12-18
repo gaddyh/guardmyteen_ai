@@ -3,7 +3,7 @@
   "request": {
     "context": {
       "chat_type": "private",
-      "chat_name": null,
+      "chat_name": "אורי",
       "is_saved_contact": [
         false,
         true,
