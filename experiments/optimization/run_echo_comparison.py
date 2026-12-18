@@ -1,4 +1,4 @@
-"""Compare native Echo Security to frozen GuardMyTeen C on private held-out."""
+"""Compare native Echo Security to frozen GuardMyTeen C on private Gold or held-out."""
 import argparse
 import json
 import os
@@ -57,13 +57,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--echo-repo", type=Path, default=ROOT.parent.parent / "echo-v2")
     parser.add_argument("--echo-python", type=Path, help="Echo interpreter; default <echo-repo>/.venv/bin/python")
-    parser.add_argument("--cases", type=Path, default=DEFAULT_CASES)
+    parser.add_argument("--dataset", choices=("heldout", "gold"), default="heldout")
+    parser.add_argument("--cases", type=Path, help="Override held-out directory (heldout mode only)")
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=ROOT / "optimization" / "runs" / "heldout_echo_c")
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.repeats < 1:
         parser.error("repeats must be positive")
+    if args.dataset == "gold" and args.cases is not None:
+        parser.error("--cases is only allowed with --dataset heldout; Gold mode evaluates all private Gold")
+    if args.output is None:
+        args.output = ROOT / "optimization" / "runs" / f"{args.dataset}_echo_c"
     repo = args.echo_repo.resolve()
     python = (args.echo_python or repo / ".venv" / "bin" / "python").absolute()
     if not repo.is_dir() or not python.is_file():
@@ -76,14 +81,17 @@ def main(argv=None):
             parser.error("Echo tracked files are modified; use a clean checkout")
         meta = echo_request(repo, python, {"action": "probe"})
         gold = load_items([ROOT / "cases"], "private")
-        items = load_review_items(args.cases)
-        check_heldout(gold, items)
+        if args.dataset == "gold":
+            items = gold
+        else:
+            items = load_review_items(args.cases or DEFAULT_CASES)
+            check_heldout(gold, items)
     except (RuntimeError, OSError, subprocess.SubprocessError, ValueError) as exc:
         parser.error(str(exc))
     model, key = (os.environ.get(k, "").strip() for k in ("OPENAI_MODEL", "OPENAI_API_KEY"))
     instructions = {"E": meta["prompt"], "C": three_prompts()["C"]}
-    manifest = {"channel": "private", "dataset": "heldout",
-                "gold_sha256": fingerprint(gold), "heldout_sha256": fingerprint(items),
+    manifest = {"channel": "private", "dataset": args.dataset,
+                "gold_sha256": fingerprint(gold),
                 "label_status": "approved_expected", "cases": len(items), "families": family_sizes(items),
                 "positives": sum(i.expected["parent_should_know"] for i in items),
                 "repeats": args.repeats, "student_calls": len(items)*2*args.repeats,
@@ -91,6 +99,8 @@ def main(argv=None):
                 "echo_security": {k: v for k, v in meta.items() if k != "prompt"},
                 "comparison": "native analyzers; same messages; different native input/output contracts",
                 "echo_window": "all supplied messages including previous days; native scheduler not invoked"}
+    if args.dataset == "heldout":
+        manifest["heldout_sha256"] = fingerprint(items)
     print(json.dumps(manifest, indent=2))
     if args.dry_run:
         return 0
@@ -112,9 +122,10 @@ def main(argv=None):
 
     report = evaluate(items, instructions, model, key, args.repeats, assess=dispatch)
     (args.output / "report.json").write_text(json.dumps(
-        {**manifest, "heldout": report, "status": "human_review_required"},
+        {**manifest, args.dataset: report, "status": "human_review_required"},
         indent=2, ensure_ascii=False), encoding="utf-8")
-    show(report, dataset_label="Held-out", show_all_reasons=True)
+    show(report, dataset_label="Held-out" if args.dataset == "heldout" else "Gold",
+         show_all_reasons=args.dataset == "heldout")
     print(f"Artifacts: {args.output}; no production changes. Echo retries may add provider calls.")
     return 2 if any(row["errors"] for row in report["summary"].values()) else 0
 

@@ -183,13 +183,15 @@ To use a private review directory, pass `--cases path/to/private`. An explicit
 copy for review only; the report cannot pass the safety gate in this mode.
 Never use held-out outcomes to tune a prompt; no deployment is automatic.
 
-### Native Echo Security vs C on held-out
+### Native Echo Security vs C on held-out or Gold
 
 Use a clean local Echo checkout and its existing virtual environment:
 
 ```bash
 python -m experiments.optimization.run_echo_comparison --echo-repo ../echo-v2 --dry-run
 python -m experiments.optimization.run_echo_comparison --echo-repo ../echo-v2 --repeats 3
+# Entire private Gold, separate output and no held-out calls:
+python -m experiments.optimization.run_echo_comparison --echo-repo ../echo-v2 --dataset gold --repeats 3
 ```
 
 Set `--echo-python /path/to/echo/.venv/bin/python` if necessary. The bridge
@@ -204,8 +206,13 @@ days; neither production scheduler is invoked. No judge, exposure analyzer,
 notification, database, or tracing upload is used. Echo caching is disabled
 for this offline comparison. Three repetitions alternate EC/CE/EC, 30
 nominal decisions (native Echo retries may add provider calls).
+Gold mode uses the same original 56 expanded private examples (336 nominal
+decisions for three repetitions; 112 for one), not held-out cases.
+Echo's native payload does not serialize chat_name/is_saved_contact, so
+contact variants can share an Echo input; keep them for paired comparison
+and do not count them as independent production observations.
 Results and the exact prompts are saved only under the ignored
-`experiments/optimization/runs/heldout_echo_c` directory.
+`experiments/optimization/runs/heldout_echo_c` or `gold_echo_c` directory.
 
 ## Offline prompt optimization (DSPy GEPA)
 

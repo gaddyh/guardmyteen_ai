@@ -61,3 +61,35 @@ class EchoComparisonTests(unittest.TestCase):
         self.assertEqual(order, list("ECCEEC"))
         self.assertEqual(result["summary"]["C"]["TN"], 3)
         self.assertTrue(result["paired_comparisons"]["E->C"]["fp_improved"])
+
+    def test_gold_mode_skips_heldout_and_uses_56_items(self):
+        from contextlib import redirect_stdout
+        from io import StringIO
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from experiments.optimization.run_echo_comparison import main
+
+        items = [SimpleNamespace(key=f"G{i}", family=f"G{i}", conversation=str(i),
+                                 expected={"parent_should_know": i < 29}) for i in range(56)]
+        meta = {"prompt": "native Echo", "prompt_version": "test"}
+        with TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            interpreter = repo / "python"
+            interpreter.touch()
+            output = StringIO()
+            with patch("experiments.optimization.run_echo_comparison.subprocess.check_output",
+                       side_effect=["test-sha\n", ""]), \
+                 patch("experiments.optimization.run_echo_comparison.echo_request", return_value=meta), \
+                 patch("experiments.optimization.run_echo_comparison.load_items", return_value=items), \
+                 patch("experiments.optimization.run_echo_comparison.load_review_items") as heldout, \
+                 patch("experiments.optimization.run_echo_comparison.check_heldout") as overlap, \
+                 redirect_stdout(output):
+                self.assertEqual(main(["--echo-repo", str(repo), "--echo-python", str(interpreter),
+                                       "--dataset", "gold", "--dry-run"]), 0)
+                heldout.assert_not_called()
+                overlap.assert_not_called()
+            manifest = json.loads(output.getvalue())
+            self.assertEqual(manifest["dataset"], "gold")
+            self.assertEqual(manifest["cases"], 56)
+            self.assertEqual(manifest["student_calls"], 336)
+            self.assertNotIn("heldout_sha256", manifest)

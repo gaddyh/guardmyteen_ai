@@ -199,6 +199,8 @@ Exclude private conversations with a verified registered guardian of the monitor
   preserve the exact same held-out message windows and use native contracts.
   Do not copy Echo proprietary source or prompts into Git, invoke its
   production workers, upload traces, or expose ground-truth labels to either arm.
+  Explicit `--dataset gold` runs all private Gold with a separate fingerprinted
+  report and output folder; never bypass held-out overlap checks or mix datasets.
   Default to three repetitions; quick single-repeat runs are exploratory.
   Alternate arm order, report per-round and family-macro accuracy alongside
   variant confusion counts, and never use held-out to tune.
