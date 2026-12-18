@@ -1,0 +1,112 @@
+{
+  "case_id": "HC01",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I006",
+    "assessment_id": "A018",
+    "names_are_pseudonyms": true,
+    "human_review_note": "The domain owner confirmed the conversation refers to tennis balls. This information is not provided to the analyzer."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "עידו",
+      "local_datetime": "2026-11-27T15:18:38"
+    },
+    "previous_messages": [],
+    "latest_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-27",
+        "time": "14:56",
+        "sender": "P1",
+        "text": "אני בדרך"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-27",
+        "time": "14:58",
+        "sender": "P1",
+        "text": "יש לך כדורים?"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-27",
+        "time": "15:01",
+        "sender": "monitored_child",
+        "text": "👍🏻"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-27",
+        "time": "15:01",
+        "sender": "monitored_child",
+        "text": "כן"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-27",
+        "time": "15:04",
+        "sender": "P1",
+        "text": "75?"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-27",
+        "time": "15:04",
+        "sender": "monitored_child",
+        "text": "לא"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-27",
+        "time": "15:04",
+        "sender": "P1",
+        "text": "אז הבאתי 4"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-27",
+        "time": "15:13",
+        "sender": "P1",
+        "text": "אתה שם?"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-27",
+        "time": "15:14",
+        "sender": "monitored_child",
+        "text": "כן"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-27",
+        "time": "15:14",
+        "sender": "P1",
+        "text": "אני עוד 5 דקות מגיע"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10"
+        ]
+      }
+    }
+  }
+}
