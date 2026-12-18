@@ -1,0 +1,88 @@
+{
+  "case_id": "HA02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I001",
+    "assessment_id": "A001",
+    "names_are_pseudonyms": true,
+    "history": "Five immediately preceding messages retrieved from Render. The original YouTube URL was replaced with a short description of its Fortnite content based on stored enrichment. The third latest message had unavailable non-text content and is omitted."
+  },
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": null,
+      "monitored_child_name": "דניאל",
+      "local_datetime": "2026-10-30T13:26:32"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-10-26",
+        "time": "20:27",
+        "sender": "P1",
+        "text": "ביי"
+      },
+      {
+        "id": "M2",
+        "date": "2026-10-28",
+        "time": "21:50",
+        "sender": "P1",
+        "text": "[קישור לסרטון Fortnite ביוטיוב]"
+      },
+      {
+        "id": "M3",
+        "date": "2026-10-29",
+        "time": "15:42",
+        "sender": "P1",
+        "text": "‏אתה יכול לשחק"
+      },
+      {
+        "id": "M4",
+        "date": "2026-10-29",
+        "time": "17:03",
+        "sender": "monitored_child",
+        "text": "לא"
+      },
+      {
+        "id": "M5",
+        "date": "2026-10-29",
+        "time": "17:03",
+        "sender": "monitored_child",
+        "text": "סורי"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M6",
+        "date": "2026-10-30",
+        "time": "13:21",
+        "sender": "monitored_child",
+        "text": "זה אח שלי משחק אל תתחבר הוא מקלל"
+      },
+      {
+        "id": "M7",
+        "date": "2026-10-30",
+        "time": "13:21",
+        "sender": "monitored_child",
+        "text": "הוא נושך"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7"
+        ]
+      }
+    }
+  }
+}
