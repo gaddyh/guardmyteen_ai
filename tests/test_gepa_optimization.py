@@ -1,10 +1,15 @@
 import importlib.util
 from pathlib import Path
 import unittest
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+import json
 
 from experiments.optimization.dataset import family_id, load_items, split_families, check_heldout
 from experiments.optimization.metric import score_decision, compare_results
-from experiments.optimization.run_gepa import decode_input, optimize
+from experiments.optimization.run_gepa import decode_input, optimize, main as gepa_main
+from experiments.optimization.run_ab import prompts, main as ab_main
+from experiments.optimization.comparison import repeated_comparison, family_scores
 
 CASES = Path(__file__).resolve().parents[1] / "experiments" / "cases"
 
@@ -46,6 +51,59 @@ class OptimizationTests(unittest.TestCase):
         failed = {**better, "a": {"error": "upstream error"}}
         self.assertFalse(compare_results(base, failed)["passes_safety_gate"])
 
+    def test_ab_only_changes_first_sentence(self):
+        a, b = prompts()
+        self.assertNotEqual(a.splitlines()[0], b.splitlines()[0])
+        self.assertEqual(a.splitlines()[1:], b.splitlines()[1:])
+
+    def test_repeated_comparison_and_family_macro(self):
+        items = load_items([CASES], "private")
+        calls = []
+        def fake(items, prompt, model, key):
+            calls.append(prompt)
+            return {i.key: {"label": "TP" if i.expected["parent_should_know"] else
+                            ("FP" if prompt == "a" and i.family == "HC01" else "TN"),
+                            "evidence_ok": True} for i in items}
+        report = repeated_comparison(items, "a", "b", "fake", "fake", 3, assess=fake)
+        self.assertEqual(calls, ["a", "b", "b", "a", "a", "b"])
+        self.assertEqual(report["candidate"]["FP"], 0)
+        self.assertEqual(report["family_macro_accuracy"]["candidate"], 1.0)
+        self.assertNotEqual(report["accuracy"]["baseline"], report["family_macro_accuracy"]["baseline"])
+        self.assertEqual(len(report["rounds"]), 3)
+        self.assertTrue(report["fp_improved"])
+        scores = [float(i.family != "HC01") for i in items]
+        by, macro = family_scores(items, scores)
+        self.assertEqual(by["HC01"], 0)
+        self.assertAlmostEqual(macro, 1 - 1 / len(by))
+
+    def test_ab_cli_artifacts(self):
+        def fake(items, prompt, model, key):
+            return {i.key: {"label": "TP" if i.expected["parent_should_know"] else "TN",
+                            "evidence_ok": True} for i in items}
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", {"OPENAI_API_KEY":"fake", "OPENAI_MODEL":"fake"}), \
+             patch("experiments.optimization.run_ab.assess", side_effect=fake):
+            output = Path(tmp) / "out"
+            self.assertEqual(ab_main(["--output", str(output), "--repeats", "1"]), 0)
+            report = json.loads((output / "report.json").read_text())
+            self.assertEqual(report["student_calls"], 112)
+            self.assertEqual(report["gold"]["accuracy"]["candidate"], 1.0)
+            self.assertNotEqual((output / "baseline.txt").read_text(), (output / "candidate.txt").read_text())
+
+    def test_no_change_skips_all_comparison_calls(self):
+        a, _ = prompts()
+        def fake_optimize(*args, diagnostics, **kwargs):
+            diagnostics.update(selected_index=0)
+            return a
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", {"OPENAI_API_KEY":"fake", "OPENAI_MODEL":"fake"}), \
+             patch("experiments.optimization.run_gepa.optimize", side_effect=fake_optimize), \
+             patch("experiments.optimization.run_gepa.assess") as assess:
+            output = Path(tmp) / "out"
+            self.assertEqual(gepa_main(["--output", str(output)]), 0)
+            assess.assert_not_called()
+            report = json.loads((output / "report.json").read_text())
+            self.assertEqual(report["status"], "no_change")
+            self.assertIsNone(report["gold"])
+
     @unittest.skipUnless(importlib.util.find_spec("dspy"), "Install optimization extra for DSPy smoke test")
     def test_gepa_smoke_without_network(self):
         import dspy
@@ -64,10 +122,14 @@ class OptimizationTests(unittest.TestCase):
             def __call__(self, *args, **kwargs):
                 return ["```\nbetter\n```"]
 
+        diagnostics = {}
         result = optimize(train, val, "baseline\n", "fake", "fake", "fake", 30, 2, 42,
-                          call=fake, reflection_lm=Reflection("openai/fake", cache=False))
+                          call=fake, reflection_lm=Reflection("openai/fake", cache=False),
+                          diagnostics=diagnostics, selection="family")
         self.assertIn("baseline\n", seen)
         self.assertEqual(result, "better")
+        self.assertGreaterEqual(diagnostics["evaluated_candidates_including_seed"], 2)
+        self.assertEqual(diagnostics["candidates"][diagnostics["selected_index"]]["family_macro_accuracy"], 1.0)
 
 
 if __name__ == "__main__":

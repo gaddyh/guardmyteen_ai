@@ -171,3 +171,15 @@ Exclude private conversations with a verified registered guardian of the monitor
 - Keep run outputs local and ignored; never commit optimization traces or
   unreviewed candidate instructions. Only send approved de-identified data
   to the reflection model. See README for commands.
+
+- Compare changes to the task wording with the normal engine in
+  `python -m experiments.optimization.run_ab` before using GEPA. This changes
+  only the first sentence of the private prompt, not the production prompt.
+  Default to three repetitions; quick single-repeat runs are exploratory.
+  Alternate arm order, report per-round and family-macro accuracy alongside
+  variant confusion counts, and never use held-out to tune.
+- Log all fully evaluated GEPA candidates' validation scores and family
+  macro scores. Optional family-macro re-ranking leaves GEPA's internal
+  metric unchanged. If GEPA selects identical instructions, record
+  `no_change` and skip comparison calls. For changed candidates evaluate
+  three repetitions by default; do not consume held-out on Gold rejection.

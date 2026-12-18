@@ -96,6 +96,26 @@ Media processing, link resolution, model cost accounting and persistence of
 evaluation telemetry are intentionally not implemented.
 
 
+## Offline private prompt A/B (no DSPy or GEPA)
+
+Compare the production prompt against a single first-sentence change from
+"risks" to "concerns about ... safety or wellbeing". All other instructions,
+the model, exact request envelope, provider and schema remain identical.
+
+```bash
+python -m experiments.optimization.run_ab --dry-run
+python -m experiments.optimization.run_ab --repeats 1
+# Independent repeated comparison (separate output directory):
+python -m experiments.optimization.run_ab --repeats 3 \
+  --output experiments/optimization/runs/wellbeing_ab_3
+```
+
+On current private Gold this uses 112 calls for one repeat or 336 for three.
+It reports each arm's confusion counts, per-round counts, per-family accuracy
+and equal-family macro accuracy, and saves both prompts and detailed JSON.
+An operational error remains separate from TN. All runs are exploratory;
+no candidate is deployed or uses held-out data. Outputs are local/ignored.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.
@@ -112,6 +132,9 @@ pip install -e '.[optimization]'
 set -a; source .env; set +a
 python -m experiments.optimization.run_gepa --channel private --dry-run
 python -m experiments.optimization.run_gepa --channel private --budget 150
+# Optional family-macro re-ranking of evaluated candidates:
+python -m experiments.optimization.run_gepa --channel private --budget 500 --selection family \
+  --output experiments/optimization/runs/family_500
 ```
 
 Run per channel (`private` or `group`); if there are insufficient distinct
@@ -120,16 +143,27 @@ The deterministic split keeps contact/context variants, legacy SC01
 siblings, and ET01 mirrors together. Validation is used for selection,
 not an independent test. Optional `--reflection-model` (or
 `OPENAI_REFLECTION_MODEL`) defaults to the same configured model.
-The GEPA budget is approximate, excluding reflection and the two full
-selected-channel Gold passes. For 56 private examples, a budget of 150
-means roughly 262 student calls plus reflection.
+The GEPA budget is approximate, excluding reflection and the repeated full
+selected-channel Gold comparison. For 56 private examples, a budget of 150
+means roughly 486 student calls plus reflection if a changed candidate is selected
+with the default three repeats (150 + 2 × 3 × 56). Use --repeats 1 for a quick
+comparison. If the selected instructions equal the baseline, report no_change
+and skip all comparison/held-out calls.
 
 The search metric is binary decision correctness. Evidence feedback is
-recorded separately. After the search, baseline and candidate are run on
-every selected-channel Gold variant, producing confusion counts and
-per-case decision/evidence comparisons. The candidate is rejected for
+recorded separately. Each evaluated candidate's validation scores, FN/FP,
+family macro scores, parents and metric-call budget are reported. Optional
+`--selection family` re-ranks fully evaluated candidates by equal-family
+macro validation accuracy (ties: fewer FNs, then earlier candidate); it
+does not change GEPA's internal search objective. Default is GEPA's variant
+accuracy. The same split is preserved for comparison with previous runs.
+
+After the search, if the selected instructions changed, baseline and
+candidate are run repeatedly on every selected-channel Gold variant,
+producing confusion counts, per-round and per-family scores and per-case
+decision/evidence comparisons. The candidate is rejected for
 operational errors, new FNs, increased FN/FP counts, reduced evidence-pass
-count, or lack of FP improvement on Gold. Correlated variants are not
+count, reduced family macro accuracy, or lack of FP improvement on Gold. Correlated variants are not
 independent production samples.
 
 Artifacts (`baseline.txt`, `candidate.txt`, `report.json`) are written to
@@ -138,7 +172,7 @@ for a new run. Candidate instructions can contain conversation excerpts:
 review them, and do not commit raw optimization artifacts.
 
 For a separate approved, de-identified held-out set, pass
-`--heldout /path/to/heldout`. It is evaluated only after selection.
+`--heldout /path/to/heldout`. It is evaluated only after selection and a passing Gold gate.
 Identical inputs and overlapping family IDs are rejected; the owner must
 also verify that different IDs do not encode the same underlying events.
 Without a held-out set, the candidate remains provisional. A passing
