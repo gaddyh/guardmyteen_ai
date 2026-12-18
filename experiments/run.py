@@ -1,6 +1,6 @@
 """Run a synthetic JSON case across its context variants.
 
-Usage: python experiments/run.py experiments/cases/sc01.json
+Usage: python experiments/run.py experiments/cases/sc01_pos.json
 Install Rich separately for this local playground: pip install rich.
 """
 import argparse
@@ -149,7 +149,7 @@ async def run(case_path, prompt_path, verbose=False):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", type=Path, nargs="?", default=ROOT / "cases" / "sc01.json")
+    parser.add_argument("case", type=Path, nargs="?", default=ROOT / "cases" / "sc01_pos.json")
     parser.add_argument("--prompt", type=Path, default=ROOT / "prompts" / "private.txt")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
