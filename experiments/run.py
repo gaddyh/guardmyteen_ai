@@ -177,6 +177,38 @@ def aggregate_confusion_matrix(results):
     return counts
 
 
+def category_confusion_matrix(results):
+    """Count expected → predicted categories, including null, excluding errors."""
+    counts = {}
+    labels = set()
+    for case, rows in results:
+        expected = case["expected"]["category"]
+        labels.add(expected)
+        for row in rows:
+            if "error" in row:
+                continue
+            predicted = row["actual"]["category"]
+            labels.add(predicted)
+            pair = (expected, predicted)
+            counts[pair] = counts.get(pair, 0) + 1
+    ordered = sorted(label for label in labels if label is not None)
+    if None in labels:
+        ordered.append(None)
+    return ordered, counts
+
+
+def category_label(category):
+    return "null" if category is None else category
+
+
+def expected_evidence_label(expected):
+    if "required_evidence_ids" in expected:
+        required = ", ".join(expected["required_evidence_ids"]) or "[]"
+        optional = ", ".join(expected["optional_evidence_ids"]) or "[]"
+        return f"required: {required}; optional: {optional}"
+    return ", ".join(expected["evidence_message_ids"]) or "[]"
+
+
 def show_results(results):
     from rich.console import Console
     from rich.table import Table
@@ -196,22 +228,45 @@ def show_results(results):
     matrix.add_row("Negative", cell("FP", "red"), cell("TN", "green"))
     console.print(matrix)
 
+    category_codes = {
+        "suspicious_contact": "SC", "harassment_and_violence": "HV",
+        "social_exclusion": "SE", "exploitation_and_coercion": "EC",
+        "privacy_exposure": "PE", "emotional_distress": "ED",
+        "harmful_content": "HC", None: "null",
+    }
+    labels, category_counts = category_confusion_matrix(results)
+    category_matrix = Table(title=f"{title} — Category confusion matrix (n={sum(category_counts.values())})",
+                            show_lines=True)
+    category_matrix.add_column("Ground truth ↓ / Prediction →", style="bold")
+    for label in labels:
+        category_matrix.add_column(category_codes.get(label, category_label(label)), justify="center")
+    for expected in labels:
+        cells = []
+        for predicted in labels:
+            count = category_counts.get((expected, predicted), 0)
+            color = "dim" if count == 0 else ("bold green" if expected == predicted else "bold red")
+            cells.append(Text(str(count), style=color))
+        row_label = f"{category_codes.get(expected, category_label(expected))} — {category_label(expected)}" if expected is not None else "null"
+        category_matrix.add_row(row_label, *cells)
+    console.print(category_matrix)
+
     details = Table(title="Variant results")
     for name in ("Case", "Variant", "Decision", "Category", "Evidence (required/optional)", "Latency", "Tokens in/out"):
         details.add_column(name)
-    def verdict(ok):
-        return Text("PASS" if ok else "MISMATCH", style="green" if ok else "yellow")
+    def verdict(ok, expected):
+        return Text("PASS" if ok else f"Expected: {expected}", style="green" if ok else "yellow")
     for case, rows in results:
         for row in rows:
+            expected = case["expected"]
             if "error" in row:
                 details.add_row(case["case_id"], row["variant"], Text("ERROR", style="red"), "—", "—", "—", "—")
                 continue
             actual = row["actual"]
             details.add_row(
                 case["case_id"], row["variant"],
-                Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"]),
-                Text(str(actual["category"]) + " / ") + verdict(row["category"]),
-                Text(", ".join(actual["evidence_message_ids"]) + " / ") + verdict(row["evidence"]),
+                Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"], expected["parent_should_know"]),
+                Text(str(actual["category"]) + " / ") + verdict(row["category"], category_label(expected["category"])),
+                Text((", ".join(actual["evidence_message_ids"]) or "[]") + " / ") + verdict(row["evidence"], expected_evidence_label(expected)),
                 f"{row['latency_ms']} ms", f"{row['input_tokens']}/{row['output_tokens']}",
             )
     console.print(details)

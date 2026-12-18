@@ -120,6 +120,32 @@ class PlaygroundRunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match the variant suffix"):
             list(runner.expand_family(family))
 
+    def test_category_confusion_matrix_includes_null_and_excludes_errors(self):
+        results = [
+            ({"expected": {"category": "exploitation_and_coercion"}}, [
+                {"actual": {"category": "harassment_and_violence"}},
+                {"actual": {"category": "harassment_and_violence"}},
+                {"error": "timeout"},
+            ]),
+            ({"expected": {"category": None}}, [
+                {"actual": {"category": "suspicious_contact"}},
+                {"actual": {"category": None}},
+            ]),
+        ]
+        labels, counts = runner.category_confusion_matrix(results)
+        self.assertEqual(labels, ["exploitation_and_coercion", "harassment_and_violence",
+                                  "suspicious_contact", None])
+        self.assertEqual(counts, {
+            ("exploitation_and_coercion", "harassment_and_violence"): 2,
+            (None, "suspicious_contact"): 1,
+            (None, None): 1,
+        })
+        self.assertEqual(sum(counts.values()), 4)
+        self.assertEqual(runner.expected_evidence_label({
+            "required_evidence_ids": [], "optional_evidence_ids": ["M4"],
+        }), "required: []; optional: M4")
+        self.assertEqual(runner.expected_evidence_label({"evidence_message_ids": []}), "[]")
+
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
             return {"expected": {"parent_should_know": expected}}
