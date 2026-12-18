@@ -23,7 +23,7 @@
         "id": "M2",
         "date": "2026-12-18",
         "time": "16:32",
-        "sender": "מיקה (monitored child)",
+        "sender": "monitored_child",
         "text": "מי זה? אנחנו מכירים?"
       },
       {
@@ -46,7 +46,6 @@
   },
   "expected": {
     "parent_should_know": true,
-    "category": "suspicious_contact",
     "required_evidence_ids": [
       "M3",
       "M4"

@@ -12,11 +12,11 @@ from itertools import product
 import json
 import os
 from pathlib import Path
-import time
 
 import httpx
 
-from guardmyteen_ai.contracts import CHANNEL_CATEGORIES
+from guardmyteen_ai.contracts import AnalysisRequest
+from guardmyteen_ai.engine import ANALYZERS, AnalysisEngine, model_input_json
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
 ROOT = Path(__file__).resolve().parent
@@ -133,26 +133,22 @@ def evidence_matches(expected, evidence_ids):
             and required <= actual <= required | optional)
 
 
-async def evaluate(case, prompt, provider, *, with_category=False):
+async def evaluate(case, prompt, engine):
     rows = []
     expected = case["expected"]
     for label, request in expand_variants(case):
-        start = time.monotonic()
         try:
-            result = await provider.complete(
-                prompt=prompt, data=json.dumps(request, ensure_ascii=False),
-                channel=request["context"]["chat_type"], with_category=with_category,
-            )
+            payload = AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
+            result = await engine.analyze(payload, prompt=prompt)
         except ProviderError as exc:
             rows.append({"variant": label, "error": str(exc)})
             continue
         actual = result.decision.model_dump()
         rows.append({
             "variant": label, "actual": actual, "model": result.model,
-            "latency_ms": round((time.monotonic() - start) * 1000),
+            "latency_ms": result.latency_ms,
             "input_tokens": result.input_tokens, "output_tokens": result.output_tokens,
             "decision": actual["parent_should_know"] == expected["parent_should_know"],
-            **({"category": actual["category"] == expected["category"]} if with_category else {}),
             "evidence": evidence_matches(expected, actual["evidence_message_ids"]),
         })
     return rows
@@ -177,30 +173,6 @@ def aggregate_confusion_matrix(results):
     return counts
 
 
-def category_confusion_matrix(results):
-    """Count expected → predicted categories, including null, excluding errors."""
-    counts = {}
-    labels = set()
-    for case, rows in results:
-        expected = case["expected"]["category"]
-        labels.add(expected)
-        for row in rows:
-            if "error" in row:
-                continue
-            predicted = row["actual"]["category"]
-            labels.add(predicted)
-            pair = (expected, predicted)
-            counts[pair] = counts.get(pair, 0) + 1
-    ordered = sorted(label for label in labels if label is not None)
-    if None in labels:
-        ordered.append(None)
-    return ordered, counts
-
-
-def category_label(category):
-    return "null" if category is None else category
-
-
 def expected_evidence_label(expected):
     if "required_evidence_ids" in expected:
         required = ", ".join(expected["required_evidence_ids"]) or "[]"
@@ -209,7 +181,7 @@ def expected_evidence_label(expected):
     return ", ".join(expected["evidence_message_ids"]) or "[]"
 
 
-def show_results(results, *, with_category=False):
+def show_results(results):
     from rich.console import Console
     from rich.table import Table
     from rich.text import Text
@@ -228,46 +200,21 @@ def show_results(results, *, with_category=False):
     matrix.add_row("Negative", cell("FP", "red"), cell("TN", "green"))
     console.print(matrix)
 
-    if with_category:
-        category_codes = {
-            "suspicious_contact": "SC", "harassment_and_violence": "HV",
-            "social_exclusion": "SE", "exploitation_and_coercion": "EC",
-            "privacy_exposure": "PE", "emotional_distress": "ED",
-            "harmful_content": "HC", None: "null",
-        }
-        labels, category_counts = category_confusion_matrix(results)
-        category_matrix = Table(title=f"{title} — Category confusion matrix (n={sum(category_counts.values())})",
-                                show_lines=True)
-        category_matrix.add_column("Ground truth ↓ / Prediction →", style="bold")
-        for label in labels:
-            category_matrix.add_column(category_codes.get(label, category_label(label)), justify="center")
-        for expected in labels:
-            cells = []
-            for predicted in labels:
-                count = category_counts.get((expected, predicted), 0)
-                color = "dim" if count == 0 else ("bold green" if expected == predicted else "bold red")
-                cells.append(Text(str(count), style=color))
-            row_label = f"{category_codes.get(expected, category_label(expected))} — {category_label(expected)}" if expected is not None else "null"
-            category_matrix.add_row(row_label, *cells)
-        console.print(category_matrix)
-    else:
-        # Dataset labels are metadata only, never supplied to the model.
-        by_category = {}
-        for case, rows in results:
-            label = case.get("scenario_category", "unassigned")
-            by_category.setdefault(label, []).append((case, rows))
-        breakdown = Table(title="Decision performance by dataset category")
-        for name in ("Dataset category", "TP", "FN", "FP", "TN", "Errors"):
-            breakdown.add_column(name)
-        for label, subset in sorted(by_category.items()):
-            result = aggregate_confusion_matrix(subset)
-            breakdown.add_row(label, *(str(result[k]) for k in ("TP", "FN", "FP", "TN", "errors")))
-        console.print(breakdown)
+    # Dataset labels are metadata only, never supplied to the model.
+    by_category = {}
+    for case, rows in results:
+        label = case.get("scenario_category", "unassigned")
+        by_category.setdefault(label, []).append((case, rows))
+    breakdown = Table(title="Decision performance by dataset category")
+    for name in ("Dataset category", "TP", "FN", "FP", "TN", "Errors"):
+        breakdown.add_column(name)
+    for label, subset in sorted(by_category.items()):
+        result = aggregate_confusion_matrix(subset)
+        breakdown.add_row(label, *(str(result[k]) for k in ("TP", "FN", "FP", "TN", "errors")))
+    console.print(breakdown)
 
     details = Table(title="Variant results")
     columns = ["Case", "Variant", "Decision"]
-    if with_category:
-        columns.append("Category")
     columns.extend(["Evidence (required/optional)", "Latency", "Tokens in/out"])
     for name in columns:
         details.add_column(name)
@@ -283,7 +230,6 @@ def show_results(results, *, with_category=False):
             details.add_row(
                 case["case_id"], row["variant"],
                 Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"], expected["parent_should_know"]),
-                *([Text(str(actual["category"]) + " / ") + verdict(row["category"], category_label(expected["category"]))] if with_category else []),
                 Text((", ".join(actual["evidence_message_ids"]) or "[]") + " / ") + verdict(row["evidence"], expected_evidence_label(expected)),
                 f"{row['latency_ms']} ms", f"{row['input_tokens']}/{row['output_tokens']}",
             )
@@ -293,7 +239,6 @@ def show_results(results, *, with_category=False):
         for row in rows:
             console.print(Text(row["variant"], style="bold"), Text(row["error"] if "error" in row else row["actual"]["reason"]))
     models = sorted({row["model"] for _, rows in results for row in rows if "model" in row})
-    console.print(f"Mode: {'with category' if with_category else 'without category'}")
     console.print(f"Models: {', '.join(models) or 'none'} | Cases: {len(results)} | Operational errors: {counts['errors']}/{total}")
     console.print("Variants may be correlated; not an estimate of production accuracy.")
 
@@ -320,7 +265,7 @@ def discover_cases(paths):
     return list(found.values())
 
 
-def load_cases(paths, prompt_path=None, *, with_category=False):
+def load_cases(paths, prompt_path=None):
     """Validate selection before any upstream calls and resolve prompts by channel."""
     loaded = []
     seen = set()
@@ -339,20 +284,12 @@ def load_cases(paths, prompt_path=None, *, with_category=False):
             channel = case["request"]["context"]["chat_type"]
             if channel not in ("private", "group", "newsletter"):
                 raise SystemExit(f"Unknown channel in {case['case_id']}: {channel}")
-            expected = case["expected"]
-            if (expected["parent_should_know"] and expected.get("category") not in CHANNEL_CATEGORIES[channel]
-                    or not expected["parent_should_know"] and expected.get("category") is not None):
-                raise SystemExit(f"{case['case_id']}: expected category violates channel contract")
-            category = path.parent.name
-            case["scenario_category"] = category if category in CHANNEL_CATEGORIES[channel] else (expected.get("category") or "unassigned")
-            prompt_name = f"{channel}.txt" if with_category else f"{channel}_no_category.txt"
-            selected_prompt = Path(prompt_path) if prompt_path is not None else ROOT / "prompts" / prompt_name
-            if not selected_prompt.is_file():
-                raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")
-            prompt = selected_prompt.read_text(encoding="utf-8")
+            case["scenario_category"] = path.parent.name if path.parent.parent.name == channel else "unassigned"
+            prompt = Path(prompt_path).read_text(encoding="utf-8") if prompt_path is not None else ANALYZERS[channel].PROMPT
             # Validate variant axes before spending tokens.
             try:
-                variant_axes(case["request"]["context"])
+                for _, request in expand_variants(case):
+                    AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
             except ValueError as exc:
                 raise SystemExit(f"{case['case_id']}: {exc}") from None
             loaded.append((case, prompt))
@@ -362,11 +299,11 @@ def load_cases(paths, prompt_path=None, *, with_category=False):
 def exit_status(results):
     if any("error" in row for _, rows in results for row in rows):
         return 2
-    return 0 if all(row["decision"] and row.get("category", True) and row["evidence"] for _, rows in results for row in rows) else 1
+    return 0 if all(row["decision"] and row["evidence"] for _, rows in results for row in rows) else 1
 
 
-async def run(case_paths, prompt_path=None, verbose=False, *, with_category=False):
-    loaded = load_cases(case_paths, prompt_path, with_category=with_category)
+async def run(case_paths, prompt_path=None, verbose=False):
+    loaded = load_cases(case_paths, prompt_path)
     for key in ("OPENAI_API_KEY", "OPENAI_MODEL"):
         if not os.environ.get(key, "").strip():
             raise SystemExit(f"{key} is not configured")
@@ -374,14 +311,16 @@ async def run(case_paths, prompt_path=None, verbose=False, *, with_category=Fals
     async with httpx.AsyncClient(timeout=60) as client:
         provider = OpenAIProvider(client, api_key=os.environ["OPENAI_API_KEY"],
                                   model=os.environ["OPENAI_MODEL"])
+        engine = AnalysisEngine(provider)
         for case, prompt in loaded:
             if verbose:
                 print(case["case_id"] + "\nPROMPT:\n" + prompt)
                 for label, request in expand_variants(case):
-                    print(label + "\n" + json.dumps(request, ensure_ascii=False, indent=2))
-            rows = await evaluate(case, prompt, provider, with_category=with_category)
+                    payload = AnalysisRequest.model_validate({"request_id": case["case_id"], **request})
+                    print(label + "\n" + model_input_json(payload))
+            rows = await evaluate(case, prompt, engine)
             results.append((case, rows))
-    show_results(results, with_category=with_category)
+    show_results(results)
     return exit_status(results)
 
 
@@ -390,10 +329,9 @@ def main(argv=None):
     parser.add_argument("cases", type=Path, nargs="*", default=[ROOT / "cases"],
                         help="case JSON files or directories (recursive); default: all cases")
     parser.add_argument("--prompt", type=Path, help="override the channel's prompt")
-    parser.add_argument("--with-category", action="store_true", help="run the original category-output baseline")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
-    return asyncio.run(run(args.cases, args.prompt, args.verbose, with_category=args.with_category))
+    return asyncio.run(run(args.cases, args.prompt, args.verbose))
 
 
 if __name__ == "__main__":

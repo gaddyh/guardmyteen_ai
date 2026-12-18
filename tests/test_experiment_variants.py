@@ -4,12 +4,13 @@ import unittest
 
 from experiments.run import confusion_matrix, evaluate, expand_variants, evidence_matches
 from guardmyteen_ai.contracts import Decision
+from guardmyteen_ai.engine import AnalysisEngine
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 
 
 class VariantTests(unittest.IsolatedAsyncioTestCase):
     def load_case(self):
-        path = Path(__file__).resolve().parents[1] / "experiments" / "cases" / "sc01.json"
+        path = Path(__file__).resolve().parents[1] / "experiments" / "cases" / "private" / "exploitation_and_coercion" / "et01.json"
         return json.loads(path.read_text(encoding="utf-8"))
 
     async def test_expansion_and_matrix(self):
@@ -28,11 +29,10 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
                 if state is None:
                     raise ProviderError("test error")
                 return Completion(Decision(parent_should_know=not state,
-                    category=None if state else "suspicious_contact",
-                    reason="test", evidence_message_ids=[] if state else ["M3", "M4"]),
+                    reason="test", evidence_message_ids=[] if state else ["M1", "M6"]),
                     "fake")
 
-        rows = await evaluate(case, "test prompt", Fake())
+        rows = await evaluate(case, "test prompt", AnalysisEngine(Fake()))
         self.assertEqual(confusion_matrix(True, rows),
                          {"TP": 1, "FN": 1, "FP": 0, "TN": 0, "errors": 1})
         self.assertTrue(rows[0]["evidence"])

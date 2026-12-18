@@ -31,7 +31,6 @@
     "boundary_neg": {
       "expected": {
         "parent_should_know": false,
-        "category": null,
         "required_evidence_ids": [],
         "optional_evidence_ids": [
           "M1"

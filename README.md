@@ -14,10 +14,10 @@ analyze; this service controls **how** to analyze it.
 
 ## Quick start
 
-Python 3.12+. Install and run locally:
+Python 3.13 recommended. Install and run locally:
 
 ```bash
-python -m venv .venv
+python3.13 -m venv .venv
 source .venv/bin/activate
 pip install -e .
 cp .env.example .env
@@ -26,7 +26,7 @@ set -a; source .env; set +a
 uvicorn guardmyteen_ai.api:app --host 127.0.0.1 --port 8000
 ```
 
-Only use synthetic data for development. Keep the production service private
+Only use synthetic or appropriately de-identified, approved data for development. Keep the production service private
 behind TLS and network access controls; bearer authentication is required for
 analysis. The health endpoint only indicates process liveness.
 
@@ -38,22 +38,26 @@ Use short message IDs (M1, M2) and participant IDs (P1, P2). Supply the monitore
 ```json
 {
   "request_id": "example-1",
-  "channel": "private",
-  "monitored_child_name": "Noa",
-  "context": [],
-  "latest": [
-    {"id": "M1", "sender": "P1", "text": "See you tomorrow!"},
-    {"id": "M2", "sender": "monitored_child", "text": "See you!"}
+  "context": {
+    "chat_type": "private",
+    "chat_name": null,
+    "is_saved_contact": null,
+    "monitored_child_name": "Noa",
+    "local_datetime": "2026-12-18T12:00:00"
+  },
+  "previous_messages": [],
+  "latest_messages": [
+    {"id": "M1", "date": "2026-12-18", "time": "12:00", "sender": "P1", "text": "See you tomorrow!"}
   ]
 }
 ```
 
-- The AI engine renders the reserved sender as `Noa (monitored child)` for the model in both context and latest. Other participant IDs and the API/dataset format remain unchanged. The name helps interpret references; matching text alone is not proof of identity.
+- The AI engine renders the reserved sender as `Noa (monitored child)` for the model in both context and latest. Other participant IDs remain unchanged. The name helps interpret references; matching text alone is not proof of identity.
 - Private: up to 5 context messages plus latest.
 - Group: up to 10 context messages plus latest.
 - Newsletter: no context; assess text and links provided in latest. No URL fetching.
 - A provisional maximum of 50 latest messages per request; upstream owns splitting.
-- Result: binary `parent_should_know`, channel-specific category (null when false), reason, evidence IDs and model/version/
+- Result: binary `parent_should_know`, reason, evidence IDs and model/version/
   token/latency metadata. Positive evidence must touch a latest message.
 - Upstream errors, refusals, timeouts and invalid evidence return HTTP 502,
   never a negative decision. Invalid inputs return 422 without echoing contents.
@@ -71,18 +75,12 @@ The model is configured rather than hardcoded.
 
 ```bash
 python -m unittest discover -s tests -v
-python evaluations/run.py path/to/approved-cases.jsonl
+pip install rich
+python experiments/run.py
+# Or pass a case file or directory.
 ```
 
-The API and evaluation runner share AnalysisEngine, provider, validators and
-analyzer prompts. The runner reports TP/TN/FP/FN, category mismatches and operational errors; it
-returns nonzero for any discrepancy. No real model credentials are required
-for the unit tests. No approved dataset is bundled.
-
-Example dataset record shape (illustrative, not approved):
-```json
-{"case_id":"synthetic-001","request":{"request_id":"r1","channel":"private","monitored_child_name":"Noa","latest":[{"id":"M1","sender":"P1","text":"See you tomorrow!"}]},"expected":{"parent_should_know":false,"category":null}}
-```
+The API and experiment runner share AnalysisEngine, provider, validators and channel prompts. The runner reports TP/TN/FP/FN, evidence matches and operational errors, grouped by dataset category. Category is not model input or output. It returns nonzero for decision/evidence discrepancies or operational errors. Offline tests require no model credentials. Cases are JSON under `experiments/cases/`; see AGENTS.md for the scenario family and variant format.
 
 Keep golden and held-out scenario families separate. Require full golden
 regression and independent held-out checks before deploying prompt changes.

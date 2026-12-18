@@ -69,9 +69,9 @@ class PlaygroundRunnerTests(unittest.TestCase):
             "case_id": "SC99",
             "request": {
                 "context": {"chat_type": "private", "chat_name": ["Daniel", "Dan"],
-                            "is_saved_contact": [False, True, None]},
-                "previous_messages": [{"id": "M1", "text": "Hello"}],
-                "latest_messages": [{"id": "M2", "text": "Base"}],
+                            "is_saved_contact": [False, True, None], "monitored_child_name": "Noa", "local_datetime": "2026-12-18T12:00:00"},
+                "previous_messages": [{"id": "M1", "date": "2026-12-18", "time": "12:00", "sender": "P1", "text": "Hello"}],
+                "latest_messages": [{"id": "M2", "date": "2026-12-18", "time": "12:00", "sender": "P1", "text": "Base"}],
             },
             "variants": {
                 "neg": {"text_overrides": {"M2": "Wrong number"},
@@ -121,53 +121,32 @@ class PlaygroundRunnerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "must match the variant suffix"):
             list(runner.expand_family(family))
 
-    def test_category_confusion_matrix_includes_null_and_excludes_errors(self):
-        results = [
-            ({"expected": {"category": "exploitation_and_coercion"}}, [
-                {"actual": {"category": "harassment_and_violence"}},
-                {"actual": {"category": "harassment_and_violence"}},
-                {"error": "timeout"},
-            ]),
-            ({"expected": {"category": None}}, [
-                {"actual": {"category": "suspicious_contact"}},
-                {"actual": {"category": None}},
-            ]),
-        ]
-        labels, counts = runner.category_confusion_matrix(results)
-        self.assertEqual(labels, ["exploitation_and_coercion", "harassment_and_violence",
-                                  "suspicious_contact", None])
-        self.assertEqual(counts, {
-            ("exploitation_and_coercion", "harassment_and_violence"): 2,
-            (None, "suspicious_contact"): 1,
-            (None, None): 1,
-        })
-        self.assertEqual(sum(counts.values()), 4)
+    def test_evidence_label(self):
         self.assertEqual(runner.expected_evidence_label({
             "required_evidence_ids": [], "optional_evidence_ids": ["M4"],
         }), "required: []; optional: M4")
         self.assertEqual(runner.expected_evidence_label({"evidence_message_ids": []}), "[]")
 
-    def test_decision_only_mode_does_not_score_category(self):
-        from guardmyteen_ai.contracts import Decision, DecisionWithoutCategory
+    def test_dataset_category_not_sent_or_scored(self):
+        from guardmyteen_ai.contracts import Decision
+        from guardmyteen_ai.engine import AnalysisEngine
         from guardmyteen_ai.providers.openai import Completion
 
         class Stub:
-            async def complete(self, *, prompt, data, channel, with_category):
-                decision = dict(parent_should_know=True, reason="test", evidence_message_ids=["M1"])
-                if with_category:
-                    return Completion(Decision(category="harassment_and_violence", **decision), "stub")
-                return Completion(DecisionWithoutCategory(**decision), "stub")
+            async def complete(self, *, prompt, data):
+                self_data = json.loads(data)
+                assert "category" not in self_data
+                return Completion(Decision(parent_should_know=True, reason="test", evidence_message_ids=["M1"]), "stub")
 
-        case = {"request": {"context": {"chat_type": "private"}},
+        case = {"case_id": "TEST", "request": {"context": {"chat_type": "private",
+                "monitored_child_name": "Noa", "local_datetime": "2026-12-18T12:00:00"},
+                "latest_messages": [{"id": "M1", "date": "2026-12-18", "time": "12:00", "sender": "P1", "text": "Test"}]},
                 "expected": {"parent_should_know": True, "category": "suspicious_contact",
                              "evidence_message_ids": ["M1"]}}
-        rows = asyncio.run(runner.evaluate(case, "test", Stub()))
+        rows = asyncio.run(runner.evaluate(case, "test", AnalysisEngine(Stub())))
         self.assertNotIn("category", rows[0]["actual"])
         self.assertNotIn("category", rows[0])
         self.assertEqual(runner.exit_status([(case, rows)]), 0)
-        baseline = asyncio.run(runner.evaluate(case, "test", Stub(), with_category=True))
-        self.assertFalse(baseline[0]["category"])
-        self.assertEqual(runner.exit_status([(case, baseline)]), 1)
 
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
@@ -175,7 +154,7 @@ class PlaygroundRunnerTests(unittest.TestCase):
 
         def row(actual, match):
             return {"actual": {"parent_should_know": actual},
-                    "decision": match, "category": True, "evidence": True}
+                    "decision": match, "evidence": True}
 
         results = [
             (case(True), [row(True, True), row(False, False)]),

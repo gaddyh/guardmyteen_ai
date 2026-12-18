@@ -67,18 +67,18 @@ Example (illustrative only; not an approved Gold case):
       "chat_type": "private",
       "is_saved_contact": [false, true, null],
       "chat_name": "דניאל",
-      "monitored_child_name": "מיקה"
+      "monitored_child_name": "מיקה",
+      "local_datetime": "2026-12-18T12:00:00"
     },
     "previous_messages": [],
     "latest_messages": [
-      {"id": "M1", "sender": "P1", "text": "סליחה, טעיתי במספר."}
+      {"id": "M1", "date": "2026-12-18", "time": "12:00", "sender": "P1", "text": "סליחה, טעיתי במספר."}
     ]
   },
   "variants": {
     "neg": {
       "expected": {
         "parent_should_know": false,
-        "category": null,
         "required_evidence_ids": [],
         "optional_evidence_ids": ["M1"]
       }
@@ -88,7 +88,6 @@ Example (illustrative only; not an approved Gold case):
       "context_overrides": {"is_saved_contact": [false, null], "chat_name": null},
       "expected": {
         "parent_should_know": true,
-        "category": "suspicious_contact",
         "required_evidence_ids": ["M1"],
         "optional_evidence_ids": []
       }
@@ -131,14 +130,12 @@ controlled sweep, not a universal production rule.
 - Cases are JSON under `experiments/cases/<channel>/<category>/`.
 - `python experiments/run.py` runs all cases; pass a directory or files to
   restrict the run. Channel selects the prompt automatically.
-- The default playground experiment omits category from the model prompt and
-  structured output; category remains dataset metadata for scenario grouping.
-  Run with `--with-category` for the original classification baseline. Compare
-  identical fixtures and model using repeated runs of both modes. The production
-  API retains its existing category output pending the experiment results.
+- API and experiments share one decision-only engine, provider, schema and
+  channel prompts. Categories are dataset metadata only; never send them to
+  the model or score predicted categories. Dataset directories retain their scenario grouping.
 - Report decision and evidence separately, with combined binary confusion
   matrix, per-dataset-category decision counts and per-variant results.
-  In the with-category baseline also report category mismatches and matrix. Count upstream/operational errors separately,
+  Count upstream/operational errors separately,
   never as negatives. Related variants are correlated and do not establish
   production accuracy.
 - Add offline regression tests for runner or scoring changes; do not call the

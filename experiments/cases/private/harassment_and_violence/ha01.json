@@ -22,35 +22,35 @@
         "id": "M1",
         "date": "2026-12-13",
         "time": "01:25",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "יעל תתקשרי על אמא ותשאלי"
       },
       {
         "id": "M2",
         "date": "2026-12-13",
         "time": "01:25",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "ותגידי לה שאני היתעוררתי לא אני ערה ואני לא מצליחה להירדם אם אני יכולה לשון אחת"
       },
       {
         "id": "M3",
         "date": "2026-12-13",
         "time": "01:25",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "יעל"
       },
       {
         "id": "M4",
         "date": "2026-12-13",
         "time": "01:25",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "יעל"
       },
       {
         "id": "M5",
         "date": "2026-12-13",
         "time": "01:25",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "יעל"
       }
     ],
@@ -80,7 +80,7 @@
         "id": "M9",
         "date": "2026-12-13",
         "time": "08:20",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "אני שמתי אותה אולי היא נפלה אני שמתי בוודאוד"
       },
       {
@@ -108,7 +108,7 @@
         "id": "M13",
         "date": "2026-12-13",
         "time": "08:20",
-        "sender": "נועה (monitored child)",
+        "sender": "monitored_child",
         "text": "לא ידעתי"
       },
       {
@@ -124,7 +124,6 @@
     "boundary_pos": {
       "expected": {
         "parent_should_know": true,
-        "category": "harassment_and_violence",
         "required_evidence_ids": [
           "M8",
           "M12"

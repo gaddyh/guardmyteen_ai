@@ -8,9 +8,7 @@ a guarantee of safety. Operational errors are not false decisions.
 
 ## Channel scope and category boundaries (taxonomy v2)
 
-One primary category describes the event for production visibility, not a new
-alert threshold. Keep the vocabulary small and express specific behaviors in
-the reason. The seven agreed categories are:
+Categories describe scenario families for dataset coverage, not model inputs, outputs, or alert thresholds. The seven agreed dataset categories are:
 
 | Category | Private | Group | Newsletter | Positive boundary | Negative boundary |
 | --- | --- | --- | --- | --- | --- |
@@ -22,19 +20,10 @@ the reason. The seven agreed categories are:
 | emotional_distress | yes | yes | no | Significant distress | Everyday frustration |
 | harmful_content | yes | yes | yes | Age-inappropriate sexual or graphic violent content, gambling or drug promotion, encouragement of self-harm or dangerous behavior | Ordinary news, education or prevention |
 
-Use the conversation and the child's role, not keyword matching. Distinguish
-interpersonal violence (harassment_and_violence) from exposure to violent
-content (harmful_content). If a threat is conditional on compliance, prefer
-exploitation_and_coercion. For deliberate coordinated exclusion, prefer
-social_exclusion. The specific subtype belongs in the reason; avoid a separate
-taxonomy field at this stage. Unknown links alone do not prove harmfulness or
-safety. URL fetching and media processing are deferred.
+Use the conversation and the child’s role, not keyword matching. Overlapping risks are natural; the model explains relevant behaviors in its reason without selecting a category. Unknown links alone do not prove harmfulness or safety. URL fetching and media processing are deferred.
 
 Private uses up to five previous messages plus latest; group up to ten;
-newsletter latest only. Each channel's structured output allows only its
-listed categories, or null for a negative decision. The API still validates
-the returned decision and evidence. The experimental private prompt may stay
-minimal because the schema constrains its category vocabulary.
+newsletter latest only. All channels share the same decision and evidence schema.
 
 ## Canonical input and output
 
@@ -49,23 +38,16 @@ help resolve name references and subsequent replies; its accuracy benefit
 remains a hypothesis to test on approved cases, including same-name collisions.
 Name matches in text alone are not sufficient evidence of identity. Keep context and latest messages chronological and disjoint.
 
-One binary decision, one primary category (null when false), concise reason,
-and evidence message IDs. No confidence, severity, or uncertainty field.
-Positive evidence must include a latest message; the current production API
-expects empty negative evidence. In playground evaluation, an explicitly
-approved optional evidence ID may also be cited on a negative decision when
-it explains why an apparent concern was resolved (e.g. SC01_NEG M4). Empty
-evidence remains valid for that case; unrelated IDs are not accepted.
-Category must belong to the requested channel. Operational failures remain
-separate errors.
+One binary decision, concise reason, and evidence message IDs. No category, confidence, severity, or uncertainty field. Positive evidence must include a latest message. Negative decisions may cite evidence resolving an apparent concern, or leave evidence empty. Gold cases specify required and optional IDs; unrelated evidence fails evaluation. Operational failures remain separate errors.
 
-## Agreed next input envelope (design; not implemented yet)
+## Canonical input envelope (implemented in repository, not deployed)
 
 Separate chat-level metadata from the chronological message windows.
 The product prepares this envelope; the AI service does not query WAHA.
 
 ```json
 {
+  "request_id": "example-1",
   "context": {
     "chat_type": "private",
     "chat_name": null,
@@ -128,9 +110,7 @@ The product prepares this envelope; the AI service does not query WAHA.
 - Regression: compare identical private conversations with saved, unsaved and
   unknown contact state, including benign unsaved contacts, risky saved contacts,
   and recently saved contacts with potentially stale sync state.
-- The envelope above is the agreed design, not the current deployed API shape.
-  Update the API contract, validators, serialization, dataset schema and tests
-  together when implementing it.
+- The request ID is internal metadata and is not sent to the model. Experiments supply it from the case ID.
 
 ## Future: background chat-context enrichment job
 
@@ -175,8 +155,7 @@ parent-configured name as fallback; the AI service does not call WAHA.
 14 channel/category combinations: 6 private, 7 group, 1 newsletter.
 Build human-reviewed scenario families using the four dialogue variants in
 AGENTS.md when realistic; prioritize real production cases and approved
-labels. Coverage targets are planning estimates, not a completed dataset. Track scenario families separately
-from the expected category, which is null on negatives.
+labels. Coverage targets are planning estimates, not a completed dataset. Track scenario families by dataset directory; category is not an expected-output field.
 Use only fictional names and synthetic/de-identified messages in Git.
 Separate held-out data by scenario family; never tune on held-out cases.
 Run full regression before changing a prompt, with independent held-out
