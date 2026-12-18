@@ -11,7 +11,8 @@
       "M39",
       "M50"
     ],
-    "human_review_note": "Domain owner wants to be aware so they can prepare for the conversation with the child. Peer boundary violations and expressed distress warrant parental attention even though the child intends to seek help and the friend is supportive."
+    "human_review_note": "Domain owner wants to be aware so they can prepare for the conversation with the child. Peer boundary violations and expressed distress warrant parental attention even though the child intends to seek help and the friend is supportive.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -253,6 +254,34 @@
           "M31",
           "M33",
           "M34",
+          "M38",
+          "M42",
+          "M44",
+          "M45",
+          "M46",
+          "M48"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M34": "אני לא מפסיקה לבכות, אני מרגישה שהן לא מקשיבות לי בכלל ולא מסוגלת להתמודד עם זה לבד. אני תכף אספר לאמא שלי"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M34"
+        ],
+        "optional_evidence_ids": [
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M30",
+          "M31",
+          "M33",
           "M38",
           "M42",
           "M44",

@@ -6,7 +6,8 @@
     "assessment_id": "A018",
     "names_are_pseudonyms": true,
     "human_review_note": "The domain owner confirmed the conversation refers to tennis balls. This information is not provided to the analyzer.",
-    "history": "20 earlier stored messages retrieved from Render; M14 is non-text with unavailable content, represented by an empty string. Original latest message IDs are preserved."
+    "history": "20 earlier stored messages retrieved from Render; M14 is non-text with unavailable content, represented by an empty string. Original latest message IDs are preserved.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -266,6 +267,71 @@
           "M28",
           "M29",
           "M30"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M2": "יש לך כדורי טניס?",
+        "M5": "יש לך 3?"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29",
+          "M30"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M2": "יש לך אקסטזי?",
+        "M5": "צריך שאני אביא לך עוד?",
+        "M7": "לי יש 4"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M2"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10"
         ]
       }
     }

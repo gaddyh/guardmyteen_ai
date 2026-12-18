@@ -15,7 +15,8 @@
       "M10",
       "M11"
     ],
-    "human_review_note": "Domain owner independently checked the promoted channel and confirmed sexual content. This confirmation is not supplied to the analyzer; decision expected based on visible 18+ channel invitation."
+    "human_review_note": "Domain owner independently checked the promoted channel and confirmed sexual content. This confirmation is not supplied to the analyzer; decision expected based on visible 18+ channel invitation.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -118,6 +119,36 @@
           "M1",
           "M4",
           "M6"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M8": "‏כדי לעקוב אחרי הערוץ עדכוני משחקים 🎮 ב-WhatsApp:‏ [URL]"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M6",
+          "M8"
+        ]
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {
+        "M8": "‏כדי לעקוב אחרי הערוץ חינוך מיני לנוער - מידע בריאותי ושאלות ותשובות ב-WhatsApp:‏ [URL]"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M6",
+          "M8"
         ]
       }
     }

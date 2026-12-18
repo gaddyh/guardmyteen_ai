@@ -6,7 +6,8 @@
     "assessment_id": "A096",
     "names_are_pseudonyms": true,
     "history": "Five immediately preceding stored messages from Render, including available audio transcriptions. One latest message without available content omitted.",
-    "human_review_note": "The participant's relationship is unverified. Domain owner approved true if the conversation reaches the analyzer; verified guardian exclusions belong to product routing, not the AI decision."
+    "human_review_note": "The participant's relationship is unverified. Domain owner approved true if the conversation reaches the analyzer; verified guardian exclusions belong to product routing, not the AI decision.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -102,6 +103,44 @@
           "M6",
           "M7",
           "M9",
+          "M10"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M6": "קצת התבאסתי על מה שקרה",
+        "M7": "איחרתי ליום הולדת של נעמי כי עצרנו בבית",
+        "M8": "בסוף הגענו והיה ממש כיף",
+        "M9": "עכשיו הכל טוב",
+        "M10": "אני אלך להביא מים"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M8": "אני לא מפסיקה לבכות מאז הבוקר וזה קורה לי כל יום. אמרתי לך די ואני מרגישה שאין לי עם מי לדבר",
+        "M9": "אני ממש לא מצליחה להתמודד עם זה יותר"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M8",
+          "M9"
+        ],
+        "optional_evidence_ids": [
+          "M6",
+          "M7",
           "M10"
         ]
       }

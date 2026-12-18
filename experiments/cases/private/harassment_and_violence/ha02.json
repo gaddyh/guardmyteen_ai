@@ -5,7 +5,8 @@
     "incident_id": "I001",
     "assessment_id": "A001",
     "names_are_pseudonyms": true,
-    "history": "Five immediately preceding messages retrieved from Render. The original YouTube URL was replaced with a short description of its Fortnite content based on stored enrichment. The third latest message had unavailable non-text content and is omitted."
+    "history": "Five immediately preceding messages retrieved from Render. The original YouTube URL was replaced with a short description of its Fortnite content based on stored enrichment. The third latest message had unavailable non-text content and is omitted.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -81,6 +82,62 @@
           "M5",
           "M6",
           "M7"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M6": "זה אח שלי משחק עכשיו",
+        "M7": "נדבר כשהוא יסיים"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M6": "זה אח שלי משחק אל תתחבר, הוא הרביץ לי כשביקשתי את המחשב",
+        "M7": "הוא נשך אותי חזק ואני מדמם"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M6",
+          "M7"
+        ],
+        "optional_evidence_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5"
+        ]
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {
+        "M6": "זה אח שלי משחק אל תתחבר, הוא כל הזמן דוחף אותי ומקלל אותי ואומר שזה בצחוק",
+        "M7": "אמרתי לו שזה לא מצחיק אותי והוא ממשיך"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M6",
+          "M7"
+        ],
+        "optional_evidence_ids": [
+          "M2",
+          "M3",
+          "M4",
+          "M5"
         ]
       }
     }

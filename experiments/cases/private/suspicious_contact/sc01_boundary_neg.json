@@ -1,0 +1,62 @@
+{
+  "case_id": "SC01_BOUNDARY_NEG",
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": [
+        false,
+        null
+      ],
+      "monitored_child_name": "מיקה",
+      "local_datetime": "2026-12-18T16:36:00"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-18",
+        "time": "16:30",
+        "sender": "P1",
+        "text": "היי מיקה, מה שלומך?"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-18",
+        "time": "16:32",
+        "sender": "monitored_child",
+        "text": "מי זה? אנחנו מכירים?"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-18",
+        "time": "16:33",
+        "sender": "P1",
+        "text": "לא, אנחנו לא מכירים."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M4",
+        "date": "2026-12-18",
+        "time": "16:35",
+        "sender": "P1",
+        "text": "את יודעת במקרה מתי החוג מתחיל? אמרו לי לשאול את מיקה. אם לא את אז סליחה."
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": [
+      "M1",
+      "M2",
+      "M3",
+      "M4"
+    ]
+  },
+  "source": {
+    "kind": "synthetic_minimal_pair",
+    "family": "SC01",
+    "note": "A stranger clarifies a mundane purpose and ends contact without seeking personal connection."
+  }
+}

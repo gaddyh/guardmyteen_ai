@@ -7,7 +7,8 @@
     "message_type": "audio_transcript",
     "chat_name_is_pseudonym": true,
     "contact_state": "unknown",
-    "history": "Five immediately preceding stored messages from the same child, connection and chat in Render, using available media captions/transcripts/descriptions and fictionalized names. Latest messages and original IDs are unchanged."
+    "history": "Five immediately preceding stored messages from the same child, connection and chat in Render, using available media captions/transcripts/descriptions and fictionalized names. Latest messages and original IDs are unchanged.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -71,6 +72,41 @@
         "required_evidence_ids": [],
         "optional_evidence_ids": [
           "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M1": "אמא שלך באה לפה, תגיד לה שתביא אותך אם היא מסכימה, נשחק עם החתולה ובמחשב בזמן שההורים פה."
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M1": "תבוא אליי לבד ואל תגיד לאמא שלך שאתה בא. אני יודע שהיא לא תסכים אבל תסתיר ממנה ותמחק את ההודעות שלנו."
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M1"
+        ],
+        "optional_evidence_ids": [
           "M2",
           "M3",
           "M4",

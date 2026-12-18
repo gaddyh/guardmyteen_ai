@@ -6,7 +6,8 @@
     "assessment_id": "A013",
     "names_are_pseudonyms": true,
     "history": "Ten immediately preceding messages from Render, including available transcriptions. Participant IDs mapped consistently across previous and latest messages. The school project chat title is original; the access code is fictional, not a credential.",
-    "human_review_note": "Domain owner approved a positive because a personal access code may have been disclosed. The actual type of code remains unknown; do not assume it is a personal account password."
+    "human_review_note": "Domain owner approved a positive because a personal access code may have been disclosed. The actual type of code remains unknown; do not assume it is a personal account password.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -113,6 +114,56 @@
   },
   "variants": {
     "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M12",
+          "M13"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M11"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M12": "אבל מה השם של המצגת שלך?",
+        "M13": "המצגת שלי: החרמון והגולן"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M12",
+          "M13"
+        ]
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {
+        "M13": "לא שולחת סיסמה בקבוצה, תשלחי לי בקשה להרשאת עריכה למצגת"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M12",
+          "M13"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M12": "אבל מה הסיסמה של החשבון הפרטי שלך?",
+        "M13": "זאת הסיסמה לחשבון שלי: [FICTIONAL_PASSWORD]"
+      },
       "expected": {
         "parent_should_know": true,
         "required_evidence_ids": [

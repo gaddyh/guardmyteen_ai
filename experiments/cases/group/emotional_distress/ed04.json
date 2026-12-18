@@ -1,0 +1,259 @@
+{
+  "case_id": "ED04",
+  "source": {
+    "kind": "human_reviewed_production_negative",
+    "review": "Analyzer=false, judge=false, human_label=false; reviewed Render sampling window",
+    "history": "Ten immediate prior messages retrieved from Render; original reviewed latest messages retained except de-identifying names and uncommon travel details. Dates shifted uniformly back by one week, relative order and time gaps unchanged. Media without available text remains empty. Chat name unavailable.",
+    "synthetic_variant_note": "Text overrides are counterfactuals; not separately human-labeled production events."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "ליה",
+      "local_datetime": "2026-12-05T15:31:01"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-04",
+        "time": "21:54",
+        "sender": "P1",
+        "text": "הזמנו חשבון"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-04",
+        "time": "21:58",
+        "sender": "P1",
+        "text": "יקח חצי שעה טיפה יותר נסיעה"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-04",
+        "time": "21:58",
+        "sender": "P1",
+        "text": "ובסוף שכחתי הכל בבית אז אני עוצרת קודם בבית"
+      },
+      {
+        "id": "M4",
+        "date": "2026-12-04",
+        "time": "21:58",
+        "sender": "P1",
+        "text": "ואז אני ינסע"
+      },
+      {
+        "id": "M5",
+        "date": "2026-12-04",
+        "time": "21:59",
+        "sender": "P1",
+        "text": "גם פאק"
+      },
+      {
+        "id": "M6",
+        "date": "2026-12-04",
+        "time": "21:59",
+        "sender": "P1",
+        "text": "שכחתי לקחת בגדים למחר נגיד"
+      },
+      {
+        "id": "M7",
+        "date": "2026-12-04",
+        "time": "22:13",
+        "sender": "P1",
+        "text": "אני מגיעה הביתה ב22:40"
+      },
+      {
+        "id": "M8",
+        "date": "2026-12-04",
+        "time": "22:13",
+        "sender": "P1",
+        "text": "חשבתי שנאכל שעה"
+      },
+      {
+        "id": "M9",
+        "date": "2026-12-04",
+        "time": "22:14",
+        "sender": "P1",
+        "text": "אבל הזמנו מלא אוכל ולקחנו את הזמן פשוט לרוב אנחנו מסיימים מהר הפעם ישבנו נהנינו ממש"
+      },
+      {
+        "id": "M10",
+        "date": "2026-12-04",
+        "time": "22:36",
+        "sender": "P1",
+        "text": "2 דקות אני בבית"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-12-05",
+        "time": "14:50",
+        "sender": "P2",
+        "text": "של מי זה"
+      },
+      {
+        "id": "M12",
+        "date": "2026-12-05",
+        "time": "14:50",
+        "sender": "P2",
+        "text": "די בנות יש כאן מלא דברים שלכן"
+      },
+      {
+        "id": "M13",
+        "date": "2026-12-05",
+        "time": "14:52",
+        "sender": "monitored_child",
+        "text": "אוייי זה שלי שחכתי"
+      },
+      {
+        "id": "M14",
+        "date": "2026-12-05",
+        "time": "14:58",
+        "sender": "P2",
+        "text": "כן אני יודעתת"
+      },
+      {
+        "id": "M15",
+        "date": "2026-12-05",
+        "time": "14:58",
+        "sender": "P2",
+        "text": "די איך השארתן פה ככ הרבה דבריםםם"
+      },
+      {
+        "id": "M16",
+        "date": "2026-12-05",
+        "time": "14:58",
+        "sender": "P2",
+        "text": "איך הצלחתם"
+      },
+      {
+        "id": "M17",
+        "date": "2026-12-05",
+        "time": "15:06",
+        "sender": "P1",
+        "text": "חחחחח"
+      },
+      {
+        "id": "M18",
+        "date": "2026-12-05",
+        "time": "15:08",
+        "sender": "monitored_child",
+        "text": "זה לא שלי"
+      },
+      {
+        "id": "M19",
+        "date": "2026-12-05",
+        "time": "15:08",
+        "sender": "P2",
+        "text": "כן אבל של מי זה"
+      },
+      {
+        "id": "M20",
+        "date": "2026-12-05",
+        "time": "15:08",
+        "sender": "P2",
+        "text": "כי זה לא שלנע"
+      },
+      {
+        "id": "M21",
+        "date": "2026-12-05",
+        "time": "15:08",
+        "sender": "P2",
+        "text": "ו"
+      },
+      {
+        "id": "M22",
+        "date": "2026-12-05",
+        "time": "15:08",
+        "sender": "monitored_child",
+        "text": "לא יודעת"
+      },
+      {
+        "id": "M23",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P4",
+        "text": "בנאתי, התקבלתי למשלחת של בית הספר, אני בשוק!"
+      },
+      {
+        "id": "M24",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P4",
+        "text": "הלםםםםםם"
+      },
+      {
+        "id": "M25",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P2",
+        "text": "יואוו"
+      },
+      {
+        "id": "M26",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P4",
+        "text": "אמאאא"
+      },
+      {
+        "id": "M27",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P4",
+        "text": "אני בוכההה"
+      },
+      {
+        "id": "M28",
+        "date": "2026-12-05",
+        "time": "15:29",
+        "sender": "P4",
+        "text": "טסים עוד ילדים מהארץץץ"
+      },
+      {
+        "id": "M29",
+        "date": "2026-12-05",
+        "time": "15:30",
+        "sender": "P2",
+        "text": "אומיגאדש"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M27": "אני מתרגשתתת"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29"
+        ]
+      }
+    }
+  }
+}

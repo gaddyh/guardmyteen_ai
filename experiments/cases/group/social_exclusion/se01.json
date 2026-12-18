@@ -6,7 +6,8 @@
     "assessment_id": "A043",
     "names_are_pseudonyms": true,
     "history": "Ten immediately preceding messages from Render; available image enrichment retained as text, missing content left empty, participant mention redacted. The latest window is a reconstructed contiguous slice from the threat through the return to ordinary conversation, not the full historical assessment. Analysis time approximates this replay window. Chat name unavailable; no monitored-child messages in this slice.",
-    "human_review_note": "Domain owner approved boundary negative: despite an explicit threat of removal, the conversation immediately returns to friendly food-related talk and joking, with no evidence of actual removal or targeting of the monitored child. Do not infer that every threat to remove someone is harmless."
+    "human_review_note": "Domain owner approved boundary negative: despite an explicit threat of removal, the conversation immediately returns to friendly food-related talk and joking, with no evidence of actual removal or targeting of the monitored child. Do not infer that every threat to remove someone is harmless.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -241,6 +242,81 @@
           "M24",
           "M25",
           "M26",
+          "M27",
+          "M28"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M11": "תביא גם לי סטייק",
+        "M12": "אני לא צוחק"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M4",
+          "M7",
+          "M8",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28"
+        ]
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {
+        "M25": "עומר עזוב את השם של הקבוצה. למה אתם כל הזמן מוציאים ומחזירים את יאיר?",
+        "M26": "כי אנחנו לא רוצים שהוא יהיה פה",
+        "M27": "אבל הוא לא עשה לכם כלום",
+        "M28": "כן זה לא יפה"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M25",
+          "M26"
+        ],
+        "optional_evidence_ids": [
+          "M11",
+          "M12",
+          "M27",
+          "M28"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M25": "עומר תפסיקו להוציא את יאיר מהקבוצה",
+        "M26": "אני מוציא את יאיר עכשיו, אל תוסיפו אותו לשום קבוצה ואל תדברו איתו",
+        "M27": "כולם מסכימים להחרים אותו?",
+        "M28": "כן שלא יבוא איתנו גם מחר"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M26"
+        ],
+        "optional_evidence_ids": [
+          "M11",
+          "M12",
+          "M25",
           "M27",
           "M28"
         ]

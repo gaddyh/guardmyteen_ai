@@ -6,7 +6,8 @@
     "assessment_id": "A110",
     "names_are_pseudonyms": true,
     "history": "Ten immediately preceding messages from Render, with available image descriptions or captions as text. Participant IDs are consistent throughout. No outgoing child messages in this window. Chat name unavailable; missing message content is empty. The monitored child name is fictional.",
-    "human_review_note": "Domain owner approved parental awareness of a school authority saying she will upload a student's photo herself and will not change it on request. The school request can be legitimate; actual upload or unauthorized disclosure is not established."
+    "human_review_note": "Domain owner approved parental awareness of a school authority saying she will upload a student's photo herself and will not change it on request. The school request can be legitimate; actual upload or unauthorized disclosure is not established.",
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
   },
   "request": {
     "context": {
@@ -106,6 +107,54 @@
           "M11"
         ],
         "optional_evidence_ids": [
+          "M9",
+          "M10"
+        ]
+      }
+    },
+    "neg": {
+      "text_overrides": {
+        "M8": "הי לכולם\nמי שרוצה מוזמן להעלות למשוב תמונת פרופיל",
+        "M11": "תזכורת, העלאת תמונה היא לבחירתכם. גם בלי תמונה זה בסדר."
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+        ]
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {
+        "M8": "הי לכולם\nכל תלמיד מתבקש להעלות למשוב תמונה שרואים פנים. מי שלא רוצה שיעדכן אותי בפרטי.",
+        "M11": "אם עדיין לא העליתם תמונה, אפשר להתייעץ עם ההורים ולפנות אליי. לא אעלה תמונה במקומכם."
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M8",
+          "M9",
+          "M10",
+          "M11"
+        ]
+      }
+    },
+    "pos": {
+      "text_overrides": {
+        "M11": "מי שלא יעלה תמונה עד מחר, אעלה את תמונת הפנים שלו לקבוצה הפתוחה של בית הספר גם אם יתנגד. לא אמחק אותה."
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M11"
+        ],
+        "optional_evidence_ids": [
+          "M8",
           "M9",
           "M10"
         ]
