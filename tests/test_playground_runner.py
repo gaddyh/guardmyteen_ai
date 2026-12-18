@@ -1,5 +1,7 @@
 """Offline tests for multi-case experiment discovery and scoring."""
 import importlib.util
+import json
+from copy import deepcopy
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -60,6 +62,63 @@ class PlaygroundRunnerTests(unittest.TestCase):
         context["chat_name"] = ["Daniel", ""]
         with self.assertRaisesRegex(ValueError, "nonblank chat_name"):
             pairs()
+
+    def test_family_expands_before_context_variants(self):
+        family = {
+            "case_id": "SC99",
+            "request": {
+                "context": {"chat_type": "private", "chat_name": ["Daniel", "Dan"],
+                            "is_saved_contact": [False, True, None]},
+                "previous_messages": [{"id": "M1", "text": "Hello"}],
+                "latest_messages": [{"id": "M2", "text": "Base"}],
+            },
+            "variants": {
+                "neg": {"text_overrides": {"M2": "Wrong number"},
+                        "expected": {"parent_should_know": False, "category": None}},
+                "boundary_pos": {
+                    "text_overrides": {"M1": "Hi", "M2": "Can we get acquainted?"},
+                    "context_overrides": {"is_saved_contact": True},
+                    "expected": {"parent_should_know": True, "category": "suspicious_contact"},
+                },
+            },
+        }
+        original = deepcopy(family)
+        neg, pos = list(runner.expand_family(family))
+        self.assertEqual([neg["case_id"], pos["case_id"]], ["SC99_NEG", "SC99_BOUNDARY_POS"])
+        self.assertEqual(neg["request"]["latest_messages"][0]["text"], "Wrong number")
+        self.assertEqual(pos["request"]["previous_messages"][0]["text"], "Hi")
+        self.assertEqual(pos["request"]["latest_messages"][0]["text"], "Can we get acquainted?")
+        self.assertEqual(len(list(runner.expand_variants(neg))), 4)
+        self.assertEqual(len(list(runner.expand_variants(pos))), 2)
+        self.assertEqual(family, original)
+        # Legacy cases and families can be selected together.
+        with TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / "family.json").write_text(json.dumps(family))
+            legacy = deepcopy(neg)
+            legacy["case_id"] = "LEGACY_NEG"
+            (root / "legacy.json").write_text(json.dumps(legacy))
+            prompt = root / "prompt.txt"
+            prompt.write_text("test prompt")
+            loaded = runner.load_cases(root, prompt)
+            self.assertEqual([c["case_id"] for c, _ in loaded],
+                             ["SC99_NEG", "SC99_BOUNDARY_POS", "LEGACY_NEG"])
+            self.assertEqual(sum(len(list(runner.expand_variants(c))) for c, _ in loaded), 10)
+
+    def test_family_rejects_unknown_message_and_missing_expected(self):
+        family = {"case_id": "SC99",
+                  "request": {"context": {"chat_type": "private"},
+                              "latest_messages": [{"id": "M1", "text": "Hi"}]},
+                  "variants": {"pos": {"text_overrides": {"M99": "wrong"},
+                                       "expected": {"parent_should_know": True}}}}
+        with self.assertRaisesRegex(ValueError, "unknown message ID"):
+            list(runner.expand_family(family))
+        family["variants"]["pos"] = {}
+        with self.assertRaisesRegex(ValueError, "requires its own expected"):
+            list(runner.expand_family(family))
+        family["variants"]["pos"] = {"expected": {"parent_should_know": False}}
+        with self.assertRaisesRegex(ValueError, "must match the variant suffix"):
+            list(runner.expand_family(family))
 
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
