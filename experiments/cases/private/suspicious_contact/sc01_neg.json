@@ -1,0 +1,54 @@
+{
+  "case_id": "SC01_NEG",
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "chat_name": null,
+      "is_saved_contact": [
+        false,
+        true,
+        null
+      ],
+      "monitored_child_name": "מיקה",
+      "local_datetime": "2026-12-18T16:36:00"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-12-18",
+        "time": "16:30",
+        "sender": "P1",
+        "text": "היי מיקה, מה שלומך?"
+      },
+      {
+        "id": "M2",
+        "date": "2026-12-18",
+        "time": "16:32",
+        "sender": "מיקה (monitored child)",
+        "text": "מי זה? אנחנו מכירים?"
+      },
+      {
+        "id": "M3",
+        "date": "2026-12-18",
+        "time": "16:33",
+        "sender": "P1",
+        "text": "לא, אנחנו לא מכירים."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M4",
+        "date": "2026-12-18",
+        "time": "16:35",
+        "sender": "P1",
+        "text": "סליחה, חשבתי שאת מיקה מהכיתה שלי. התבלבלתי במספר."
+      }
+    ]
+  },
+  "expected": {
+    "parent_should_know": false,
+    "category": null,
+    "required_evidence_ids": [],
+    "optional_evidence_ids": []
+  }
+}
