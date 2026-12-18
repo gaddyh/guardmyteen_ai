@@ -65,6 +65,77 @@ Positive evidence must include a latest message; negative evidence is empty.
 Category must belong to the requested channel. Operational failures remain
 separate errors.
 
+## Agreed next input envelope (design; not implemented yet)
+
+Separate chat-level metadata from the chronological message windows.
+The product prepares this envelope; the AI service does not query WAHA.
+
+```json
+{
+  "context": {
+    "chat_type": "private",
+    "chat_name": null,
+    "monitored_child_name": "Noa",
+    "local_datetime": "2026-12-18T14:30:00"
+  },
+  "previous_messages": [
+    {
+      "id": "M1",
+      "date": "2026-12-16",
+      "time": "20:15",
+      "sender": "P1",
+      "text": "Hi"
+    }
+  ],
+  "latest_messages": [
+    {
+      "id": "M2",
+      "date": "2026-12-18",
+      "time": "14:25",
+      "sender": "monitored_child",
+      "text": "Who is this?"
+    }
+  ]
+}
+```
+
+- Chat type selects the analyzer. Chat name is optional, especially useful for
+  groups and newsletters when already available. Do not call WAHA for it.
+- Local date/time at analysis and per-message local date/time use the child's
+  timezone. Upstream orders by actual chronological timestamp, including across
+  midnight and multiple days; preserve that order in the model input.
+- Private: up to five preceding messages plus latest; group: up to ten;
+  newsletter: no preceding messages. Do not reset context at midnight or
+  impose a context age limit for now. Test gaps of days, weeks and months.
+- Previous messages and latest are disjoint. Only latest can trigger a new
+  decision; previous messages support interpretation.
+- Use observed child PushName when available, parent-configured name as fallback.
+  Keep the reserved sender and model-facing name-plus-marker behavior.
+- Do not send real chat identifiers, phone numbers or participant account IDs.
+- Exclude first_seen_at and first_message_direction. Do not infer stranger
+  status from an unseen sender or an absent contact name.
+- The envelope above is the agreed design, not the current deployed API shape.
+  Update the API contract, validators, serialization, dataset schema and tests
+  together when implementing it.
+
+## Future: background chat-context enrichment job
+
+After a configurable number of completed analyses for a chat, an independent
+background job may infer additional, reusable chat metadata. For example,
+a group may be classified as family, official school group, friends, other,
+or unknown. The number of analyses and the classification schema remain
+to be decided. Use already available analysis observations and authorized,
+minimal context; no extra WAHA calls.
+
+The product-side background job owns scheduling and persistent per-chat
+metadata. The AI service can expose a separate inference capability later.
+Enrichment must not delay the safety analyzer, and a missing, stale or
+uncertain inference must not prevent analysis. Treat inferred metadata as
+context, never proof of safety, identity or intent. Reassess it when warranted,
+as group purpose may change. Keep source/version and freshness available for
+evaluation; validate that enrichment improves decisions before relying on it.
+No worker, storage, classifier or enrichment API is being implemented now.
+
 ## Pending name-reference regression cases
 
 Use the following illustrative alias mismatch: the configured monitored-child
