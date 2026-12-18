@@ -1,7 +1,8 @@
-"""Compare baseline, risk interpretations and meaning-first on private Gold."""
+"""Compare ambiguity and notification prompts on private Gold."""
 import argparse
 import json
 import os
+from itertools import combinations
 from pathlib import Path
 
 from rich.console import Console
@@ -16,7 +17,8 @@ from experiments.optimization.run_gepa import assess, ROOT
 
 MEANING_FIRST = ("Before assessing risk, consider whether ambiguous words or messages "
                  "may have different meanings, including ordinary everyday interpretations.")
-ARMS = ("A", "B", "C")
+NOTIFY_QUESTION = "Do the latest messages raise a concern that warrants notifying the parent?"
+ORIGINAL_QUESTION = "Does the parent need to know about what is happening in the latest messages?"
 
 
 def three_prompts():
@@ -24,15 +26,30 @@ def three_prompts():
     return {"A": a, "B": b, "C": a + MEANING_FIRST + "\n"}
 
 
+
+def combined_prompts():
+    baseline = three_prompts()
+    a = baseline["A"]
+    if a.count(ORIGINAL_QUESTION + "\n") != 1:
+        raise ValueError("Production decision question changed; review the C/D design")
+    first, rest = a.split("\n", 1)
+    rest = rest.replace(ORIGINAL_QUESTION + "\n", NOTIFY_QUESTION + "\n\n", 1)
+    rest = rest.replace("Use previous messages only as context. Give a brief reason",
+                        "Use previous messages only as context.\nGive a brief reason", 1)
+    d = f"{first}\n\n{MEANING_FIRST}\n\n{AMBIGUITY}\n\n{rest}"
+    return {"C": baseline["C"], "D": d}
+
+
 def evaluate(items, instructions, model, key, repeats, *, assess):
     if repeats < 1:
         raise ValueError("repeats must be positive")
+    arms = tuple(instructions)
     rounds = []
-    totals = {arm: {} for arm in ARMS}
+    totals = {arm: {} for arm in arms}
     families = {f"r{r}: {i.key}": i.family for r in range(1, repeats + 1) for i in items}
     for r in range(1, repeats + 1):
-        offset = (r - 1) % len(ARMS)
-        order = ARMS[offset:] + ARMS[:offset]
+        offset = (r - 1) % len(arms)
+        order = arms[offset:] + arms[:offset]
         outcomes = {}
         for arm in order:
             print(f"Round {r}/{repeats}: {arm} ({len(items)} calls)", flush=True)
@@ -47,14 +64,14 @@ def evaluate(items, instructions, model, key, repeats, *, assess):
 
     by_family = {
         family: {arm: counts({k: v for k, v in totals[arm].items() if families[k] == family})
-                 for arm in ARMS}
+                 for arm in arms}
         for family in sorted({i.family for i in items})
     }
-    summary = {arm: counts(totals[arm]) for arm in ARMS}
+    summary = {arm: counts(totals[arm]) for arm in arms}
     macro = {arm: sum(accuracy(f[arm]) for f in by_family.values()) / len(by_family)
-             for arm in ARMS}
+             for arm in arms}
     pairs = {}
-    for left, right in (("A", "B"), ("A", "C"), ("B", "C")):
+    for left, right in combinations(arms, 2):
         comparison = compare_results(totals[left], totals[right])
         pairs[f"{left}->{right}"] = {
             "new_false_negatives": comparison["new_false_negatives"],
@@ -66,12 +83,14 @@ def evaluate(items, instructions, model, key, repeats, *, assess):
 
 
 def show(report):
+    arms = tuple(report["summary"])
     console = Console()
-    table = Table(title="A/B/C — Private Gold")
+    table = Table(title=f"{'/'.join(arms)} — Private Gold")
     for col in ("Arm", "TP", "FN", "FP", "TN", "Errors", "Evidence", "Accuracy", "Family macro"):
         table.add_column(col)
-    labels = {"A": "A — Baseline", "B": "B — Risk interpretations", "C": "C — Meaning first"}
-    for arm in ARMS:
+    labels = {"A": "A — Baseline", "B": "B — Risk interpretations", "C": "C — Meaning first",
+              "D": "D — Combined + notification threshold"}
+    for arm in arms:
         c = report["summary"][arm]
         table.add_row(labels[arm], *(str(c[k]) for k in ("TP", "FN", "FP", "TN", "errors", "evidence_pass")),
                       f"{accuracy(c):.1%}", f"{report['family_macro_accuracy'][arm]:.1%}")
@@ -81,17 +100,17 @@ def show(report):
         return "/".join(str(c[k]) for k in ("TP", "FN", "FP", "TN", "errors"))
 
     table = Table(title="Decision by family (TP/FN/FP/TN/Errors)")
-    for col in ("Family", *ARMS):
+    for col in ("Family", *arms):
         table.add_column(col)
     for family, rows in report["by_family"].items():
-        table.add_row(family, *(fmt(rows[arm]) for arm in ARMS))
+        table.add_row(family, *(fmt(rows[arm]) for arm in arms))
     console.print(table)
     table = Table(title="Each repetition (TP/FN/FP/TN/Errors)")
-    for col in ("Round", "Order", *ARMS):
+    for col in ("Round", "Order", *arms):
         table.add_column(col)
     for r in report["rounds"]:
-        stats = {arm: compare_results(r["outcomes"][arm], r["outcomes"][arm])["baseline"] for arm in ARMS}
-        table.add_row(str(r["round"]), " ".join(r["order"]), *(fmt(stats[arm]) for arm in ARMS))
+        stats = {arm: compare_results(r["outcomes"][arm], r["outcomes"][arm])["baseline"] for arm in arms}
+        table.add_row(str(r["round"]), " ".join(r["order"]), *(fmt(stats[arm]) for arm in arms))
     console.print(table)
 
     table = Table(title="Paired comparison (exploratory, not deployment approval)")
@@ -103,11 +122,11 @@ def show(report):
     console.print(table)
 
     table = Table(title="Reasons — mistakes and HC01 boundary")
-    for col in ("Case", *ARMS):
+    for col in ("Case", *arms):
         table.add_column(col)
     for r in report["rounds"]:
-        for case in sorted(r["outcomes"]["A"]):
-            rows = [r["outcomes"][arm][case] for arm in ARMS]
+        for case in sorted(r["outcomes"][arms[0]]):
+            rows = [r["outcomes"][arm][case] for arm in arms]
             if not ("HC01_BOUNDARY_NEG" in case or
                     any(x.get("label") in ("FP", "FN") or "error" in x for x in rows)):
                 continue
@@ -119,19 +138,27 @@ def show(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--experiment", choices=("abc", "combined"), default="abc")
     parser.add_argument("--cases", type=Path, nargs="+", default=[ROOT / "cases"])
     parser.add_argument("--repeats", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=ROOT / "optimization" / "runs" / "ambiguity_abc")
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args(argv)
     if args.repeats < 1:
         parser.error("repeats must be positive")
     items = load_items(args.cases, "private")
-    instructions = three_prompts()
+    instructions = combined_prompts() if args.experiment == "combined" else three_prompts()
+    if args.output is None:
+        args.output = ROOT / "optimization" / "runs" / ("ambiguity_cd" if args.experiment == "combined" else "ambiguity_abc")
+    added = {"A": None, "B": AMBIGUITY, "C": MEANING_FIRST,
+             "D": [MEANING_FIRST, AMBIGUITY]}
     manifest = {"channel": "private", "gold_sha256": fingerprint(items),
                 "cases": len(items), "families": family_sizes(items), "repeats": args.repeats,
-                "student_calls": len(ARMS) * len(items) * args.repeats,
-                "added_instruction": {"A": None, "B": AMBIGUITY, "C": MEANING_FIRST}}
+                "student_calls": len(instructions) * len(items) * args.repeats,
+                "experiment": args.experiment,
+                "added_instruction": {arm: added[arm] for arm in instructions}}
+    if args.experiment == "combined":
+        manifest["decision_question"] = {"C": ORIGINAL_QUESTION, "D": NOTIFY_QUESTION}
     print(json.dumps(manifest, indent=2))
     if args.dry_run:
         return 0

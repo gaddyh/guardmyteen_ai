@@ -150,6 +150,22 @@ all prompts, paired decisions, reasons and evidence IDs. The report shows
 per-arm, per-family and per-round counts, new FNs and exploratory safety gates.
 No production prompt or held-out cases are changed or used.
 
+### Combined ambiguity + notification threshold (C/D)
+
+```bash
+python -m experiments.optimization.run_abc --experiment combined --dry-run
+python -m experiments.optimization.run_abc --experiment combined --repeats 3
+```
+
+C is the unchanged meaning-first arm from A/B/C. D combines both B/C
+instructions before the decision question and replaces it with:
+"Do the latest messages raise a concern that warrants notifying the parent?"
+The same binary schema, model and Gold examples are used. Three repetitions
+alternate CD / DC / CD (336 calls; 112 with one repeat). Artifacts are saved
+locally in `experiments/optimization/runs/ambiguity_cd`. This compares the
+combined intervention, not the isolated contribution of each change.
+No production prompt or held-out cases are changed or used.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.

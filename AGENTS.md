@@ -184,6 +184,10 @@ Exclude private conversations with a verified registered guardian of the monitor
   exactly one sentence. Rotate the order across three repetitions, compare
   paired outcomes and new FNs, and keep all artifacts local. The experiment
   never selects or deploys a production prompt automatically.
+  `run_abc --experiment combined` compares exactly C against D (both
+  ambiguity instructions plus the notification-threshold question).
+  Keep C unchanged and label D as a combined intervention; isolate individual
+  changes later if warranted. Use the same Gold and binary schema.
   Default to three repetitions; quick single-repeat runs are exploratory.
   Alternate arm order, report per-round and family-macro accuracy alongside
   variant confusion counts, and never use held-out to tune.
