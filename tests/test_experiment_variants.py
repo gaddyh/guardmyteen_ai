@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from experiments.run import confusion_matrix, evaluate, expand_variants
+from experiments.run import confusion_matrix, evaluate, expand_variants, evidence_matches
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 
@@ -29,11 +29,24 @@ class VariantTests(unittest.IsolatedAsyncioTestCase):
                     raise ProviderError("test error")
                 return Completion(Decision(parent_should_know=not state,
                     category=None if state else "suspicious_contact",
-                    reason="test", evidence_message_ids=[] if state else ["M2", "M3", "M4"]),
+                    reason="test", evidence_message_ids=[] if state else ["M3", "M4"]),
                     "fake")
 
         rows = await evaluate(case, "test prompt", Fake())
         self.assertEqual(confusion_matrix(True, rows),
                          {"TP": 1, "FN": 1, "FP": 0, "TN": 0, "errors": 1})
-        self.assertTrue(rows[0]["evidence_exact"])
+        self.assertTrue(rows[0]["evidence"])
         self.assertFalse(rows[1]["decision"])
+
+    def test_required_and_optional_evidence(self):
+        expected = {"required_evidence_ids": ["M3", "M4"],
+                    "optional_evidence_ids": ["M1", "M2"]}
+        for evidence in (["M3", "M4"], ["M1", "M3", "M4"], ["M2", "M3", "M4"]):
+            self.assertTrue(evidence_matches(expected, evidence))
+        for evidence in (["M3"], ["M1", "M2"], ["M3", "M4", "M99"], ["M3", "M4", "M4"]):
+            self.assertFalse(evidence_matches(expected, evidence))
+
+    def test_negative_evidence_empty(self):
+        expected = {"required_evidence_ids": [], "optional_evidence_ids": []}
+        self.assertTrue(evidence_matches(expected, []))
+        self.assertFalse(evidence_matches(expected, ["M1"]))
