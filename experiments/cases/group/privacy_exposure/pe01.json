@@ -1,0 +1,135 @@
+{
+  "case_id": "PE01",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I004",
+    "assessment_id": "A013",
+    "names_are_pseudonyms": true,
+    "history": "Ten immediately preceding messages from Render, including available transcriptions. Participant IDs mapped consistently across previous and latest messages. The school project chat title is original; the access code is fictional, not a credential.",
+    "human_review_note": "Domain owner approved a positive because a personal access code may have been disclosed. The actual type of code remains unknown; do not assume it is a personal account password."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": "מצגת החרמון והגולן",
+      "monitored_child_name": "תמר",
+      "local_datetime": "2026-11-22T20:48:25"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-21",
+        "time": "21:07",
+        "sender": "P2",
+        "text": "כשאני עכשיו עושה תמונות, אז אני עושה קישור אישי."
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-21",
+        "time": "21:09",
+        "sender": "monitored_child",
+        "text": "אבל את אמורה לעשות את הכל בדף אחד רונוש."
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-21",
+        "time": "21:09",
+        "sender": "monitored_child",
+        "text": "כאילו זה יהיה קצת מוזר אם אני אעשה הכל בדף אחד וגם לי ואת כאילו תעשי את זה בכמה דקות."
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-21",
+        "time": "21:34",
+        "sender": "P2",
+        "text": "סיימתי!"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-21",
+        "time": "21:36",
+        "sender": "monitored_child",
+        "text": "שלחי תמונה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-21",
+        "time": "21:36",
+        "sender": "monitored_child",
+        "text": "עשית את כל השלושה באותו דף, נכון?"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-21",
+        "time": "21:39",
+        "sender": "P1",
+        "text": "אני יעשה מחר"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-21",
+        "time": "21:40",
+        "sender": "monitored_child",
+        "text": "נראה לי מחר מציגים"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-21",
+        "time": "22:45",
+        "sender": "P1",
+        "text": "לא אפשר עד שני"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-22",
+        "time": "07:08",
+        "sender": "monitored_child",
+        "text": "אז יואב גם מחר"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-22",
+        "time": "20:43",
+        "sender": "monitored_child",
+        "text": "תזקרו לעשות"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-22",
+        "time": "20:45",
+        "sender": "P3",
+        "text": "אבל מה הסיסמה שלך?"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-22",
+        "time": "20:45",
+        "sender": "monitored_child",
+        "text": "הקוד שלי:4827xqd"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M12",
+          "M13"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M11"
+        ]
+      }
+    }
+  }
+}
