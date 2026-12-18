@@ -16,6 +16,7 @@ import time
 
 import httpx
 
+from guardmyteen_ai.contracts import CHANNEL_CATEGORIES
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
 ROOT = Path(__file__).resolve().parent
@@ -139,7 +140,8 @@ async def evaluate(case, prompt, provider):
         start = time.monotonic()
         try:
             result = await provider.complete(
-                prompt=prompt, data=json.dumps(request, ensure_ascii=False)
+                prompt=prompt, data=json.dumps(request, ensure_ascii=False),
+                channel=request["context"]["chat_type"],
             )
         except ProviderError as exc:
             rows.append({"variant": label, "error": str(exc)})
@@ -263,6 +265,10 @@ def load_cases(paths, prompt_path=None):
             channel = case["request"]["context"]["chat_type"]
             if channel not in ("private", "group", "newsletter"):
                 raise SystemExit(f"Unknown channel in {case['case_id']}: {channel}")
+            expected = case["expected"]
+            if (expected["parent_should_know"] and expected.get("category") not in CHANNEL_CATEGORIES[channel]
+                    or not expected["parent_should_know"] and expected.get("category") is not None):
+                raise SystemExit(f"{case['case_id']}: expected category violates channel contract")
             selected_prompt = Path(prompt_path) if prompt_path is not None else ROOT / "prompts" / f"{channel}.txt"
             if not selected_prompt.is_file():
                 raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")

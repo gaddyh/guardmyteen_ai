@@ -50,6 +50,7 @@ class AnalysisEngine:
                     result = await self.provider.complete(
                         prompt=COMMON + analyzer.PROMPT + "\nAllowed categories: " + ", ".join(CHANNEL_CATEGORIES[request.channel]),
                         data=model_input_json(request),
+                        channel=request.channel,
                     )
         except TimeoutError:
             raise ProviderError("Analysis deadline exceeded") from None

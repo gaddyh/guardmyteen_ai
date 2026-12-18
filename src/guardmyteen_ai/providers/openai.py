@@ -3,7 +3,7 @@ import re
 from typing import Protocol
 import httpx
 from pydantic import ValidationError
-from guardmyteen_ai.contracts import Decision
+from guardmyteen_ai.contracts import Channel, Decision, decision_schema
 
 
 class ProviderError(Exception):
@@ -43,7 +43,7 @@ class Completion:
 
 
 class Provider(Protocol):
-    async def complete(self, *, prompt: str, data: str) -> Completion: ...
+    async def complete(self, *, prompt: str, data: str, channel: Channel) -> Completion: ...
 
 
 class OpenAIProvider:
@@ -52,7 +52,7 @@ class OpenAIProvider:
         self.api_key = api_key
         self.model = model
 
-    async def complete(self, *, prompt: str, data: str) -> Completion:
+    async def complete(self, *, prompt: str, data: str, channel: Channel) -> Completion:
         try:
             response = await self.client.post(
                 "https://api.openai.com/v1/responses",
@@ -64,7 +64,7 @@ class OpenAIProvider:
                     "input": data,
                     "text": {"format": {
                         "type": "json_schema", "name": "analysis_decision",
-                        "strict": True, "schema": Decision.model_json_schema(),
+                        "strict": True, "schema": decision_schema(channel),
                     }},
                 },
             )

@@ -90,7 +90,7 @@ Changes to shared instructions or validation require bumping every affected
 analyzer version. The current prompts are scaffolding, not validated behavioral
 contracts. Do not deploy as a child safety system yet.
 
-See the [Behavioral Contract](docs/behavioral-contract.md) for all 17 channel/category combinations and the dataset plan.
+See the [Behavioral Contract](docs/behavioral-contract.md) for the seven categories and their 14 channel/category combinations and the dataset plan.
 
 Next: refine the provisional boundaries with approved cases,
 then implement independent judges and the representative blind-feedback loop.

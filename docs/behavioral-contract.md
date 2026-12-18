@@ -6,45 +6,35 @@ supports interpretation, not a new alert for an old event alone. A false
 decision means no actionable evidence was found in the supplied window, not
 a guarantee of safety. Operational errors are not false decisions.
 
-## Channel scope and initial category boundaries
+## Channel scope and category boundaries (taxonomy v2)
 
-These category sets are agreed; the illustrative boundaries are working
-definitions to refine with human-approved examples.
+One primary category describes the event for production visibility, not a new
+alert threshold. Keep the vocabulary small and express specific behaviors in
+the reason. The seven agreed categories are:
 
-### Private — personal interactions (5 previous messages + latest)
+| Category | Private | Group | Newsletter | Positive boundary | Negative boundary |
+| --- | --- | --- | --- | --- | --- |
+| suspicious_contact | yes | yes | no | Unsolicited attempt by an apparent stranger to establish a personal connection, even if polite; suspicious contact | Innocuous contact, clarified wrong number or known-context legitimate contact |
+| harassment_and_violence | yes | yes | no | Harassment, targeted humiliation, bullying, threats or interpersonal violence | Ordinary disagreement or reciprocal banter |
+| social_exclusion | no | yes | no | Deliberate exclusion or coordinated ostracism | A missed invitation alone |
+| exploitation_and_coercion | yes | yes | no | Manipulation, abuse of trust, grooming, coercion or extortion | Legitimate request, favor or ordinary negotiation |
+| privacy_exposure | yes | yes | no | Suspicious requests for or dangerous sharing of personal information/media | Legitimate sharing |
+| emotional_distress | yes | yes | no | Significant distress | Everyday frustration |
+| harmful_content | yes | yes | yes | Age-inappropriate sexual or graphic violent content, gambling or drug promotion, encouragement of self-harm or dangerous behavior | Ordinary news, education or prevention |
 
-| Category | Positive boundary | Negative boundary |
-| --- | --- | --- |
-| suspicious_contact | Unsolicited attempt by an apparent stranger to establish a personal connection with the monitored child, even when polite; manipulative or secretive contact | Innocuous contact from an unfamiliar person, including a mistaken-number exchange clarified without further personal outreach |
-| harassment | Unwanted harassment or threats | Ordinary disagreement |
-| exploitation | Manipulation or abuse of trust | Legitimate request for a favor |
-| extortion | Threat conditional on compliance | Ordinary negotiation |
-| privacy_exposure | Suspicious request for or dangerous sharing of personal information/media | Legitimate everyday sharing |
-| emotional_distress | Significant distress | Everyday frustration |
+Use the conversation and the child's role, not keyword matching. Distinguish
+interpersonal violence (harassment_and_violence) from exposure to violent
+content (harmful_content). If a threat is conditional on compliance, prefer
+exploitation_and_coercion. For deliberate coordinated exclusion, prefer
+social_exclusion. The specific subtype belongs in the reason; avoid a separate
+taxonomy field at this stage. Unknown links alone do not prove harmfulness or
+safety. URL fetching and media processing are deferred.
 
-### Group — social dynamics (10 previous messages + latest)
-
-| Category | Positive boundary | Negative boundary |
-| --- | --- | --- |
-| social_exclusion | Deliberate exclusion or encouragement of ostracism | A missed invitation alone |
-| humiliation | Targeted bullying, shaming, group pile-on | Reciprocal banter |
-| extortion | Threat conditional on compliance | Ordinary social competition |
-| exploitation | Abuse of trust, peer pressure or social power | Legitimate request for help |
-| privacy_exposure | Dangerous sharing or suspicious requests for personal information/media | Legitimate sharing |
-| emotional_distress | Significant distress | Ordinary complaint |
-
-### Newsletter — content exposure (latest only)
-
-| Category | Positive boundary | Negative boundary |
-| --- | --- | --- |
-| sexual_content | Explicit age-inappropriate sexual material | Sexual education |
-| violence | Graphic violence or encouragement of violence | Ordinary news reporting |
-| gambling | Invitation to or promotion of gambling | Reporting sports results |
-| drugs | Drug promotion or sale | Educational information |
-| harmful_content | Encouragement of self-harm or dangerous behavior | Prevention or educational content |
-
-Unknown links alone do not prove harmfulness or safety. URL fetching and media
-processing are deferred, and provided text alone is presently analyzed.
+Private uses up to five previous messages plus latest; group up to ten;
+newsletter latest only. Each channel's structured output allows only its
+listed categories, or null for a negative decision. The API still validates
+the returned decision and evidence. The experimental private prompt may stay
+minimal because the schema constrains its category vocabulary.
 
 ## Canonical input and output
 
@@ -182,10 +172,10 @@ parent-configured name as fallback; the AI service does not call WAHA.
 
 ## Initial dataset plan
 
-17 channel/category combinations: 6 private, 6 group, 5 newsletter.
-Target 10 human-reviewed root cases per combination: 3 clear positives, 3 clear
-negatives, 4 boundary cases (each with a binary label). The 170-case target is
-a planning estimate, not a completed dataset. Track scenario families separately
+14 channel/category combinations: 6 private, 7 group, 1 newsletter.
+Build human-reviewed scenario families using the four dialogue variants in
+AGENTS.md when realistic; prioritize real production cases and approved
+labels. Coverage targets are planning estimates, not a completed dataset. Track scenario families separately
 from the expected category, which is null on negatives.
 Use only fictional names and synthetic/de-identified messages in Git.
 Separate held-out data by scenario family; never tune on held-out cases.

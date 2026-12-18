@@ -4,7 +4,7 @@ import unittest
 import httpx
 from fastapi.testclient import TestClient
 from guardmyteen_ai.api import create_app
-from guardmyteen_ai.contracts import AnalysisRequest, Decision
+from guardmyteen_ai.contracts import AnalysisRequest, Decision, CHANNEL_CATEGORIES, decision_schema
 from guardmyteen_ai.engine import AnalysisEngine, model_input_json
 from guardmyteen_ai.providers.openai import Completion, OpenAIProvider, ProviderError
 
@@ -25,10 +25,10 @@ class Stub:
         self.positive = positive
         self.prompt = ""
 
-    async def complete(self, *, prompt, data):
+    async def complete(self, *, prompt, data, channel):
         self.prompt = prompt
         category = self.category if self.category is not None else (
-            "violence" if json.loads(data)["channel"] == "newsletter" else "extortion"
+            "harmful_content" if channel == "newsletter" else "exploitation_and_coercion"
         )
         return Completion(Decision(parent_should_know=self.positive, category=category, reason="test",
                                    evidence_message_ids=self.ids), "test-model", 10, 5)
@@ -59,15 +59,24 @@ class ServiceTests(unittest.TestCase):
 
     def test_channel_category_validation(self):
         for channel, stub in [
-            ("private", Stub(category="gambling")),
-            ("group", Stub(category="suspicious_contact")),
+            ("private", Stub(category="social_exclusion")),
             ("newsletter", Stub(category="emotional_distress")),
-            ("private", Stub(ids=[], category="extortion", positive=False)),
+            ("private", Stub(ids=[], category="exploitation_and_coercion", positive=False)),
         ]:
             with TestClient(create_app(AnalysisEngine(stub), "secret")) as client:
                 result = client.post("/v1/analyze", json=payload(channel),
                                      headers={"Authorization": "Bearer secret"})
                 self.assertEqual(result.status_code, 502)
+
+    def test_channel_schemas_are_distinct(self):
+        for channel, expected in CHANNEL_CATEGORIES.items():
+            with self.subTest(channel=channel):
+                schema = decision_schema(channel)
+                self.assertEqual(schema["properties"]["category"]["anyOf"],
+                                 [{"type": "string", "enum": list(expected)}, {"type": "null"}])
+        self.assertNotIn("social_exclusion", CHANNEL_CATEGORIES["private"])
+        self.assertIn("suspicious_contact", CHANNEL_CATEGORIES["group"])
+        self.assertEqual(CHANNEL_CATEGORIES["newsletter"], ("harmful_content",))
 
     def test_short_ids_and_child_identity(self):
         cases = []
@@ -136,6 +145,8 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(body["store"])
             self.assertEqual(json.loads(body["input"])["latest"][0]["sender"], "Noa (monitored child)")
             self.assertTrue(body["text"]["format"]["strict"])
+            self.assertEqual(body["text"]["format"]["schema"]["properties"]["category"]["anyOf"][0]["enum"],
+                             list(CHANNEL_CATEGORIES["private"]))
             return httpx.Response(200, json={
                 "status": "completed", "model": "test-model",
                 "usage": {"input_tokens": 12, "output_tokens": 7},
@@ -156,7 +167,7 @@ class ProviderTests(unittest.IsolatedAsyncioTestCase):
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             provider = OpenAIProvider(client, api_key="fake", model="test-model")
             with self.assertRaises(ProviderError):
-                await provider.complete(prompt="test", data="test")
+                await provider.complete(prompt="test", data="test", channel="private")
 
     async def test_concurrency_bound(self):
         class CountingStub(Stub):

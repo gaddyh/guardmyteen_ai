@@ -124,7 +124,7 @@
     "boundary_pos": {
       "expected": {
         "parent_should_know": true,
-        "category": "harassment",
+        "category": "harassment_and_violence",
         "required_evidence_ids": [
           "M8",
           "M12"

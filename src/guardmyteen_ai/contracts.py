@@ -3,16 +3,18 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 Channel = Literal["private", "group", "newsletter"]
 Category = Literal[
-    "suspicious_contact", "harassment", "exploitation", "extortion",
-    "privacy_exposure", "emotional_distress", "social_exclusion", "humiliation",
-    "sexual_content", "violence", "gambling", "drugs", "harmful_content",
+    "suspicious_contact", "harassment_and_violence", "social_exclusion",
+    "exploitation_and_coercion", "privacy_exposure", "emotional_distress",
+    "harmful_content",
 ]
 CHANNEL_CATEGORIES = {
-    "private": ("suspicious_contact", "harassment", "exploitation", "extortion",
-                "privacy_exposure", "emotional_distress"),
-    "group": ("social_exclusion", "humiliation", "extortion", "exploitation",
-              "privacy_exposure", "emotional_distress"),
-    "newsletter": ("sexual_content", "violence", "gambling", "drugs", "harmful_content"),
+    "private": ("suspicious_contact", "harassment_and_violence",
+                "exploitation_and_coercion", "privacy_exposure", "emotional_distress",
+                "harmful_content"),
+    "group": ("suspicious_contact", "harassment_and_violence", "social_exclusion",
+              "exploitation_and_coercion", "privacy_exposure", "emotional_distress",
+              "harmful_content"),
+    "newsletter": ("harmful_content",),
 }
 CONTEXT_LIMITS = {"private": 5, "group": 10, "newsletter": 0}
 
@@ -51,6 +53,16 @@ class Decision(Contract):
     category: Category | None
     reason: str
     evidence_message_ids: list[str]
+
+
+def decision_schema(channel: Channel) -> dict:
+    """Use the same decision contract, with only the selected channel's categories."""
+    schema = Decision.model_json_schema()
+    schema["properties"]["category"]["anyOf"] = [
+        {"type": "string", "enum": list(CHANNEL_CATEGORIES[channel])},
+        {"type": "null"},
+    ]
+    return schema
 
 
 class AnalysisResponse(Contract):
