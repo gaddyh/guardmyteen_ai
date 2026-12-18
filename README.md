@@ -186,3 +186,39 @@ python experiments/run.py experiments/cases/private \
   --prompt experiments/optimization/runs/candidate/candidate.txt
 python experiments/run.py experiments/cases/group
 ```
+
+## Offline private triage: True / False / Unsure
+
+This is a first-stage-only experiment, not a new API or a change to the
+binary product decision. It appends a narrow deferral rule to the existing
+private prompt and uses a separate structured output: string decision
+(`true`, `false`, `unsure`), reason, evidence IDs. Use unsure only when
+specific missing context could change the decision. The existing binary
+Gold labels remain unchanged.
+
+```bash
+python -m experiments.optimization.run_unsure --dry-run
+python -m experiments.optimization.run_unsure
+# Or compare to the prior binary A/B baseline without re-running it:
+python -m experiments.optimization.run_unsure \
+  --baseline-report experiments/optimization/runs/wellbeing_ab/report.json
+```
+
+The last two commands are alternatives (default output directory must be
+new; use --output to repeat). Current private Gold consumes 56 model calls.
+The original expanded inputs are retained, including HC01's offline
+0/5/20-history sweep, so the comparison is like-for-like. No extra context
+or second-stage calls are made yet.
+
+The matrix separates positive/negative Gold from True/False/Unsure and
+operational errors. Report decided coverage, deferral rate, selective
+accuracy (decided only), immediate positive recall, and correct immediate
+decisions over all examples. Unsure is never credited as a correct answer,
+an FN, a TN, or an error. Deferred positive cases still need resolution.
+Show per-family results, deferred reasons and remaining mistakes. Existing
+evidence scoring applies to decided cases only; deferred evidence is checked
+for validity and a latest-message citation, not against binary Gold.
+
+An optional prior report must match dataset fingerprint, model and case
+keys. Its per-case transition matrix is descriptive (separate stochastic
+runs). Outputs are local and ignored. No held-out or GEPA tuning occurs.

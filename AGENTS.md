@@ -183,3 +183,17 @@ Exclude private conversations with a verified registered guardian of the monitor
   metric unchanged. If GEPA selects identical instructions, record
   `no_change` and skip comparison calls. For changed candidates evaluate
   three repetitions by default; do not consume held-out on Gold rejection.
+
+## Offline triage experiment (not product policy)
+
+- Keep the production API and Gold decisions binary. The standalone
+  `experiments.optimization.run_unsure` uses a separate three-way output
+  contract. Unsure means a specific unresolved ambiguity in the latest
+  messages for which more context could change the decision. It is not a
+  confidence score, an operational failure, or an approved final outcome.
+- Retain the same expanded approved private inputs for the initial test;
+  this includes offline context sweeps. Report routing/coverage, deferred
+  positives and negatives, errors, immediate correctness, selective
+  accuracy and family counts, never award correctness to a deferral.
+- The second-stage ambiguity analyzer, context enrichment and final binary
+  resolver are future work; do not implement them as part of this first test.

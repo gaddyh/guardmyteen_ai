@@ -1,8 +1,8 @@
 from dataclasses import dataclass
 import re
-from typing import Protocol
+from typing import Generic, Protocol, TypeVar
 import httpx
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 from guardmyteen_ai.contracts import Decision
 
 
@@ -34,16 +34,19 @@ def _http_error(exc: httpx.HTTPStatusError) -> str:
     return f"OpenAI HTTP {status}"
 
 
+DecisionT = TypeVar("DecisionT", bound=BaseModel)
+
+
 @dataclass(frozen=True)
-class Completion:
-    decision: Decision
+class Completion(Generic[DecisionT]):
+    decision: DecisionT
     model: str
     input_tokens: int | None = None
     output_tokens: int | None = None
 
 
 class Provider(Protocol):
-    async def complete(self, *, prompt: str, data: str) -> Completion: ...
+    async def complete(self, *, prompt: str, data: str) -> Completion[Decision]: ...
 
 
 class OpenAIProvider:
@@ -52,7 +55,14 @@ class OpenAIProvider:
         self.api_key = api_key
         self.model = model
 
-    async def complete(self, *, prompt: str, data: str) -> Completion:
+    async def complete(self, *, prompt: str, data: str) -> Completion[Decision]:
+        return await self.complete_structured(prompt=prompt, data=data,
+                                              decision_type=Decision, schema_name="analysis_decision")
+
+    async def complete_structured(self, *, prompt: str, data: str,
+                                  decision_type: type[DecisionT],
+                                  schema_name: str) -> Completion[DecisionT]:
+        """Shared Responses transport; experiments may select a separate output contract."""
         try:
             response = await self.client.post(
                 "https://api.openai.com/v1/responses",
@@ -63,8 +73,8 @@ class OpenAIProvider:
                     "instructions": prompt,
                     "input": data,
                     "text": {"format": {
-                        "type": "json_schema", "name": "analysis_decision",
-                        "strict": True, "schema": Decision.model_json_schema(),
+                        "type": "json_schema", "name": schema_name,
+                        "strict": True, "schema": decision_type.model_json_schema(),
                     }},
                 },
             )
@@ -83,7 +93,7 @@ class OpenAIProvider:
                 raise ProviderError("Expected one structured output")
             usage = result.get("usage") or {}
             return Completion(
-                Decision.model_validate_json(output[0]),
+                decision_type.model_validate_json(output[0]),
                 result["model"], usage.get("input_tokens"), usage.get("output_tokens"),
             )
         except httpx.HTTPStatusError as exc:
@@ -94,3 +104,4 @@ class OpenAIProvider:
             raise ProviderError(f"OpenAI structured output failed validation ({exc.error_count()} errors)") from None
         except (ValueError, KeyError, TypeError, AttributeError) as exc:
             raise ProviderError(f"Invalid upstream response: {type(exc).__name__}") from None
+
