@@ -129,6 +129,8 @@ def show_results(case, rows):
 
 async def run(case_path, prompt_path, verbose=False):
     case = json.loads(Path(case_path).read_text(encoding="utf-8"))
+    if case.get("expected") is None:
+        raise SystemExit(f"{case['case_id']}: ground truth pending; not scored")
     prompt = Path(prompt_path).read_text(encoding="utf-8")
     for key in ("OPENAI_API_KEY", "OPENAI_MODEL"):
         if not os.environ.get(key, "").strip():
