@@ -129,10 +129,12 @@ The product prepares this envelope; the AI service does not query WAHA.
   contact state available at analysis time, without additional WAHA API calls.
   Omit for groups and newsletters.
 - Playground contact-state variants: the fixture's nonblank `chat_name` is
-  a fictional saved-contact label. The runner includes it when `is_saved_contact`
-  is true, and sets `chat_name` to null for false or unknown in this controlled
-  sweep. These two fields vary together, not as independent axes. Other real
-  inputs may carry available chat metadata under the product contract.
+  a fictional saved-contact label or list of compatible labels. The runner
+  expands each name only when `is_saved_contact` is true, and emits one null
+  name for each false or unknown state in this controlled sweep. These two
+  fields vary together, not as independent axes. Other real inputs may carry
+  available chat metadata under the product contract. See AGENTS.md for the
+  four dialogue variants per family and the name-variation methodology.
 - Regression: compare identical private conversations with saved, unsaved and
   unknown contact state, including benign unsaved contacts, risky saved contacts,
   and recently saved contacts with potentially stale sync state.
