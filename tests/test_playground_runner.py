@@ -27,6 +27,22 @@ class PlaygroundRunnerTests(unittest.TestCase):
                 [second, first],
             )
 
+    def test_saved_contact_variants_derive_chat_name(self):
+        context = {"chat_type": "private", "chat_name": "Daniel",
+                   "is_saved_contact": [False, True, None]}
+        case = {"request": {"context": context, "latest_messages": []}}
+        variants = list(runner.expand_variants(case))
+        self.assertEqual(
+            [(v["context"]["is_saved_contact"], v["context"]["chat_name"])
+             for _, v in variants],
+            [(False, None), (True, "Daniel"), (None, None)],
+        )
+        self.assertIn('chat_name="Daniel"', variants[1][0])
+        self.assertEqual(context["chat_name"], "Daniel")
+        context["chat_name"] = None
+        with self.assertRaisesRegex(ValueError, "nonblank chat_name"):
+            list(runner.expand_variants(case))
+
     def test_mixed_ground_truth_and_operational_errors(self):
         def case(expected):
             return {"expected": {"parent_should_know": expected}}
