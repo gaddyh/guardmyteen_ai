@@ -7,12 +7,13 @@
     "window": "morning_slice_of_original_assessment",
     "chat_name_is_pseudonym": true,
     "contact_state": "unknown",
-    "local_datetime_reconstructed": true
+    "local_datetime_reconstructed": true,
+    "chat_name_anonymization_note": "The original chat title used a nickname different from the participant's actual name; this fixture uses a matching fictional name and adapted nickname for consistency."
   },
   "request": {
     "context": {
       "chat_type": "private",
-      "chat_name": "ניקי המלךךך👑👑👑",
+      "chat_name": "יעל המלכההה👑👑👑",
       "is_saved_contact": null,
       "monitored_child_name": "נועה",
       "local_datetime": "2026-12-13T08:25:54"
