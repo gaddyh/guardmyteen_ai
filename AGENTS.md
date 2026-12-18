@@ -179,6 +179,11 @@ Exclude private conversations with a verified registered guardian of the monitor
   appends one general instruction about plausible benign and concerning
   interpretations to the exact binary baseline. Record both arms' reasons
   locally to diagnose semantic ambiguity; do not alter Gold or the schema.
+  Use `python -m experiments.optimization.run_abc` to compare A (baseline),
+  B (risk interpretations) and C (meaning first). B/C independently append
+  exactly one sentence. Rotate the order across three repetitions, compare
+  paired outcomes and new FNs, and keep all artifacts local. The experiment
+  never selects or deploys a production prompt automatically.
   Default to three repetitions; quick single-repeat runs are exploratory.
   Alternate arm order, report per-round and family-macro accuracy alongside
   variant confusion counts, and never use held-out to tune.

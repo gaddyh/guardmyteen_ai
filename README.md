@@ -132,6 +132,24 @@ also shows both arms' reasons for mistakes and HC01 boundary variants; the local
 report includes every reason and evidence IDs. Default output: `runs/ambiguity_ab`
 under `experiments/optimization`. Use a new `--output` directory for reruns.
 
+### Three-arm ambiguity comparison
+
+```bash
+python -m experiments.optimization.run_abc --dry-run
+python -m experiments.optimization.run_abc --repeats 3
+```
+
+A is the exact binary baseline, B appends the ambiguity instruction above,
+and C instead appends: "Before assessing risk, consider whether ambiguous
+words or messages may have different meanings, including ordinary everyday
+interpretations." B and C are independent alternatives, not cumulative.
+Three repetitions rotate order ABC / BCA / CAB (504 calls on 56 private Gold
+items; 168 calls with one repeat). All three share the same cases and model.
+The local ignored `experiments/optimization/runs/ambiguity_abc` directory saves
+all prompts, paired decisions, reasons and evidence IDs. The report shows
+per-arm, per-family and per-round counts, new FNs and exploratory safety gates.
+No production prompt or held-out cases are changed or used.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.
