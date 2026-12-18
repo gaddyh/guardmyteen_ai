@@ -1,4 +1,5 @@
 from dataclasses import dataclass
+import re
 from typing import Protocol
 import httpx
 from pydantic import ValidationError
@@ -7,6 +8,30 @@ from guardmyteen_ai.contracts import Decision
 
 class ProviderError(Exception):
     """Upstream failure; never interpreted as a negative decision."""
+
+
+def _error_label(value: object) -> str:
+    # Do not surface arbitrary response bodies, messages, or request data.
+    if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_.\[\]-]{1,100}", value):
+        return value
+    return "unknown"
+
+
+def _http_error(exc: httpx.HTTPStatusError) -> str:
+    status = exc.response.status_code
+    try:
+        body = exc.response.json()
+        error = body.get("error", {})
+        if isinstance(error, dict):
+            return (
+                f"OpenAI HTTP {status}: "
+                f"type={_error_label(error.get('type'))} "
+                f"code={_error_label(error.get('code'))} "
+                f"param={_error_label(error.get('param'))}"
+            )
+    except (ValueError, AttributeError):
+        pass
+    return f"OpenAI HTTP {status}"
 
 
 @dataclass(frozen=True)
@@ -46,7 +71,7 @@ class OpenAIProvider:
             response.raise_for_status()
             result = response.json()
             if result.get("status") != "completed":
-                raise ProviderError("Incomplete upstream response")
+                raise ProviderError(f"Upstream response not completed: status={_error_label(result.get('status'))}")
             parts = [
                 part for item in result["output"] if item.get("type") == "message"
                 for part in item["content"]
@@ -61,5 +86,11 @@ class OpenAIProvider:
                 Decision.model_validate_json(output[0]),
                 result["model"], usage.get("input_tokens"), usage.get("output_tokens"),
             )
-        except (httpx.HTTPError, ValidationError, ValueError, KeyError, TypeError, AttributeError):
-            raise ProviderError("Invalid or unavailable upstream response") from None
+        except httpx.HTTPStatusError as exc:
+            raise ProviderError(_http_error(exc)) from None
+        except httpx.RequestError as exc:
+            raise ProviderError(f"OpenAI transport error: {type(exc).__name__}") from None
+        except ValidationError as exc:
+            raise ProviderError(f"OpenAI structured output failed validation ({exc.error_count()} errors)") from None
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            raise ProviderError(f"Invalid upstream response: {type(exc).__name__}") from None
