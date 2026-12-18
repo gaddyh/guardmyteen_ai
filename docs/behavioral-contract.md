@@ -75,6 +75,7 @@ The product prepares this envelope; the AI service does not query WAHA.
   "context": {
     "chat_type": "private",
     "chat_name": null,
+    "is_saved_contact": false,
     "monitored_child_name": "Noa",
     "local_datetime": "2026-12-18T14:30:00"
   },
@@ -114,6 +115,18 @@ The product prepares this envelope; the AI service does not query WAHA.
 - Do not send real chat identifiers, phone numbers or participant account IDs.
 - Exclude first_seen_at and first_message_direction. Do not infer stranger
   status from an unseen sender or an absent contact name.
+- Private only: optional `is_saved_contact`, supplied by the product from the
+  batch-agent 0.5 enrichment. `true` means the resolved phone-number contact
+  record has a nonblank synced address-book name; `false` means that record
+  exists but has no saved name in the latest sync. Missing or null means unknown
+  (including LID-only records, unresolved identities and unavailable stores).
+  This is supporting context, not proof of familiarity, stranger status, intent,
+  or safety. Never interpret missing as false. Use the most recent observed
+  contact state available at analysis time, without additional WAHA API calls.
+  Omit for groups and newsletters.
+- Regression: compare identical private conversations with saved, unsaved and
+  unknown contact state, including benign unsaved contacts, risky saved contacts,
+  and recently saved contacts with potentially stale sync state.
 - The envelope above is the agreed design, not the current deployed API shape.
   Update the API contract, validators, serialization, dataset schema and tests
   together when implementing it.
