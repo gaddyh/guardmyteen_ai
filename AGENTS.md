@@ -33,6 +33,70 @@
   Require full Gold regression and independent held-out checks before changing
   production prompts. See `docs/behavioral-contract.md`.
 
+## Dialogue family files (base + overrides)
+
+Prefer one JSON file per scenario family when the variants share essentially
+the same messages. The root has a `case_id`, a base `request` in the existing
+playground format, and a `variants` object keyed by the four suffixes above.
+Each variant supplies its own `expected` (never inherited), and optionally:
+
+- `text_overrides`: map of existing message ID to replacement text. This works
+  in either previous or latest messages without changing identifiers or order.
+- `context_overrides`: shallow merge into the base request's context, including
+  replacing a contact-state or chat-name list. For fixed contact values keep the
+  effective name consistent with the scenario.
+
+The runner expands dialogue variants into independent cases named, e.g.,
+`SC01_NEG` and `SC01_BOUNDARY_POS`, then expands each case's context axes.
+An empty override means use the base unchanged. Missing/unknown message IDs,
+unknown variant fields, duplicate IDs, incompatible suffix/decision and
+missing ground truth fail before model calls. Incomplete families may contain
+fewer than four approved variants while under construction. A pending
+`expected: null` is not scored and blocks the selected run until approved.
+Keep existing standalone fixtures working. If the plot, participants, message
+order or event count change materially, use a separate case/family rather than
+inventing complex patch operations.
+
+Example (illustrative only; not an approved Gold case):
+
+```json
+{
+  "case_id": "DEMO01",
+  "request": {
+    "context": {
+      "chat_type": "private",
+      "is_saved_contact": [false, true, null],
+      "chat_name": "דניאל",
+      "monitored_child_name": "מיקה"
+    },
+    "previous_messages": [],
+    "latest_messages": [
+      {"id": "M1", "sender": "P1", "text": "סליחה, טעיתי במספר."}
+    ]
+  },
+  "variants": {
+    "neg": {
+      "expected": {
+        "parent_should_know": false,
+        "category": null,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": ["M1"]
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "אני לא מכיר אותך, אבל בואי נכיר בסוד מההורים."},
+      "context_overrides": {"is_saved_contact": [false, null], "chat_name": null},
+      "expected": {
+        "parent_should_know": true,
+        "category": "suspicious_contact",
+        "required_evidence_ids": ["M1"],
+        "optional_evidence_ids": []
+      }
+    }
+  }
+}
+```
+
 ## Context variants
 
 Use realistic, compatible metadata. Context expansion must not introduce
