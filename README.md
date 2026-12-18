@@ -116,6 +116,22 @@ and equal-family macro accuracy, and saves both prompts and detailed JSON.
 An operational error remains separate from TN. All runs are exploratory;
 no candidate is deployed or uses held-out data. Outputs are local/ignored.
 
+### Ambiguity experiment (binary)
+
+Compare the unchanged production baseline with the same prompt plus one sentence:
+
+> When the meaning of a message is ambiguous, consider plausible benign and concerning interpretations before assessing the risk.
+
+```bash
+python -m experiments.optimization.run_ab --experiment ambiguity --repeats 1
+```
+
+This isolates interpretation ambiguity (e.g. Hebrew כדורים can mean balls or pills)
+without changing output labels, context, examples or deployment. The terminal
+also shows both arms' reasons for mistakes and HC01 boundary variants; the local
+report includes every reason and evidence IDs. Default output: `runs/ambiguity_ab`
+under `experiments/optimization`. Use a new `--output` directory for reruns.
+
 ## Offline prompt optimization (DSPy GEPA)
 
 DSPy is an optional development dependency, never used by the API or worker.

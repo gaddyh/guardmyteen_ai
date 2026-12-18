@@ -8,7 +8,7 @@ import json
 from experiments.optimization.dataset import family_id, load_items, split_families, check_heldout
 from experiments.optimization.metric import score_decision, compare_results
 from experiments.optimization.run_gepa import decode_input, optimize, main as gepa_main
-from experiments.optimization.run_ab import prompts, main as ab_main
+from experiments.optimization.run_ab import AMBIGUITY, prompts, main as ab_main
 from experiments.optimization.comparison import repeated_comparison, family_scores
 
 CASES = Path(__file__).resolve().parents[1] / "experiments" / "cases"
@@ -50,6 +50,28 @@ class OptimizationTests(unittest.TestCase):
         self.assertFalse(compare_results(base, bad)["passes_safety_gate"])
         failed = {**better, "a": {"error": "upstream error"}}
         self.assertFalse(compare_results(base, failed)["passes_safety_gate"])
+
+    def test_ambiguity_only_appends_instruction(self):
+        from guardmyteen_ai.engine import ANALYZERS
+        a, b = prompts("ambiguity")
+        self.assertEqual(a, ANALYZERS["private"].PROMPT)
+        self.assertEqual(b, a + AMBIGUITY + "\n")
+
+    def test_ambiguity_cli_artifacts(self):
+        def fake(items, prompt, model, key, *, include_details):
+            self.assertTrue(include_details)
+            return {i.key: {"label": "TP" if i.expected["parent_should_know"] else "TN",
+                            "evidence_ok": True, "reason": "Ambiguous word",
+                            "evidence_message_ids": []} for i in items}
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", {"OPENAI_API_KEY":"fake", "OPENAI_MODEL":"fake"}), \
+             patch("experiments.optimization.run_ab.assess", side_effect=fake):
+            output = Path(tmp) / "out"
+            self.assertEqual(ab_main(["--experiment", "ambiguity", "--output", str(output), "--repeats", "1"]), 0)
+            report = json.loads((output / "report.json").read_text())
+            self.assertEqual(report["student_calls"], 112)
+            self.assertEqual(report["added_instruction"], AMBIGUITY)
+            self.assertEqual(report["gold"]["cases"][0]["candidate"]["reason"], "Ambiguous word")
+            self.assertEqual((output / "candidate.txt").read_text(), (output / "baseline.txt").read_text() + AMBIGUITY + "\n")
 
     def test_ab_only_changes_first_sentence(self):
         a, b = prompts()

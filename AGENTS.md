@@ -174,7 +174,11 @@ Exclude private conversations with a verified registered guardian of the monitor
 
 - Compare changes to the task wording with the normal engine in
   `python -m experiments.optimization.run_ab` before using GEPA. This changes
-  only the first sentence of the private prompt, not the production prompt.
+  only the first sentence of the private prompt by default (wellbeing), not
+  the production prompt. The separate `--experiment ambiguity` arm instead
+  appends one general instruction about plausible benign and concerning
+  interpretations to the exact binary baseline. Record both arms' reasons
+  locally to diagnose semantic ambiguity; do not alter Gold or the schema.
   Default to three repetitions; quick single-repeat runs are exploratory.
   Alternate arm order, report per-round and family-macro accuracy alongside
   variant confusion counts, and never use held-out to tune.

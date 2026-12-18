@@ -137,7 +137,7 @@ def optimize(train, val, prompt, model, reflection_model, api_key, budget, threa
     return prompt if instructions == prompt.strip() else instructions
 
 
-def assess(items, prompt, model, api_key, *, call=None):
+def assess(items, prompt, model, api_key, *, call=None, include_details=False):
     rows = {}
     for item in items:
         try:
@@ -148,6 +148,8 @@ def assess(items, prompt, model, api_key, *, call=None):
                 "label": ("T" if score else "F") + ("P" if actual["parent_should_know"] else "N"),
                 "evidence_ok": evidence,
             }
+            if include_details:
+                rows[item.key].update(reason=actual["reason"], evidence_message_ids=actual["evidence_message_ids"])
         except ProviderError as exc:
             rows[item.key] = {"error": str(exc)}
     return rows
