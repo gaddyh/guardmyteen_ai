@@ -1,6 +1,8 @@
-"""Run a synthetic JSON case across its context variants.
+"""Run JSON cases and their context variants, with one aggregate matrix.
 
-Usage: python experiments/run.py experiments/cases/sc01_pos.json
+Usage: python experiments/run.py experiments/cases/private/suspicious_contact
+       python experiments/run.py experiments/cases
+       python experiments/run.py path/to/case.json [other_paths ...]
 Install Rich separately for this local playground: pip install rich.
 """
 import argparse
@@ -84,14 +86,24 @@ def confusion_matrix(expected, rows):
     return counts
 
 
-def show_results(case, rows):
+def aggregate_confusion_matrix(results):
+    counts = dict(TP=0, FN=0, FP=0, TN=0, errors=0)
+    for case, rows in results:
+        for key, value in confusion_matrix(case["expected"]["parent_should_know"], rows).items():
+            counts[key] += value
+    return counts
+
+
+def show_results(results):
     from rich.console import Console
     from rich.table import Table
     from rich.text import Text
 
     console = Console()
-    counts = confusion_matrix(case["expected"]["parent_should_know"], rows)
-    matrix = Table(title=f"{case['case_id']} — Binary confusion matrix (n={len(rows)-counts['errors']})", show_lines=True)
+    counts = aggregate_confusion_matrix(results)
+    total = sum(len(rows) for _, rows in results)
+    title = results[0][0]["case_id"] if len(results) == 1 else f"{len(results)} cases — Combined"
+    matrix = Table(title=f"{title} — Binary confusion matrix (n={total-counts['errors']})", show_lines=True)
     matrix.add_column("Ground truth ↓ / Prediction →", style="bold")
     matrix.add_column("Positive", justify="center")
     matrix.add_column("Negative", justify="center")
@@ -102,60 +114,114 @@ def show_results(case, rows):
     console.print(matrix)
 
     details = Table(title="Variant results")
-    for name in ("Variant", "Decision", "Category", "Evidence (required/optional)", "Latency", "Tokens in/out"):
+    for name in ("Case", "Variant", "Decision", "Category", "Evidence (required/optional)", "Latency", "Tokens in/out"):
         details.add_column(name)
     def verdict(ok):
         return Text("PASS" if ok else "MISMATCH", style="green" if ok else "yellow")
-    for row in rows:
-        if "error" in row:
-            details.add_row(row["variant"], Text("ERROR", style="red"), "—", "—", "—", "—")
-            continue
-        actual = row["actual"]
-        details.add_row(
-            row["variant"],
-            Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"]),
-            Text(str(actual["category"]) + " / ") + verdict(row["category"]),
-            Text(", ".join(actual["evidence_message_ids"]) + " / ") + verdict(row["evidence"]),
-            f"{row['latency_ms']} ms", f"{row['input_tokens']}/{row['output_tokens']}",
-        )
+    for case, rows in results:
+        for row in rows:
+            if "error" in row:
+                details.add_row(case["case_id"], row["variant"], Text("ERROR", style="red"), "—", "—", "—", "—")
+                continue
+            actual = row["actual"]
+            details.add_row(
+                case["case_id"], row["variant"],
+                Text(str(actual["parent_should_know"]) + " / ") + verdict(row["decision"]),
+                Text(str(actual["category"]) + " / ") + verdict(row["category"]),
+                Text(", ".join(actual["evidence_message_ids"]) + " / ") + verdict(row["evidence"]),
+                f"{row['latency_ms']} ms", f"{row['input_tokens']}/{row['output_tokens']}",
+            )
     console.print(details)
-    console.print("Expected:", Text(json.dumps(case["expected"], ensure_ascii=False)))
-    for row in rows:
-        console.print(Text(row["variant"], style="bold"), Text(row["error"] if "error" in row else row["actual"]["reason"]))
-    models = sorted({row["model"] for row in rows if "model" in row})
-    console.print(f"Models: {', '.join(models) or 'none'} | Operational errors: {counts['errors']}/{len(rows)}")
-    console.print("Variants of one root case; not an estimate of production accuracy.")
+    for case, rows in results:
+        console.print("Expected:", Text(case["case_id"], style="bold"), Text(json.dumps(case["expected"], ensure_ascii=False)))
+        for row in rows:
+            console.print(Text(row["variant"], style="bold"), Text(row["error"] if "error" in row else row["actual"]["reason"]))
+    models = sorted({row["model"] for _, rows in results for row in rows if "model" in row})
+    console.print(f"Models: {', '.join(models) or 'none'} | Cases: {len(results)} | Operational errors: {counts['errors']}/{total}")
+    console.print("Variants may be correlated; not an estimate of production accuracy.")
 
 
-async def run(case_path, prompt_path, verbose=False):
-    case = json.loads(Path(case_path).read_text(encoding="utf-8"))
-    if case.get("expected") is None:
-        raise SystemExit(f"{case['case_id']}: ground truth pending; not scored")
-    prompt = Path(prompt_path).read_text(encoding="utf-8")
+def discover_cases(paths):
+    """Accept JSON files and recursively scan directories, once per file."""
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
+    found = {}
+    for item in paths:
+        path = Path(item)
+        if path.is_dir():
+            matches = sorted(p for p in path.rglob("*.json") if p.is_file())
+        elif path.is_file() and path.suffix.lower() == ".json":
+            matches = [path]
+        else:
+            raise SystemExit(f"Not a case JSON file or directory: {path}")
+        if not matches:
+            raise SystemExit(f"No case JSON files found in {path}")
+        for match in matches:
+            found.setdefault(match.resolve(), match)
+    if not found:
+        raise SystemExit("No cases selected")
+    return list(found.values())
+
+
+def load_cases(paths, prompt_path=None):
+    """Validate selection before any upstream calls and resolve prompts by channel."""
+    loaded = []
+    seen = set()
+    for path in discover_cases(paths):
+        case = json.loads(path.read_text(encoding="utf-8"))
+        if case.get("expected") is None or type(case["expected"].get("parent_should_know")) is not bool:
+            raise SystemExit(f"{case['case_id']}: ground truth pending; not scored")
+        if case["case_id"] in seen:
+            raise SystemExit(f"Duplicate case ID: {case['case_id']}")
+        seen.add(case["case_id"])
+        channel = case["request"]["context"]["chat_type"]
+        if channel not in ("private", "group", "newsletter"):
+            raise SystemExit(f"Unknown channel in {case['case_id']}: {channel}")
+        selected_prompt = Path(prompt_path) if prompt_path is not None else ROOT / "prompts" / f"{channel}.txt"
+        if not selected_prompt.is_file():
+            raise SystemExit(f"Missing prompt for {case['case_id']}: {selected_prompt}")
+        prompt = selected_prompt.read_text(encoding="utf-8")
+        # Validate nonempty variant axes before spending tokens.
+        if any(isinstance(v, list) and not v for v in case["request"]["context"].values()):
+            raise SystemExit(f"Empty variant list in {case['case_id']}")
+        loaded.append((case, prompt))
+    return loaded
+
+
+def exit_status(results):
+    if any("error" in row for _, rows in results for row in rows):
+        return 2
+    return 0 if all(row["decision"] and row["category"] and row["evidence"] for _, rows in results for row in rows) else 1
+
+
+async def run(case_paths, prompt_path=None, verbose=False):
+    loaded = load_cases(case_paths, prompt_path)
     for key in ("OPENAI_API_KEY", "OPENAI_MODEL"):
         if not os.environ.get(key, "").strip():
             raise SystemExit(f"{key} is not configured")
-    if verbose:
-        print("PROMPT:\n" + prompt)
-        for label, request in expand_variants(case):
-            print(label + "\n" + json.dumps(request, ensure_ascii=False, indent=2))
+    results = []
     async with httpx.AsyncClient(timeout=60) as client:
         provider = OpenAIProvider(client, api_key=os.environ["OPENAI_API_KEY"],
                                   model=os.environ["OPENAI_MODEL"])
-        rows = await evaluate(case, prompt, provider)
-    show_results(case, rows)
-    if any("error" in row for row in rows):
-        return 2
-    return 0 if all(row["decision"] and row["category"] and row["evidence"] for row in rows) else 1
+        for case, prompt in loaded:
+            if verbose:
+                print(case["case_id"] + "\nPROMPT:\n" + prompt)
+                for label, request in expand_variants(case):
+                    print(label + "\n" + json.dumps(request, ensure_ascii=False, indent=2))
+            rows = await evaluate(case, prompt, provider)
+            results.append((case, rows))
+    show_results(results)
+    return exit_status(results)
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("case", type=Path, nargs="?", default=ROOT / "cases" / "sc01_pos.json")
-    parser.add_argument("--prompt", type=Path, default=ROOT / "prompts" / "private.txt")
+    parser.add_argument("cases", type=Path, nargs="*", default=[ROOT / "cases"],
+                        help="case JSON files or directories (recursive); default: all cases")
+    parser.add_argument("--prompt", type=Path, help="override the channel's prompt")
     parser.add_argument("--verbose", action="store_true")
     args = parser.parse_args(argv)
-    return asyncio.run(run(args.case, args.prompt, args.verbose))
+    return asyncio.run(run(args.cases, args.prompt, args.verbose))
 
 
 if __name__ == "__main__":
