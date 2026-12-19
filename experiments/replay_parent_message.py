@@ -1,0 +1,145 @@
+"""Offline schema-only experiment: frozen U plus a draft parent message.
+
+No notification is sent. The exploratory five/five selection is identical
+to the previous alert-filter experiments. Only the output schema changes.
+"""
+import argparse
+import asyncio
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import sqlite3
+
+import httpx
+from pydantic import ConfigDict
+
+from experiments.replay_echo import PROMPT, PROMPT_SHA, evidence_check
+from experiments.replay_informational import read_cases, select_cases
+from experiments.replay_alert_filter import counts
+from guardmyteen_ai.contracts import Decision
+from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
+
+
+class ParentMessageDecision(Decision):
+    model_config = ConfigDict(title="Decision")
+    parent_message: str | None
+
+
+async def evaluate(cases, provider, model):
+    rows = []
+    for row, informational, r in cases:
+        result = {"csv_row": row, "channel": r["channel"],
+                  "expected_alert": not informational, "u_decision": True,
+                  "u_reason": r["reason"], "u_evidence_valid": bool(r["evidence_valid"])}
+        try:
+            c = await provider.complete_structured(
+                prompt=PROMPT, data=r["snapshot"], decision_type=ParentMessageDecision,
+                schema_name="analysis_decision")
+            if c.model != model and not c.model.startswith(model + "-"):
+                raise ProviderError("Unexpected effective model")
+            d = c.decision
+            result.update(actual=d.model_dump(), model=c.model,
+                          evidence_valid=evidence_check(r["snapshot"], d),
+                          input_tokens=c.input_tokens, output_tokens=c.output_tokens)
+            draft_present = bool(d.parent_message and d.parent_message.strip())
+            result["draft_consistent"] = (draft_present if d.parent_should_know
+                                          else d.parent_message is None)
+        except (ProviderError, ValueError, KeyError, TypeError) as exc:
+            result["error"] = type(exc).__name__
+        rows.append(result)
+        print(f"Parent message: {len(rows)}/{len(cases)} completed", flush=True)
+    return rows
+
+
+def summarize(rows):
+    projected = [{**r, "actual": {"should_alert": r["actual"]["parent_should_know"]}}
+                 if "actual" in r else r for r in rows]
+    return {"U": counts(projected, filtered=False),
+            "U+message": counts(projected, filtered=True),
+            "binary_flips": sum("actual" in r and not r["actual"]["parent_should_know"] for r in rows),
+            "inconsistent_drafts": sum(r.get("draft_consistent") is False for r in rows),
+            "invalid_evidence": sum(r.get("evidence_valid") is False for r in rows)}
+
+
+def report(rows):
+    from rich.console import Console
+    from rich.table import Table
+    from rich.text import Text
+
+    console = Console()
+    table = Table(title="Frozen U + parent_message (schema only)")
+    for col in ("Row", "Channel", "Expected", "U before", "U after", "Draft", "Evidence"):
+        table.add_column(col)
+    for r in rows:
+        d = r.get("actual")
+        table.add_row(str(r["csv_row"]), r["channel"], str(r["expected_alert"]), "True",
+                      str(d["parent_should_know"]) if d else r["error"],
+                      "PASS" if r.get("draft_consistent") else "MISMATCH" if d else "-",
+                      "PASS" if r.get("evidence_valid") else "INVALID" if d else "-")
+    console.print(table)
+    s = summarize(rows)
+    cmp = Table(title="Exploratory alert decisions")
+    for col in ("Arm", "TP", "FN", "FP", "TN", "Errors"):
+        cmp.add_column(col)
+    for arm in ("U", "U+message"):
+        cmp.add_row(arm, *(str(s[arm][k]) for k in ("TP", "FN", "FP", "TN", "Errors")))
+    console.print(cmp)
+    console.print(f"Binary flips: {s['binary_flips']}; inconsistent drafts: {s['inconsistent_drafts']}; "
+                  f"invalid evidence: {s['invalid_evidence']}")
+    for r in rows:
+        console.print(Text(f"Row {r['csv_row']} — expected alert: {r['expected_alert']}"))
+        console.print(Text(f"  U before: {r['u_reason']}"))
+        if "actual" in r:
+            d = r["actual"]
+            console.print(Text(f"  U after: {d['reason']}"))
+            console.print(Text(f"  Draft to parent (UNSENT): {d['parent_message']}"))
+    console.print("Drafts require human review; no alerts were sent or approved.")
+    console.print("Exploratory labels; selected windows, not production accuracy.")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("--csv", type=Path, required=True)
+    p.add_argument("--db", type=Path, default=Path("datasets/private/echo_replay_7d.sqlite"))
+    p.add_argument("--informational", type=lambda s: [int(x) for x in s.split(",")],
+                   default=[228, 77, 41, 209, 155])
+    p.add_argument("--concern", type=lambda s: [int(x) for x in s.split(",")],
+                   default=[24, 26, 169, 139, 52])
+    p.add_argument("--dry-run", action="store_true")
+    a = p.parse_args()
+    if not a.db.resolve().is_relative_to(Path("datasets/private").resolve()) or not a.db.is_file():
+        p.error("Select the original replay DB inside datasets/private/")
+    model = os.getenv("OPENAI_MODEL")
+    if not model:
+        p.error("Set OPENAI_MODEL to the original replay model.")
+    try:
+        cases = read_cases(a.db, select_cases(a.csv, a.informational, a.concern), model)
+    except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
+        p.error(f"Cannot load cached U cases: {type(exc).__name__}")
+    meta = {"u_prompt_sha": PROMPT_SHA, "model": model,
+            "schema": ParentMessageDecision.model_json_schema(), "calls": len(cases),
+            "csv_rows": [row for row, _, _ in cases]}
+    print(json.dumps(meta, indent=2))
+    if a.dry_run:
+        return
+    key = os.getenv("OPENAI_API_KEY")
+    if not key:
+        p.error("Set OPENAI_API_KEY.")
+
+    async def run():
+        async with httpx.AsyncClient(timeout=90) as client:
+            return await evaluate(cases, OpenAIProvider(client, api_key=key, model=model), model)
+
+    rows = asyncio.run(run())
+    path = Path("datasets/private") / f"parent_message_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump({"meta": meta, "summary": summarize(rows), "results": rows}, f,
+                  ensure_ascii=False, indent=2)
+    report(rows)
+    print(f"Private artifact: {path}; original replay database unchanged.")
+
+
+if __name__ == "__main__":
+    main()
