@@ -111,7 +111,8 @@ class PlaygroundRunnerTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "experiments/cases/group/social_exclusion/se02.json"
         family = json.loads(path.read_text(encoding="utf-8"))
         original = deepcopy(family)
-        neg, pos = list(runner.expand_family(family))
+        original_cases = [c for c in runner.expand_family(family) if "__" not in c["case_id"]]
+        neg, pos = original_cases
         self.assertEqual([neg["case_id"], pos["case_id"]],
                          ["SE02_BOUNDARY_NEG", "SE02_BOUNDARY_POS"])
         self.assertIs(neg["expected"]["parent_should_know"], False)
@@ -131,6 +132,54 @@ class PlaygroundRunnerTests(unittest.TestCase):
         self.assertEqual(family, original)
         family["variants"]["boundary_pos"]["sender_overrides"]["M999"] = "monitored_child"
         with self.assertRaisesRegex(ValueError, "unknown message ID"):
+            list(runner.expand_family(family))
+
+    def test_group_involvement_viewpoints_are_explicit_and_not_model_input(self):
+        from experiments.optimization.dataset import family_id
+        from guardmyteen_ai.engine import model_input_json
+        root = Path(__file__).resolve().parents[1] / "experiments/cases/group"
+        cases = [c for c, _ in runner.load_cases(root)]
+        levels = set()
+        for case in cases:
+            level = case.get("involvement")
+            if level is None:
+                continue
+            levels.add(level)
+            payload = json.loads(model_input_json(runner.validate_request(case, case["request"])))
+            self.assertNotIn("involvement", payload)
+            self.assertNotIn("involvement", payload["context"])
+            if "__" in case["case_id"]:
+                suffix = case["case_id"].split("__")[-1].lower()
+                self.assertEqual(level, suffix)
+                self.assertEqual(family_id(case["case_id"]),
+                                 family_id(case["case_id"].split("__")[0]))
+        self.assertEqual(levels, {"none", "indirect", "direct"})
+        family = json.loads((root / "harassment_and_violence/ha05.json").read_text())
+        original = deepcopy(family)
+        cases = list(runner.expand_family(family))
+        self.assertEqual({c["involvement"] for c in cases}, levels)
+        self.assertTrue(all(c["expected"]["parent_should_know"] is False for c in cases))
+        for c in cases:
+            for section in ("previous_messages", "latest_messages"):
+                before = family["request"][section]
+                after = c["request"][section]
+                self.assertEqual([{k:v for k,v in m.items() if k != "sender"} for m in before],
+                                 [{k:v for k,v in m.items() if k != "sender"} for m in after])
+        self.assertEqual(family, original)
+        family["variants"]["boundary_neg__none"]["involvement"] = "direct"
+        with self.assertRaisesRegex(ValueError, "invalid group involvement"):
+            list(runner.expand_family(family))
+        family = deepcopy(original)
+        family["request"]["context"]["chat_type"] = "private"
+        with self.assertRaisesRegex(ValueError, "invalid group involvement"):
+            list(runner.expand_family(family))
+        family = deepcopy(original)
+        family["variants"]["boundary_neg__unknown"] = family["variants"]["boundary_neg__none"]
+        with self.assertRaisesRegex(ValueError, "unknown dialogue variant"):
+            list(runner.expand_family(family))
+        family = deepcopy(original)
+        family["variants"]["boundary_neg__none"]["expected"]["parent_should_know"] = True
+        with self.assertRaisesRegex(ValueError, "must match the variant suffix"):
             list(runner.expand_family(family))
 
     def test_family_rejects_unknown_message_and_missing_expected(self):
@@ -220,4 +269,5 @@ class PlaygroundRunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
 

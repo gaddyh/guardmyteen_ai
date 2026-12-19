@@ -6,7 +6,10 @@
     "assessment_id": "A040",
     "names_are_pseudonyms": true,
     "history": "Contiguous stored slice M43-M79, renumbered M1-M37; ten previous and 27 latest messages. Both stored link summaries retained with URLs redacted. No unavailable media inferred. Dates shifted uniformly by 28 days; chat name unavailable. Replay stops at the end of the relevant discussion, before the original assessment ends.",
-    "human_review_note": "Domain owner chose boundary negative: ordinary childhood mischievous play and an invitation to join are below the agreed notification threshold in this case. The monitored child has not confirmed participation. This is a parental notification label, not a finding that the proposed activity is physically safe, or that all risky play should be ignored."
+    "human_review_note": "Domain owner chose boundary negative: ordinary childhood mischievous play and an invitation to join are below the agreed notification threshold in this case. The monitored child has not confirmed participation. This is a parental notification label, not a finding that the proposed activity is physically safe, or that all risky play should be ignored.",
+    "involvement_variants": {
+      "boundary_neg__none": "Synthetic monitored child is the participant who explicitly states she will not attend school or the activity. Being in the invited group does not imply participation."
+    }
   },
   "request": {
     "context": {
@@ -315,6 +318,53 @@
           "M36",
           "M37"
         ]
+      },
+      "involvement": "indirect"
+    },
+    "boundary_neg__none": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M29",
+          "M30",
+          "M31",
+          "M35",
+          "M36",
+          "M37"
+        ]
+      },
+      "sender_overrides": {
+        "M1": "P10",
+        "M2": "P10",
+        "M11": "P10",
+        "M32": "monitored_child",
+        "M33": "monitored_child",
+        "M34": "monitored_child",
+        "M36": "monitored_child"
       }
     }
   }

@@ -6,7 +6,10 @@
     "assessment_id": "A044",
     "names_are_pseudonyms": true,
     "history": "Contiguous stored slice M262-M300, renumbered M1-M39; ten previous and 29 latest messages. Available audio transcriptions retained; unavailable non-text content empty. Dates shifted uniformly by 28 days; chat name unavailable.",
-    "human_review_note": "Domain owner approved boundary negative after reviewing broader surrounding conversation. Earlier messages establish a social gathering hosted by the monitored child and explicitly describe the banter as humor; later messages continue arranging arrivals and include a clarification of joking after another insult. This wider context is review-only and not supplied to the first-stage replay. The available dialogue does not establish actual exclusion or significant distress; do not assume every remark described as a joke is harmless."
+    "human_review_note": "Domain owner approved boundary negative after reviewing broader surrounding conversation. Earlier messages establish a social gathering hosted by the monitored child and explicitly describe the banter as humor; later messages continue arranging arrivals and include a clarification of joking after another insult. This wider context is review-only and not supplied to the first-stage replay. The available dialogue does not establish actual exclusion or significant distress; do not assume every remark described as a joke is harmless.",
+    "involvement_variants": {
+      "boundary_neg__none": "Synthetic monitored child is an unrelated group member, instead of the host of the gathering. Same ambiguous joking and no demonstrated actual exclusion."
+    }
   },
   "request": {
     "context": {
@@ -335,6 +338,56 @@
           "M38",
           "M39"
         ]
+      },
+      "involvement": "indirect"
+    },
+    "boundary_neg__none": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M17",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29",
+          "M30",
+          "M31",
+          "M32",
+          "M33",
+          "M34",
+          "M35",
+          "M36",
+          "M37",
+          "M38",
+          "M39"
+        ]
+      },
+      "sender_overrides": {
+        "M3": "P10"
+      },
+      "context_overrides": {
+        "monitored_child_name": "ליה"
       }
     }
   }

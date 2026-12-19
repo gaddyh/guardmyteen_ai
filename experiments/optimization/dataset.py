@@ -27,6 +27,7 @@ class Item:
 def family_id(case_id):
     # Legacy SC01_BOUNDARY, standalone siblings, and mirrored ET01
     # are related even though they reside in different files.
+    case_id = re.sub(r"__(?:NONE|INDIRECT|DIRECT)$", "", case_id)
     root = re.sub(r"_(?:BOUNDARY_NEG|BOUNDARY_POS|BOUNDARY|NEG|POS)$", "", case_id)
     return re.sub(r"_MIRROR$", "", root)
 
@@ -90,3 +91,4 @@ def check_heldout(gold, heldout):
 def fingerprint(items):
     contents = [(i.key, i.family, i.conversation, i.expected) for i in items]
     return hashlib.sha256(json.dumps(contents, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+

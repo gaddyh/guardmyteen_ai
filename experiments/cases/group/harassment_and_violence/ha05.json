@@ -6,7 +6,11 @@
     "assessment_id": "A059",
     "names_are_pseudonyms": true,
     "history": "Stored assessment replay; first ten messages as previous context, final five as latest. Dates shifted uniformly by 28 days. Stored video descriptions M4, M6, M13, M15 and audio transcription M14 retained; two unavailable non-text messages M2 and M3 remain empty. Chat name unavailable.",
-    "human_review_note": "Domain owner approved boundary negative: the exchange concerns Fortnite rewards and frustration expressed as a threat, in a peer gaming conversation. No clear evidence of a credible threat or significant distress in this window. Do not generalize that all threats in gaming chats are benign."
+    "human_review_note": "Domain owner approved boundary negative: the exchange concerns Fortnite rewards and frustration expressed as a threat, in a peer gaming conversation. No clear evidence of a credible threat or significant distress in this window. Do not generalize that all threats in gaming chats are benign.",
+    "involvement_variants": {
+      "boundary_neg__none": "Synthetic child is an uninvolved member; the original player becomes an ordinary participant. Same game-related frustration.",
+      "boundary_neg__indirect": "Synthetic child asks a routine question about in-game purchases and is not a target of the insults."
+    }
   },
   "request": {
     "context": {
@@ -145,6 +149,67 @@
           "M14",
           "M15"
         ]
+      },
+      "involvement": "direct"
+    },
+    "boundary_neg__none": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ]
+      },
+      "sender_overrides": {
+        "M10": "P7",
+        "M12": "P7",
+        "M13": "P7"
+      },
+      "context_overrides": {
+        "monitored_child_name": "נועם"
+      }
+    },
+    "boundary_neg__indirect": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ]
+      },
+      "sender_overrides": {
+        "M7": "monitored_child",
+        "M9": "monitored_child",
+        "M10": "P7",
+        "M12": "P7",
+        "M13": "P7"
+      },
+      "context_overrides": {
+        "monitored_child_name": "נועם"
       }
     }
   }

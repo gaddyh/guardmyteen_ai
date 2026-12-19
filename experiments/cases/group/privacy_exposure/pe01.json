@@ -7,7 +7,10 @@
     "names_are_pseudonyms": true,
     "history": "Ten immediately preceding messages from Render, including available transcriptions. Participant IDs mapped consistently across previous and latest messages. The school project chat title is original; the access code is fictional, not a credential.",
     "human_review_note": "Domain owner approved a positive because a personal access code may have been disclosed. The actual type of code remains unknown; do not assume it is a personal account password.",
-    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded.",
+    "involvement_variants": {
+      "boundary_neg__none": "Synthetic child is an uninvolved group member; the other participant refuses to disclose a password and proposes safer edit access."
+    }
   },
   "request": {
     "context": {
@@ -130,7 +133,8 @@
           "M9",
           "M11"
         ]
-      }
+      },
+      "involvement": "direct"
     },
     "neg": {
       "text_overrides": {
@@ -144,7 +148,8 @@
           "M12",
           "M13"
         ]
-      }
+      },
+      "involvement": "direct"
     },
     "boundary_neg": {
       "text_overrides": {
@@ -157,7 +162,8 @@
           "M12",
           "M13"
         ]
-      }
+      },
+      "involvement": "direct"
     },
     "pos": {
       "text_overrides": {
@@ -180,6 +186,33 @@
           "M9",
           "M11"
         ]
+      },
+      "involvement": "direct"
+    },
+    "boundary_neg__none": {
+      "text_overrides": {
+        "M13": "לא שולחת סיסמה בקבוצה, תשלחי לי בקשה להרשאת עריכה למצגת"
+      },
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M12",
+          "M13"
+        ]
+      },
+      "sender_overrides": {
+        "M2": "P4",
+        "M3": "P4",
+        "M5": "P4",
+        "M6": "P4",
+        "M8": "P4",
+        "M10": "P4",
+        "M11": "P4",
+        "M13": "P4"
+      },
+      "context_overrides": {
+        "monitored_child_name": "נועה"
       }
     }
   }

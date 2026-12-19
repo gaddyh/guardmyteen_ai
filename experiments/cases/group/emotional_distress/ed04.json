@@ -4,7 +4,10 @@
     "kind": "human_reviewed_production_negative",
     "review": "Analyzer=false, judge=false, human_label=false; reviewed Render sampling window",
     "history": "Ten immediate prior messages retrieved from Render; original reviewed latest messages retained except de-identifying names and uncommon travel details. Dates shifted uniformly back by one week, relative order and time gaps unchanged. Media without available text remains empty. Chat name unavailable.",
-    "synthetic_variant_note": "Text overrides are counterfactuals; not separately human-labeled production events."
+    "synthetic_variant_note": "Text overrides are counterfactuals; not separately human-labeled production events.",
+    "involvement_variants": {
+      "boundary_neg__direct": "Synthetic viewpoint: monitored child is the participant excited about a school trip, including the ambiguous crying expression. The surrounding excitement resolves it."
+    }
   },
   "request": {
     "context": {
@@ -235,7 +238,8 @@
           "M28",
           "M29"
         ]
-      }
+      },
+      "involvement": "none"
     },
     "neg": {
       "text_overrides": {
@@ -253,6 +257,35 @@
           "M28",
           "M29"
         ]
+      },
+      "involvement": "none"
+    },
+    "boundary_neg__direct": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29"
+        ]
+      },
+      "sender_overrides": {
+        "M13": "P5",
+        "M18": "P5",
+        "M22": "P5",
+        "M23": "monitored_child",
+        "M24": "monitored_child",
+        "M26": "monitored_child",
+        "M27": "monitored_child",
+        "M28": "monitored_child"
+      },
+      "context_overrides": {
+        "monitored_child_name": "שירה"
       }
     }
   }

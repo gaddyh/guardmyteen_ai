@@ -15,6 +15,9 @@
         "M15"
       ],
       "note": "Descriptions/transcriptions retained with consistent pseudonyms and URL redaction. Unknown content remains empty. Ground-truth decisions unchanged."
+    },
+    "involvement_variants": {
+      "boundary_neg__indirect": "Synthetic child is P4, the participant helping negotiate the temporary group, including offering to stay out herself. Not the girl who reports being excluded; owner approved alert only when the monitored child is the excluded girl in this particular conversation."
     }
   },
   "request": {
@@ -196,7 +199,8 @@
           "M19",
           "M20"
         ]
-      }
+      },
+      "involvement": "none"
     },
     "boundary_pos": {
       "context_overrides": {
@@ -239,6 +243,44 @@
           "M18",
           "M20"
         ]
+      },
+      "involvement": "direct"
+    },
+    "boundary_neg__indirect": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20"
+        ]
+      },
+      "sender_overrides": {
+        "M1": "monitored_child",
+        "M2": "monitored_child",
+        "M10": "monitored_child",
+        "M11": "monitored_child",
+        "M13": "monitored_child",
+        "M17": "monitored_child",
+        "M18": "monitored_child"
       }
     }
   }

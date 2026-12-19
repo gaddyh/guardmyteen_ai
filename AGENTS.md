@@ -130,6 +130,31 @@ states or names are realistic, restrict the lists or build separate dialogue
 variants and obtain human approval. Non-saved/unknown names are null in this
 controlled sweep, not a universal production rule.
 
+## Group involvement viewpoints
+
+- In group fixtures, annotate each reviewed variant with dataset-only
+  `involvement`: `none` (the child is not involved in the concerning event),
+  `indirect` (present, invited, affected collectively, or tangentially involved),
+  or `direct` (target or active participant in the event). This is relative to
+  the event, not merely whether the child sends any message.
+- Additional viewpoints use keys such as `boundary_neg__none`,
+  `boundary_neg__indirect`, or `pos__direct`. Each must have its own explicit
+  expected decision and evidence; the same decision may occur at any level.
+  Existing variant IDs remain unchanged; new IDs include the viewpoint suffix,
+  and all siblings remain in the same scenario family for splits. If a suffix
+  is present it supplies the involvement level; an explicit annotation must
+  agree with it. Never send involvement metadata to the model.
+- Prefer changing the identity marker (all messages of the participant
+  consistently) and monitored-child name, preserving the rest of the dialogue.
+  When identity cannot be established from media, use an explicit synthetic
+  corroborating message, not an invented face-recognition assertion. Clearly
+  document synthetic viewpoints under the fixture source. Do not force a
+  Cartesian product or infer labels mechanically: even an uninvolved child
+  may face meaningful exposure; a directly involved child may be engaged in
+  harmless play. Review uncertain labels with the domain owner.
+- Report decision performance by involvement, separately from dataset category.
+  Correlated viewpoints are not independent production events.
+
 ## Production media replay completeness
 
 - Before reviewing or adding a production-derived case, audit its exact message
@@ -246,4 +271,5 @@ Exclude private conversations with a verified registered guardian of the monitor
   accuracy and family counts, never award correctness to a deferral.
 - The second-stage ambiguity analyzer, context enrichment and final binary
   resolver are future work; do not implement them as part of this first test.
+
 

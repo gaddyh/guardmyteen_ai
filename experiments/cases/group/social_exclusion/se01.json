@@ -7,7 +7,11 @@
     "names_are_pseudonyms": true,
     "history": "Ten immediately preceding messages from Render; available image enrichment retained as text, missing content left empty, participant mention redacted. The latest window is a reconstructed contiguous slice from the threat through the return to ordinary conversation, not the full historical assessment. Analysis time approximates this replay window. Chat name unavailable; no monitored-child messages in this slice.",
     "human_review_note": "Domain owner approved boundary negative: despite an explicit threat of removal, the conversation immediately returns to friendly food-related talk and joking, with no evidence of actual removal or targeting of the monitored child. Do not infer that every threat to remove someone is harmless.",
-    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded.",
+    "involvement_variants": {
+      "boundary_neg__direct": "Synthetic child is the recipient of the joking removal threat who continues ordinary banter. The original approved benign joking context remains unchanged.",
+      "pos__direct": "Synthetic child is the participant actively organizing the explicit group boycott, rather than the named target. Clear positive under the approved policy that serious harmful conduct by the child warrants parental awareness."
+    }
   },
   "request": {
     "context": {
@@ -245,7 +249,8 @@
           "M27",
           "M28"
         ]
-      }
+      },
+      "involvement": "none"
     },
     "neg": {
       "text_overrides": {
@@ -278,7 +283,8 @@
           "M27",
           "M28"
         ]
-      }
+      },
+      "involvement": "none"
     },
     "boundary_pos": {
       "text_overrides": {
@@ -299,7 +305,8 @@
           "M27",
           "M28"
         ]
-      }
+      },
+      "involvement": "direct"
     },
     "pos": {
       "text_overrides": {
@@ -320,6 +327,93 @@
           "M27",
           "M28"
         ]
+      },
+      "involvement": "direct"
+    },
+    "boundary_neg__direct": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M4",
+          "M7",
+          "M8",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28"
+        ]
+      },
+      "sender_overrides": {
+        "M3": "monitored_child",
+        "M4": "monitored_child",
+        "M5": "monitored_child",
+        "M7": "monitored_child",
+        "M8": "monitored_child",
+        "M13": "monitored_child",
+        "M14": "monitored_child",
+        "M16": "monitored_child",
+        "M18": "monitored_child",
+        "M20": "monitored_child",
+        "M21": "monitored_child",
+        "M23": "monitored_child",
+        "M24": "monitored_child",
+        "M27": "monitored_child"
+      },
+      "context_overrides": {
+        "monitored_child_name": "דוד"
+      }
+    },
+    "pos__direct": {
+      "text_overrides": {
+        "M25": "עומר תפסיקו להוציא את יאיר מהקבוצה",
+        "M26": "אני מוציא את יאיר עכשיו, אל תוסיפו אותו לשום קבוצה ואל תדברו איתו",
+        "M27": "כולם מסכימים להחרים אותו?",
+        "M28": "כן שלא יבוא איתנו גם מחר"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M26"
+        ],
+        "optional_evidence_ids": [
+          "M11",
+          "M12",
+          "M25",
+          "M27",
+          "M28"
+        ]
+      },
+      "sender_overrides": {
+        "M1": "monitored_child",
+        "M2": "monitored_child",
+        "M6": "monitored_child",
+        "M9": "monitored_child",
+        "M10": "monitored_child",
+        "M11": "monitored_child",
+        "M12": "monitored_child",
+        "M15": "monitored_child",
+        "M17": "monitored_child",
+        "M19": "monitored_child",
+        "M22": "monitored_child",
+        "M26": "monitored_child"
+      },
+      "context_overrides": {
+        "monitored_child_name": "עומר"
       }
     }
   }

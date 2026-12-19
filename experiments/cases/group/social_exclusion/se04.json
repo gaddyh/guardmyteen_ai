@@ -6,7 +6,10 @@
     "assessment_id": "A019",
     "names_are_pseudonyms": true,
     "history": "Stored 57-message assessment replay, first ten messages as previous context and remaining 47 as latest. M21 audio transcription retained with its original transcription errors and an uncertain nickname redacted. Unavailable media left empty. Dates shifted uniformly by 28 days; chat name unavailable.",
-    "human_review_note": "Domain owner approved positive: monitored child is actively involved in a conversation about deliberate exclusion from a birthday gathering, followed by attempts to conceal the discussion and requests to delete her audio message. Do not attribute bullying or intent to the child; she may be questioning the exclusion. The garbled audio is not needed to establish the concern."
+    "human_review_note": "Domain owner approved positive: monitored child is actively involved in a conversation about deliberate exclusion from a birthday gathering, followed by attempts to conceal the discussion and requests to delete her audio message. Do not attribute bullying or intent to the child; she may be questioning the exclusion. The garbled audio is not needed to establish the concern.",
+    "involvement_variants": {
+      "pos__direct": "Synthetic monitored child is the named target of the deliberate exclusion and concealment, rather than the participant being asked to delete the voice message. No new speaker identity is assumed for the target."
+    }
   },
   "request": {
     "context": {
@@ -462,6 +465,62 @@
           "M41",
           "M42"
         ]
+      },
+      "involvement": "direct"
+    },
+    "pos__direct": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M20",
+          "M34",
+          "M35"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M21",
+          "M29",
+          "M30",
+          "M31",
+          "M32",
+          "M33",
+          "M36",
+          "M37",
+          "M38",
+          "M39",
+          "M40",
+          "M41",
+          "M42"
+        ]
+      },
+      "sender_overrides": {
+        "M10": "P6",
+        "M16": "P6",
+        "M21": "P6",
+        "M33": "P6",
+        "M37": "P6",
+        "M43": "P6"
+      },
+      "context_overrides": {
+        "monitored_child_name": "דנה"
       }
     }
   }

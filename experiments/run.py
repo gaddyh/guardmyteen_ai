@@ -35,6 +35,7 @@ def validate_request(case, request):
 
 
 DIALOGUE_VARIANTS = {"neg": False, "boundary_neg": False, "pos": True, "boundary_pos": True}
+INVOLVEMENT_LEVELS = {"none", "indirect", "direct"}
 
 
 def expand_family(case):
@@ -48,15 +49,22 @@ def expand_family(case):
         raise ValueError(f"{family_id}: variants must be a nonempty object")
     for name, patch in variants.items():
         case_id = f"{family_id}_{name.upper()}"
-        if name not in DIALOGUE_VARIANTS:
+        dialogue, separator, viewpoint = name.partition("__")
+        if dialogue not in DIALOGUE_VARIANTS or (separator and viewpoint not in INVOLVEMENT_LEVELS):
             raise ValueError(f"{case_id}: unknown dialogue variant")
-        if not isinstance(patch, dict) or set(patch) - {"text_overrides", "sender_overrides", "context_overrides", "expected"}:
+        if not isinstance(patch, dict) or set(patch) - {"text_overrides", "sender_overrides", "context_overrides", "expected", "involvement"}:
             raise ValueError(f"{case_id}: invalid variant fields")
+        involvement = patch.get("involvement", viewpoint if separator else None)
+        if (involvement is not None and (not isinstance(involvement, str)
+                or involvement not in INVOLVEMENT_LEVELS
+                or case["request"]["context"]["chat_type"] != "group")) or (
+                separator and involvement != viewpoint):
+            raise ValueError(f"{case_id}: invalid group involvement")
         if "expected" not in patch:
             raise ValueError(f"{case_id}: each variant requires its own expected output")
         expected = patch["expected"]
         if expected is not None and (not isinstance(expected, dict)
-                or expected.get("parent_should_know") is not DIALOGUE_VARIANTS[name]):
+                or expected.get("parent_should_know") is not DIALOGUE_VARIANTS[dialogue]):
             raise ValueError(f"{case_id}: expected decision must match the variant suffix")
 
         request = deepcopy(case["request"])
@@ -86,6 +94,8 @@ def expand_family(case):
             raise ValueError(f"{case_id}: channel cannot change within a family")
         request["context"].update(deepcopy(context_overrides))
         expanded = {"case_id": case_id, "request": request, "expected": deepcopy(expected)}
+        if involvement is not None:
+            expanded["involvement"] = involvement
         if "previous_message_counts" in case:
             expanded["previous_message_counts"] = deepcopy(case["previous_message_counts"])
         yield expanded
@@ -248,6 +258,20 @@ def show_results(results):
         breakdown.add_row(label, *(str(result[k]) for k in ("TP", "FN", "FP", "TN", "errors")))
     console.print(breakdown)
 
+    by_involvement = {}
+    for case, rows in results:
+        if "involvement" in case:
+            by_involvement.setdefault(case["involvement"], []).append((case, rows))
+    if by_involvement:
+        breakdown = Table(title="Decision performance by group involvement")
+        for column in ("Involvement", "TP", "FN", "FP", "TN", "Errors"):
+            breakdown.add_column(column)
+        for level in ("none", "indirect", "direct"):
+            if level in by_involvement:
+                result = aggregate_confusion_matrix(by_involvement[level])
+                breakdown.add_row(level, *(str(result[k]) for k in ("TP", "FN", "FP", "TN", "errors")))
+        console.print(breakdown)
+
     details = Table(title="Variant results")
     columns = ["Case", "Variant", "Decision"]
     columns.extend(["Evidence (required/optional)", "Latency", "Tokens in/out"])
@@ -371,3 +395,4 @@ def main(argv=None):
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
