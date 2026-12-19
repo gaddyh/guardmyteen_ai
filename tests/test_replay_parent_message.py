@@ -184,5 +184,11 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(decision_schema("intent-general"), decision_schema("intent"))
 
 
+    def test_intent_wellbeing_changes_only_emotional_wellbeing_phrase(self):
+        self.assertEqual(PROMPTS["intent-wellbeing"], PROMPTS["intent-general"].replace(
+            "from harm, while", "from harm and support their emotional wellbeing, while"))
+        self.assertIs(decision_schema("intent-wellbeing"), decision_schema("intent-general"))
+
+
 if __name__ == "__main__":
     unittest.main()
