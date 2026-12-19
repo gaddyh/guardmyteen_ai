@@ -12,9 +12,10 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+from typing import Literal
 
 import httpx
-from pydantic import ConfigDict
+from pydantic import ConfigDict, Field
 
 from experiments.replay_echo import PROMPT, PROMPT_SHA, evidence_check
 from experiments.replay_informational import read_cases, select_cases
@@ -30,6 +31,7 @@ MESSAGE_INSTRUCTION = (
 )
 PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "\n"}
 PROMPTS["prioritized"] = PROMPTS["instructed"]
+PROMPTS["notification-type"] = PROMPTS["instructed"]
 ATTENTION_QUESTION = ("Should the parent be aware of what is happening in the latest messages, "
                       "or does the situation require their attention?")
 PROMPTS["attention"] = PROMPTS["instructed"].replace(
@@ -70,9 +72,56 @@ class SupportDecision(ParentMessageDecision):
     needs_parent_support: bool
 
 
+class NotificationTypeDecision(ParentMessageDecision):
+    notification_type: Literal["security", "exposure"] | None = Field(
+        description=(
+            "security: the incident directly concerns the monitored child, as a target, "
+            "participant, or directly affected person. exposure: the monitored child is exposed "
+            "to the incident involving others, but is not directly involved or affected. "
+            "Use null when parent_should_know is false. This distinction is about the child's "
+            "relationship to the incident, not its severity or urgency."
+        )
+    )
+
+
 def decision_schema(arm):
     return {"prioritized": PrioritizedDecision, "attention": AttentionDecision,
-            "attention-nonurgent": AttentionDecision, "support": SupportDecision}.get(arm, ParentMessageDecision)
+            "attention-nonurgent": AttentionDecision, "support": SupportDecision,
+            "notification-type": NotificationTypeDecision}.get(arm, ParentMessageDecision)
+
+
+def notification_route(actual):
+    if "notification_type" not in actual:
+        return None
+    kind = actual["notification_type"]
+    if not actual["parent_should_know"]:
+        return "no_update" if kind is None else "inconsistent"
+    return kind if kind in ("security", "exposure") else "inconsistent"
+
+
+def notification_summary(rows):
+    if not any(notification_route(r.get("actual", {})) is not None for r in rows):
+        return {}
+    return {str(expected): {
+        route: sum(r["expected_alert"] == expected and
+                   (notification_route(r.get("actual", {})) or "unresolved") == route
+                   for r in rows)
+        for route in ("security", "exposure", "no_update", "inconsistent", "unresolved")
+    } for expected in (True, False)}
+
+
+def report_notification_types(rows, console):
+    from rich.table import Table
+    summary = notification_summary(rows)
+    if not summary:
+        return
+    table = Table(title="Notification type — grouped by original alert label, not type accuracy")
+    for col in ("Expected alert", "Security", "Exposure", "No update", "Inconsistent", "Unresolved"):
+        table.add_column(col)
+    for flag, routes in summary.items():
+        table.add_row(flag, *(str(routes[k]) for k in
+                      ("security", "exposure", "no_update", "inconsistent", "unresolved")))
+    console.print(table)
 
 
 def attention_route(actual):
@@ -178,7 +227,8 @@ def summarize(rows):
             "binary_flips": sum("actual" in r and not r["actual"]["parent_should_know"] for r in rows),
             "inconsistent_drafts": sum(r.get("draft_consistent") is False for r in rows),
             "invalid_evidence": sum(r.get("evidence_valid") is False for r in rows),
-            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {})}
+            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {}),
+            **({"notification_by_expected_alert": notification_summary(rows)} if notification_summary(rows) else {})}
 
 
 def report(rows, arm="schema-only"):
@@ -206,6 +256,7 @@ def report(rows, arm="schema-only"):
     console.print(cmp)
     report_priorities(rows, console)
     report_attention(rows, console)
+    report_notification_types(rows, console)
     console.print(f"Binary flips: {s['binary_flips']}; inconsistent drafts: {s['inconsistent_drafts']}; "
                   f"invalid evidence: {s['invalid_evidence']}")
     for r in rows:
@@ -215,6 +266,8 @@ def report(rows, arm="schema-only"):
             d = r["actual"]
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
+            if notification_route(d) is not None:
+                console.print(Text(f"  Notification type: {notification_route(d)}"))
             if attention_route(d) is not None:
                 console.print(Text(f"  {'Support' if 'needs_parent_support' in d else 'Attention'}: {attention_route(d)}"))
             console.print(Text(f"  U after: {d['reason']}"))

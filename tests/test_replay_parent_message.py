@@ -133,5 +133,33 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("proposed_timing", rows[0])
 
 
+    async def test_notification_type_is_schema_only(self):
+        from experiments.replay_parent_message import (
+            NotificationTypeDecision, notification_route, notification_summary)
+        self.assertEqual(PROMPTS["notification-type"], PROMPTS["instructed"])
+        self.assertIs(decision_schema("notification-type"), NotificationTypeDecision)
+        schema = NotificationTypeDecision.model_json_schema()
+        field = schema["properties"].pop("notification_type")
+        self.assertEqual(field["anyOf"], [
+            {"enum": ["security", "exposure"], "type": "string"}, {"type": "null"}])
+        self.assertIn("not its severity or urgency", field["description"])
+        schema["required"].remove("notification_type")
+        self.assertEqual(schema, ParentMessageDecision.model_json_schema())
+        source = {"channel": "group", "reason": "U",
+                  "snapshot": json.dumps({"messages": [{"id": "M1"}]}), "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            NotificationTypeDecision(parent_should_know=True, notification_type="exposure",
+                reason="Concern", evidence_message_ids=["M1"], parent_message="Draft"), "m")
+        rows = await evaluate([(1, True, source)], provider, "m", "notification-type")
+        self.assertEqual(provider.complete_structured.call_args.kwargs["prompt"], PROMPTS["instructed"])
+        self.assertEqual(notification_route(rows[0]["actual"]), "exposure")
+        self.assertEqual(notification_summary(rows)["False"]["exposure"], 1)
+        self.assertEqual(summarize(rows)["U+message"]["FP"], 1)
+        self.assertEqual(notification_route({"parent_should_know": True, "notification_type": None}), "inconsistent")
+        self.assertEqual(notification_route({"parent_should_know": False, "notification_type": "security"}), "inconsistent")
+        self.assertEqual(notification_route({"parent_should_know": False, "notification_type": None}), "no_update")
+
+
 if __name__ == "__main__":
     unittest.main()

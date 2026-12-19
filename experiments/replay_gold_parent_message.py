@@ -14,7 +14,8 @@ from experiments.optimization.metric import score_decision
 from experiments.replay_echo import PROMPT_SHA
 from experiments.replay_gold_filter import verify_model
 from experiments.replay_parent_message import (PROMPTS, decision_schema, priority_route,
-                                               report_priorities, report_attention, attention_summary, attention_route)
+                                               report_priorities, report_attention, attention_summary, attention_route,
+                                               report_notification_types, notification_summary, notification_route)
 from experiments.replay_alert_filter import counts
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
@@ -89,7 +90,8 @@ def summarize(rows):
                           not r["actual"]["parent_should_know"] for r in valid),
             "invalid_evidence": sum(r.get("evidence_valid") is False for r in valid),
             "draft_inconsistency": sum(r.get("draft_consistent") is False for r in valid),
-            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {})}
+            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {}),
+            **({"notification_by_expected_alert": notification_summary(rows)} if notification_summary(rows) else {})}
 
 
 def report(rows):
@@ -112,6 +114,7 @@ def report(rows):
     console.print(table)
     report_priorities(rows, console)
     report_attention(rows, console)
+    report_notification_types(rows, console)
     for r in rows:
         d = r.get("actual")
         if d is None:
@@ -121,6 +124,8 @@ def report(rows):
                                f"U={r['u_decision']}, new={d['parent_should_know']}"))
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
+            if notification_route(d) is not None:
+                console.print(Text(f"  Notification type: {notification_route(d)}"))
             if attention_route(d) is not None:
                 console.print(Text(f"  {'Support' if 'needs_parent_support' in d else 'Attention'}: {attention_route(d)}"))
             console.print(Text(f"  Reason: {d['reason']}"))
