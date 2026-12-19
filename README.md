@@ -167,6 +167,21 @@ confusion counts by involvement and family, and reasons for mistakes.
 Artifacts default to `experiments/optimization/runs/group_arq`; use a new
 `--output` for further runs. No production or held-out changes.
 
+### Private cognitive questions (A/C/Q2)
+
+```bash
+python -m experiments.optimization.run_abc --experiment cognitive-private --dry-run
+python -m experiments.optimization.run_abc --experiment cognitive-private --repeats 1
+```
+
+A is the unchanged private baseline and C is the existing meaning-first prompt.
+Q2 asks what is happening and how concerning the situation is, then retains
+the original parental-attention decision question and saved-contact instruction.
+It uses the same binary schema, with no extra reasoning fields. Private Gold only:
+56 variants at introduction, 168 calls per repeat. Results include each arm's
+confusion counts, family breakdown, paired new FNs and reasons. Artifacts default
+to `experiments/optimization/runs/private_acq2`. No production or held-out changes.
+
 ### Three-arm ambiguity comparison
 
 ```bash

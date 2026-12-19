@@ -239,6 +239,10 @@ Exclude private conversations with a verified registered guardian of the monitor
   question; it is not a single-sentence append. Keep the three questions as
   guidance, not output fields or mechanical decision rules. Report paired
   new FNs, involvement, family and reasons. No automatic deployment.
+  The private `run_abc --experiment cognitive-private` compares A/C/Q2 on
+  private Gold only. A and C are unchanged; Q2 uses the two understanding
+  and severity questions and retains the original decision question and
+  saved-contact instruction. Do not add output fields or tune on held-out.
   Use `python -m experiments.optimization.run_abc` to compare A (baseline),
   B (risk interpretations) and C (meaning first). B/C independently append
   exactly one sentence. Rotate the order across three repetitions, compare

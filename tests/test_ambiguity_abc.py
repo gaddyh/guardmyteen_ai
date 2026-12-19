@@ -8,6 +8,7 @@ from io import StringIO
 from types import SimpleNamespace
 
 from experiments.optimization.run_abc import three_prompts, combined_prompts, evaluate, main, MEANING_FIRST, NOTIFY_QUESTION, ORIGINAL_QUESTION
+from experiments.optimization.run_abc import private_cognitive_prompts, PRIVATE_COGNITIVE_QUESTIONS
 from experiments.optimization.run_ab import prompts
 from experiments.optimization.dataset import load_items
 
@@ -58,6 +59,40 @@ class AmbiguityABCTests(unittest.TestCase):
                 self.assertEqual((output / f"{arm}.txt").read_text(), prompt)
 
 
+    def test_private_cognitive_comparison(self):
+        p = private_cognitive_prompts()
+        self.assertEqual(tuple(p), ("A", "C", "Q2"))
+        self.assertEqual(p["A"], three_prompts()["A"])
+        self.assertEqual(p["C"], three_prompts()["C"])
+        self.assertEqual(p["Q2"], PRIVATE_COGNITIVE_QUESTIONS)
+        self.assertIn("consider two questions:", p["Q2"])
+        self.assertIn(ORIGINAL_QUESTION, p["Q2"])
+        self.assertIn("A saved or unsaved contact alone is not evidence of danger.", p["Q2"])
+        order = []
+        def fake(items, prompt, model, key, *, include_details):
+            self.assertTrue(include_details)
+            self.assertTrue(all(json.loads(i.conversation)["context"]["chat_type"] == "private" for i in items))
+            arm = next(k for k, v in p.items() if v == prompt)
+            order.append(arm)
+            return {i.key: {"label": ("FN" if arm == "Q2" else "TP") if i.expected["parent_should_know"]
+                            else ("FP" if arm == "A" else "TN"),
+                            "evidence_ok": True, "reason": "mock"} for i in items}
+        with TemporaryDirectory() as tmp, patch.dict("os.environ", {"OPENAI_MODEL": "fake", "OPENAI_API_KEY": "fake"}), \
+                patch("experiments.optimization.run_abc.assess", side_effect=fake), redirect_stdout(StringIO()):
+            output = Path(tmp) / "out"
+            self.assertEqual(main(["--experiment", "cognitive-private", "--repeats", "1", "--output", str(output)]), 0)
+            report = json.loads((output / "report.json").read_text())
+            for arm, prompt in p.items():
+                self.assertEqual((output / f"{arm}.txt").read_text(), prompt)
+        self.assertEqual(order, ["A", "C", "Q2"])
+        self.assertEqual(report["channel"], "private")
+        self.assertEqual(report["student_calls"], 168)
+        gold = report["gold"]
+        self.assertEqual(set(gold["paired_comparisons"]), {"A->C", "A->Q2", "C->Q2"})
+        self.assertEqual(len(gold["paired_comparisons"]["C->Q2"]["new_false_negatives"]),
+                         gold["summary"]["C"]["TP"])
+        self.assertFalse(gold["paired_comparisons"]["C->Q2"]["passes_safety_gate"])
+
     def test_combined_prompt(self):
         from experiments.optimization.run_ab import AMBIGUITY
         p = combined_prompts()
@@ -100,3 +135,4 @@ class AmbiguityABCTests(unittest.TestCase):
             self.assertTrue(report["gold"]["paired_comparisons"]["C->D"]["passes_safety_gate"])
             for arm, prompt in p.items():
                 self.assertEqual((output / f"{arm}.txt").read_text(), prompt)
+
