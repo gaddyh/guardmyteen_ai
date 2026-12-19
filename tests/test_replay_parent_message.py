@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 from experiments.replay_echo import PROMPT
-from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, PrioritizedDecision, decision_schema, priority_route, evaluate, summarize, AttentionDecision, ATTENTION_QUESTION, attention_route, attention_summary
+from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, PrioritizedDecision, decision_schema, priority_route, evaluate, summarize, AttentionDecision, ATTENTION_QUESTION, attention_route, attention_summary, SupportDecision, SUPPORT_QUESTION
 
 
 class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
@@ -108,6 +108,29 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(PROMPTS["attention-nonurgent"], PROMPTS["attention"] +
                          "A situation may require the parent's attention even if it is not urgent.\n")
         self.assertIs(decision_schema("attention-nonurgent"), decision_schema("attention"))
+
+
+    async def test_support_arm(self):
+        self.assertIn(SUPPORT_QUESTION, PROMPTS["support"])
+        self.assertNotIn("attention", PROMPTS["support"])
+        self.assertNotIn("urgent", PROMPTS["support"])
+        self.assertIs(decision_schema("support"), SupportDecision)
+        schema = SupportDecision.model_json_schema()
+        self.assertEqual(schema["properties"].pop("needs_parent_support")["type"], "boolean")
+        schema["required"].remove("needs_parent_support")
+        self.assertEqual(schema, ParentMessageDecision.model_json_schema())
+        source = {"channel": "private", "reason": "U", "snapshot": json.dumps({"messages": [{"id": "M1"}]}), "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            SupportDecision(parent_should_know=True, reason="Concern",
+                            evidence_message_ids=["M1"], parent_message="Draft",
+                            needs_parent_support=True), "m")
+        rows = await evaluate([(1, False, source)], provider, "m", "support")
+        self.assertEqual(provider.complete_structured.call_args.kwargs["decision_type"], SupportDecision)
+        self.assertEqual(attention_route(rows[0]["actual"]), "support")
+        self.assertEqual(attention_summary(rows)["True"]["support"], 1)
+        self.assertEqual(attention_route({"parent_should_know": False, "needs_parent_support": True}), "inconsistent")
+        self.assertNotIn("proposed_timing", rows[0])
 
 
 if __name__ == "__main__":

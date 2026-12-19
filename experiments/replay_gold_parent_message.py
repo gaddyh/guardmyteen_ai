@@ -121,8 +121,8 @@ def report(rows):
                                f"U={r['u_decision']}, new={d['parent_should_know']}"))
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
-            if "requires_parent_attention" in d:
-                console.print(Text(f"  Attention: {attention_route(d)}"))
+            if attention_route(d) is not None:
+                console.print(Text(f"  {'Support' if 'needs_parent_support' in d else 'Attention'}: {attention_route(d)}"))
             console.print(Text(f"  Reason: {d['reason']}"))
             console.print(Text(f"  Draft (UNSENT): {d['parent_message']}"))
     console.print("Draft inconsistency and invalid evidence are scored separately.")

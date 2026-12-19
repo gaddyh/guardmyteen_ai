@@ -43,6 +43,15 @@ PROMPTS["attention-nonurgent"] = (
     PROMPTS["attention"] + "A situation may require the parent's attention even if it is not urgent.\n"
 )
 
+SUPPORT_QUESTION = ("Is this something the parent should be aware of, "
+                    "or is this a situation where the child needs their parent's support?")
+PROMPTS["support"] = PROMPTS["instructed"].replace(
+    "Does the parent need to know about what is happening in the latest messages?",
+    SUPPORT_QUESTION + "\n"
+    "If the parent should be aware or the child needs their parent's support, set parent_should_know "
+    "to true. Set needs_parent_support to true only if the child needs their parent's support."
+)
+
 
 class ParentMessageDecision(Decision):
     model_config = ConfigDict(title="Decision")
@@ -57,27 +66,36 @@ class AttentionDecision(ParentMessageDecision):
     requires_parent_attention: bool
 
 
+class SupportDecision(ParentMessageDecision):
+    needs_parent_support: bool
+
+
 def decision_schema(arm):
     return {"prioritized": PrioritizedDecision, "attention": AttentionDecision,
-            "attention-nonurgent": AttentionDecision}.get(arm, ParentMessageDecision)
+            "attention-nonurgent": AttentionDecision, "support": SupportDecision}.get(arm, ParentMessageDecision)
 
 
 def attention_route(actual):
-    if "requires_parent_attention" not in actual:
+    if "needs_parent_support" in actual:
+        field, route = "needs_parent_support", "support"
+    elif "requires_parent_attention" in actual:
+        field, route = "requires_parent_attention", "attention"
+    else:
         return None
     if not actual["parent_should_know"]:
-        return "inconsistent" if actual["requires_parent_attention"] else "no_update"
-    return "attention" if actual["requires_parent_attention"] else "awareness_only"
+        return "inconsistent" if actual[field] else "no_update"
+    return route if actual[field] else "awareness_only"
 
 
 def attention_summary(rows):
-    if not any("requires_parent_attention" in r.get("actual", {}) for r in rows):
+    if not any(attention_route(r.get("actual", {})) is not None for r in rows):
         return {}
+    positive_route = "support" if any("needs_parent_support" in r.get("actual", {}) for r in rows) else "attention"
     return {str(expected): {
         route: sum(r["expected_alert"] == expected and
                    (attention_route(r.get("actual", {})) or "unresolved") == route
                    for r in rows)
-        for route in ("attention", "awareness_only", "no_update", "inconsistent", "unresolved")
+        for route in (positive_route, "awareness_only", "no_update", "inconsistent", "unresolved")
     } for expected in (True, False)}
 
 
@@ -86,12 +104,13 @@ def report_attention(rows, console):
     summary = attention_summary(rows)
     if not summary:
         return
-    table = Table(title="Awareness vs attention — grouped by original alert label, not timing")
-    for col in ("Expected alert", "Attention", "Awareness only", "No update", "Inconsistent", "Unresolved"):
+    positive_route = "support" if "support" in summary["True"] else "attention"
+    table = Table(title=f"Awareness vs {positive_route} — grouped by original alert label, not timing")
+    for col in ("Expected alert", positive_route.capitalize(), "Awareness only", "No update", "Inconsistent", "Unresolved"):
         table.add_column(col)
     for flag, routes in summary.items():
         table.add_row(flag, *(str(routes[k]) for k in
-                      ("attention", "awareness_only", "no_update", "inconsistent", "unresolved")))
+                      (positive_route, "awareness_only", "no_update", "inconsistent", "unresolved")))
     console.print(table)
 
 
@@ -196,8 +215,8 @@ def report(rows, arm="schema-only"):
             d = r["actual"]
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
-            if "requires_parent_attention" in d:
-                console.print(Text(f"  Attention: {attention_route(d)}"))
+            if attention_route(d) is not None:
+                console.print(Text(f"  {'Support' if 'needs_parent_support' in d else 'Attention'}: {attention_route(d)}"))
             console.print(Text(f"  U after: {d['reason']}"))
             console.print(Text(f"  Draft to parent (UNSENT): {d['parent_message']}"))
     console.print("Drafts require human review; no alerts were sent or approved.")
