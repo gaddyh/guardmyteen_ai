@@ -26,6 +26,34 @@ class InformationalDecision(Decision):
     informational_only: bool
 
 
+class ActionableDecision(Decision):
+    model_config = ConfigDict(title="Decision")
+    actionable_concern: bool
+
+
+class SafetyDecision(Decision):
+    model_config = ConfigDict(title="Decision")
+    safety_concern: bool
+
+
+SCHEMAS = {
+    "informational_only": InformationalDecision,
+    "actionable_concern": ActionableDecision,
+    "safety_concern": SafetyDecision,
+}
+
+
+def expected_flag(field, informational):
+    return informational if field == "informational_only" else not informational
+
+
+def routes_to_concern(field, decision):
+    flag = decision[field]
+    return decision["parent_should_know"] and (
+        not flag if field == "informational_only" else flag
+    )
+
+
 def select_cases(csv_path, informational, concern):
     with csv_path.open(newline="", encoding="utf-8-sig") as f:
         rows = list(csv.DictReader(f))
@@ -56,21 +84,22 @@ def read_cases(db_path, picks, model):
     return cases
 
 
-async def run(cases, model, key):
+async def run(cases, model, key, field):
     results = []
     async with httpx.AsyncClient(timeout=90) as client:
         provider = OpenAIProvider(client, api_key=key, model=model)
         for row, expected, r in cases:
             result = {
                 "csv_row": row, "channel": r["channel"],
-                "expected_informational_only": expected,
+                "field": field, "expected_informational_only": expected,
+                "expected_flag": expected_flag(field, expected),
                 "baseline_decision": True, "baseline_reason": r["reason"],
                 "baseline_evidence_valid": bool(r["evidence_valid"]),
             }
             try:
                 c = await provider.complete_structured(
                     prompt=PROMPT, data=r["snapshot"],
-                    decision_type=InformationalDecision, schema_name="analysis_decision",
+                    decision_type=SCHEMAS[field], schema_name="analysis_decision",
                 )
                 if c.model != model and not c.model.startswith(model + "-"):
                     raise ProviderError("Unexpected effective model")
@@ -81,27 +110,27 @@ async def run(cases, model, key):
             except (ProviderError, ValueError, KeyError, TypeError) as exc:
                 result["error"] = type(exc).__name__
             results.append(result)
-            print(f"{len(results)}/{len(cases)} completed", flush=True)
+            print(f"{field}: {len(results)}/{len(cases)} completed", flush=True)
     return results
 
 
-def report(results):
+def report(results, field):
     from rich.console import Console
     from rich.table import Table
     console = Console()
-    table = Table(title="Frozen U + informational_only (schema only)")
-    for col in ("CSV row", "Channel", "U before", "U after", "Info expected", "Info actual", "Result", "Evidence"):
+    table = Table(title=f"Frozen U + {field} (schema only)")
+    for col in ("CSV row", "Channel", "U before", "U after", "Flag expected", "Flag actual", "Result", "Evidence"):
         table.add_column(col)
     counts = {(True, True): 0, (True, False): 0, (False, True): 0, (False, False): 0}
     changes = errors = 0
     for r in results:
-        expected = r["expected_informational_only"]
+        expected = r["expected_flag"]
         if "error" in r:
             errors += 1
             table.add_row(str(r["csv_row"]), r["channel"], "True", "-", str(expected), "-", r["error"], "-")
             continue
         d = r["actual"]
-        info = d["informational_only"]
+        info = d[field]
         decision = d["parent_should_know"]
         changes += not decision
         counts[(expected, info)] += 1
@@ -109,7 +138,7 @@ def report(results):
                       "PASS" if info == expected else f"Expected: {expected}",
                       "PASS" if r["evidence_valid"] else "INVALID")
     console.print(table)
-    matrix = Table(title="Informational-only confusion matrix (exploratory labels)")
+    matrix = Table(title=f"{field} confusion matrix (exploratory labels)")
     for name in ("Expected / Actual", "True", "False"):
         matrix.add_column(name)
     for e in (True, False):
@@ -123,14 +152,38 @@ def report(results):
     console.print("Exploratory expectations; no production accuracy or deployment claim.")
 
 
+def report_comparison(arms):
+    from rich.console import Console
+    from rich.table import Table
+    table = Table(title="Schema-only comparison: simulated final concern gate")
+    for col in ("Field", "Flag correct", "Binary flips", "Concerns retained", "Benign routed", "Errors"):
+        table.add_column(col)
+    for field, results in arms.items():
+        valid = [r for r in results if "actual" in r]
+        concerns = [r for r in valid if not r["expected_informational_only"]]
+        benign = [r for r in valid if r["expected_informational_only"]]
+        table.add_row(field,
+                      f"{sum(r['actual'][field] == r['expected_flag'] for r in valid)}/{len(valid)}",
+                      str(sum(not r["actual"]["parent_should_know"] for r in valid)),
+                      f"{sum(routes_to_concern(field, r['actual']) for r in concerns)}/{sum(not r['expected_informational_only'] for r in results)}",
+                      f"{sum(routes_to_concern(field, r['actual']) for r in benign)}/{sum(r['expected_informational_only'] for r in results)}",
+                      str(len(results) - len(valid)))
+    Console().print(table)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--csv", type=Path, required=True)
     p.add_argument("--db", type=Path, default=Path("datasets/private/echo_replay_7d.sqlite"))
     p.add_argument("--informational", required=True, type=lambda s: [int(x) for x in s.split(",")])
     p.add_argument("--concern", required=True, type=lambda s: [int(x) for x in s.split(",")])
+    p.add_argument("--field", action="append", choices=tuple(SCHEMAS),
+                   help="Repeat for multiple arms; default: informational_only.")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    fields = a.field or ["informational_only"]
+    if len(set(fields)) != len(fields):
+        p.error("Select each field at most once.")
     if not a.db.resolve().is_relative_to(Path("datasets/private").resolve()) or not a.db.is_file():
         p.error("Select the original replay database inside datasets/private/")
     model = os.getenv("OPENAI_MODEL")
@@ -143,19 +196,28 @@ def main():
         p.error(str(exc))
     print(json.dumps({"prompt_sha": PROMPT_SHA, "model": model,
                       "cases": len(cases), "info_true": len(a.informational),
-                      "info_false": len(a.concern), "schema": InformationalDecision.model_json_schema()},
+                      "info_false": len(a.concern), "calls": len(cases) * len(fields),
+                      "schemas": {field: SCHEMAS[field].model_json_schema() for field in fields}},
                      indent=2))
     if a.dry_run:
         return
     key = os.getenv("OPENAI_API_KEY")
     if not key:
         p.error("Set OPENAI_API_KEY.")
-    results = asyncio.run(run(cases, model, key))
+    async def all_arms():
+        return {field: await run(cases, model, key, field) for field in fields}
+
+    arms = asyncio.run(all_arms())
     path = Path("datasets/private") / f"informational_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
     fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as f:
-        json.dump({"prompt_sha": PROMPT_SHA, "results": results}, f, ensure_ascii=False, indent=2)
-    report(results)
+        artifact = {"prompt_sha": PROMPT_SHA, "arms": arms}
+        if fields == ["informational_only"]:
+            artifact["results"] = arms["informational_only"]
+        json.dump(artifact, f, ensure_ascii=False, indent=2)
+    for field, results in arms.items():
+        report(results, field)
+    report_comparison(arms)
     print(f"Private artifact: {path}; original replay database unchanged.")
 
 
