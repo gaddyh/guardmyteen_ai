@@ -232,6 +232,13 @@ Exclude private conversations with a verified registered guardian of the monitor
   child." Use only group Gold, report involvement breakdown and new FNs, retain
   reasons, and keep involvement out of model input. Do not change the severity
   threshold, combine ambiguity instructions, or deploy from this experiment.
+  The group `run_abc --experiment cognitive` compares A/R/Q with the same
+  group Gold and decision schema. Q is the proposed full cognitive-question
+  prompt (understanding, severity, personal relevance), replacing the
+  standalone distinction instruction while retaining the final decision
+  question; it is not a single-sentence append. Keep the three questions as
+  guidance, not output fields or mechanical decision rules. Report paired
+  new FNs, involvement, family and reasons. No automatic deployment.
   Use `python -m experiments.optimization.run_abc` to compare A (baseline),
   B (risk interpretations) and C (meaning first). B/C independently append
   exactly one sentence. Rotate the order across three repetitions, compare

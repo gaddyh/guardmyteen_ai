@@ -150,6 +150,23 @@ metadata, never model input. No change to severity threshold, production prompts
 Gold, or held-out. Artifacts default to `experiments/optimization/runs/relevance_ab`;
 use a new `--output` directory for repeat runs.
 
+### Group cognitive questions (A/R/Q)
+
+```bash
+python -m experiments.optimization.run_abc --experiment cognitive --dry-run
+python -m experiments.optimization.run_abc --experiment cognitive --repeats 1
+```
+
+A and R are identical to the group relevance experiment. Q reorganizes the
+prompt around three questions: what is happening, how concerning the situation
+is, and what it means for the monitored child. It replaces the standalone
+distinction instruction, retains the same final decision question and uses
+the same binary output schema. No extra reasoning fields or decision rules.
+One repeat on 43 group Gold variants uses 129 calls. Report paired new FNs,
+confusion counts by involvement and family, and reasons for mistakes.
+Artifacts default to `experiments/optimization/runs/group_arq`; use a new
+`--output` for further runs. No production or held-out changes.
+
 ### Three-arm ambiguity comparison
 
 ```bash
