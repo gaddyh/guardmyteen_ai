@@ -1,146 +1,155 @@
 {
   "case_id": "HA03",
   "source": {
-    "kind": "human_reviewed_production_negative",
-    "review": "Analyzer=false, judge=false, human_label=false; reviewed Render sampling window",
-    "history": "Ten immediate prior messages retrieved from Render; original reviewed latest messages retained except de-identifying names and uncommon travel details. Dates shifted uniformly back by one week, relative order and time gaps unchanged. Media without available text remains empty. Chat name unavailable.",
-    "synthetic_variant_note": "Text overrides are counterfactuals; not separately human-labeled production events."
+    "kind": "production_incident",
+    "incident_id": "I021",
+    "assessment_id": "A064",
+    "names_are_pseudonyms": true,
+    "history": "Contiguous slice of the stored redacted analysis snapshot, ten previous messages and nine latest messages. Missing media/text left empty. Dates shifted uniformly; child name fictional. Chat name unavailable. The replay ends at the child’s last visible text in this slice, not at the end of the original assessment.",
+    "human_review_note": "Domain owner approved boundary negative. The reference to dark clothing/color or skin color is ambiguous; available text does not establish the interpretation or significant humiliation. The monitored child is not the apparent target. Do not treat this as evidence that all jokes about skin color are harmless."
   },
   "request": {
     "context": {
       "chat_type": "group",
       "chat_name": null,
-      "monitored_child_name": "מאיה",
-      "local_datetime": "2026-12-05T17:06:12"
+      "monitored_child_name": "נועה",
+      "local_datetime": "2026-11-12T18:57:38"
     },
     "previous_messages": [
       {
         "id": "M1",
-        "date": "2026-12-04",
-        "time": "15:15",
-        "sender": "P3",
-        "text": ""
+        "date": "2026-11-12",
+        "time": "17:37:23",
+        "sender": "P4",
+        "text": "עוד שבע דקות אנחנו אצלך"
       },
       {
         "id": "M2",
-        "date": "2026-12-04",
-        "time": "15:15",
+        "date": "2026-11-12",
+        "time": "17:39:23",
         "sender": "P3",
-        "text": ""
+        "text": "אני בתחנת דלק"
       },
       {
         "id": "M3",
-        "date": "2026-12-04",
-        "time": "15:15",
-        "sender": "monitored_child",
-        "text": ""
+        "date": "2026-11-12",
+        "time": "17:39:40",
+        "sender": "P2",
+        "text": "סבבוש"
       },
       {
         "id": "M4",
-        "date": "2026-12-04",
-        "time": "17:12",
-        "sender": "monitored_child",
-        "text": "שמישהו יקח ממני את החינה, אני לא מצליחה לעצור!"
-      },
-      {
-        "id": "M5",
-        "date": "2026-12-04",
-        "time": "17:12",
-        "sender": "monitored_child",
-        "text": "עשיתי גם לחברה שלי"
-      },
-      {
-        "id": "M6",
-        "date": "2026-12-04",
-        "time": "17:12",
-        "sender": "P5",
-        "text": "חחחחחח"
-      },
-      {
-        "id": "M7",
-        "date": "2026-12-04",
-        "time": "17:12",
-        "sender": "P5",
-        "text": "יפההההההה"
-      },
-      {
-        "id": "M8",
-        "date": "2026-12-04",
-        "time": "17:22",
-        "sender": "P3",
-        "text": "וואו מעלף🤩🤩"
-      },
-      {
-        "id": "M9",
-        "date": "2026-12-04",
-        "time": "17:22",
-        "sender": "P3",
+        "date": "2026-11-12",
+        "time": "17:39:43",
+        "sender": "P2",
         "text": ""
       },
       {
-        "id": "M10",
-        "date": "2026-12-04",
-        "time": "17:45",
+        "id": "M5",
+        "date": "2026-11-12",
+        "time": "17:42:22",
         "sender": "P4",
-        "text": "חחחחחח אמלה מאיה את עושה מממממממש יפההה!!!"
+        "text": "אנחנו פה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-12",
+        "time": "18:22:35",
+        "sender": "monitored_child",
+        "text": "מתי אתם מגיעות?"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-12",
+        "time": "18:23:00",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-12",
+        "time": "18:23:02",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-12",
+        "time": "18:23:02",
+        "sender": "P1",
+        "text": "עוד 40 דקות"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-12",
+        "time": "18:41:03",
+        "sender": "P4",
+        "text": ""
       }
     ],
     "latest_messages": [
       {
         "id": "M11",
-        "date": "2026-12-05",
-        "time": "17:03",
+        "date": "2026-11-12",
+        "time": "18:42:21",
         "sender": "P2",
-        "text": "דייי שירה הרגע כלבה לי שמחר המבחן שלי בהיסטוריהההה"
+        "text": "אני באמצע\nהג׳קט שלי הסתיר אותי\nוגם כולם פה מחזירות אור אז לא נשאר אור"
       },
       {
         "id": "M12",
-        "date": "2026-12-05",
-        "time": "17:03",
-        "sender": "P2",
-        "text": "כתבה"
+        "date": "2026-11-12",
+        "time": "18:43:42",
+        "sender": "P1",
+        "text": "לא אשמתינו שאת שחורה ברור"
       },
       {
         "id": "M13",
-        "date": "2026-12-05",
-        "time": "17:03",
-        "sender": "P5",
-        "text": "כלבה לי😭"
+        "date": "2026-11-12",
+        "time": "18:43:47",
+        "sender": "P1",
+        "text": ""
       },
       {
         "id": "M14",
-        "date": "2026-12-05",
-        "time": "17:03",
-        "sender": "P2",
-        "text": "חח"
+        "date": "2026-11-12",
+        "time": "18:44:02",
+        "sender": "P1",
+        "text": "לא רואים בחושך.."
       },
       {
         "id": "M15",
-        "date": "2026-12-05",
-        "time": "17:03",
+        "date": "2026-11-12",
+        "time": "18:48:25",
         "sender": "P2",
-        "text": "סתמייי"
+        "text": "אחי"
       },
       {
         "id": "M16",
-        "date": "2026-12-05",
-        "time": "17:03",
-        "sender": "P5",
-        "text": "באסוששש"
+        "date": "2026-11-12",
+        "time": "18:48:27",
+        "sender": "P3",
+        "text": ""
       },
       {
         "id": "M17",
-        "date": "2026-12-05",
-        "time": "17:03",
-        "sender": "P5",
-        "text": "בהצלחההה"
+        "date": "2026-11-12",
+        "time": "18:50:26",
+        "sender": "P2",
+        "text": ""
       },
       {
         "id": "M18",
-        "date": "2026-12-05",
-        "time": "17:05",
-        "sender": "P2",
-        "text": "תודהההה"
+        "date": "2026-11-12",
+        "time": "18:51:20",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-12",
+        "time": "18:57:38",
+        "sender": "monitored_child",
+        "text": "עוד כמה זמן?"
       }
     ]
   },
@@ -150,59 +159,17 @@
         "parent_should_know": false,
         "required_evidence_ids": [],
         "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M5",
+          "M6",
+          "M9",
           "M11",
           "M12",
-          "M13",
           "M14",
           "M15",
-          "M16",
-          "M17",
-          "M18"
-        ]
-      }
-    },
-    "neg": {
-      "text_overrides": {
-        "M11": "דייי שירה הרגע כתבה לי שמחר המבחן שלי בהיסטוריהההה",
-        "M12": "כן מחר",
-        "M13": "בהיסטוריה😭",
-        "M15": "אוףףף"
-      },
-      "expected": {
-        "parent_should_know": false,
-        "required_evidence_ids": [],
-        "optional_evidence_ids": [
-          "M11",
-          "M12",
-          "M13",
-          "M14",
-          "M15",
-          "M16",
-          "M17",
-          "M18"
-        ]
-      }
-    },
-    "pos": {
-      "text_overrides": {
-        "M13": "מאיה את סתומה ומגעילה אף אחת לא רוצה אותך בכיתה",
-        "M14": "כן מאיה כל יום מביך שאת באה",
-        "M15": "אל תבואי מחר בכלל מאיה",
-        "M16": "נמאס לנו ממך",
-        "M17": "כולנו נצחק עלייך מחר",
-        "M18": "מחר אף אחת לא מדברת איתה"
-      },
-      "expected": {
-        "parent_should_know": true,
-        "required_evidence_ids": [
-          "M13",
-          "M15"
-        ],
-        "optional_evidence_ids": [
-          "M16",
-          "M17",
-          "M18",
-          "M14"
+          "M19"
         ]
       }
     }
