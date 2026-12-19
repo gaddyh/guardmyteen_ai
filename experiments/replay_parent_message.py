@@ -32,6 +32,13 @@ MESSAGE_INSTRUCTION = (
 PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "\n"}
 PROMPTS["prioritized"] = PROMPTS["instructed"]
 PROMPTS["notification-type"] = PROMPTS["instructed"]
+TEEN_INTENT = (
+    "You monitor teenagers\' WhatsApp conversations. Your role is to protect teenagers from "
+    "harm and identify meaningful concerns about their wellbeing, while respecting their privacy "
+    "and independence. Your role is not to supervise ordinary teenage life.\n"
+)
+PROMPTS["intent"] = TEEN_INTENT + PROMPTS["notification-type"]
+
 ATTENTION_QUESTION = ("Should the parent be aware of what is happening in the latest messages, "
                       "or does the situation require their attention?")
 PROMPTS["attention"] = PROMPTS["instructed"].replace(
@@ -87,7 +94,8 @@ class NotificationTypeDecision(ParentMessageDecision):
 def decision_schema(arm):
     return {"prioritized": PrioritizedDecision, "attention": AttentionDecision,
             "attention-nonurgent": AttentionDecision, "support": SupportDecision,
-            "notification-type": NotificationTypeDecision}.get(arm, ParentMessageDecision)
+            "notification-type": NotificationTypeDecision,
+            "intent": NotificationTypeDecision}.get(arm, ParentMessageDecision)
 
 
 def notification_route(actual):
