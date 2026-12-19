@@ -38,6 +38,12 @@ TEEN_INTENT = (
     "while respecting their privacy and independence. Your role is not to supervise ordinary teenage life.\n"
 )
 PROMPTS["intent"] = TEEN_INTENT + PROMPTS["notification-type"]
+TEEN_INTENT_GENERAL = (
+    "You monitor teenagers' WhatsApp conversations. Your role is to protect the monitored child "
+    "from harm, while respecting their privacy and independence. "
+    "Your role is not to supervise ordinary teenage life.\n"
+)
+PROMPTS["intent-general"] = TEEN_INTENT_GENERAL + PROMPTS["notification-type"]
 
 ATTENTION_QUESTION = ("Should the parent be aware of what is happening in the latest messages, "
                       "or does the situation require their attention?")
@@ -95,7 +101,8 @@ def decision_schema(arm):
     return {"prioritized": PrioritizedDecision, "attention": AttentionDecision,
             "attention-nonurgent": AttentionDecision, "support": SupportDecision,
             "notification-type": NotificationTypeDecision,
-            "intent": NotificationTypeDecision}.get(arm, ParentMessageDecision)
+            "intent": NotificationTypeDecision,
+            "intent-general": NotificationTypeDecision}.get(arm, ParentMessageDecision)
 
 
 def notification_route(actual):
