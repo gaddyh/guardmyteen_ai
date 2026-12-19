@@ -64,6 +64,19 @@ class AlertFilterTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(a["schema_name"], c["schema_name"])
         provider.complete.assert_not_called()
 
+    async def test_F_teen_privacy_uses_same_input_and_schema_as_D(self):
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            AlertDecision(should_alert=False, reason="Ordinary private life"), "student")
+        for arm in ("D", "F"):
+            await evaluate([(1, True, self.row)], provider, "student", arm)
+        d, f = [call.kwargs for call in provider.complete_structured.await_args_list]
+        self.assertEqual(f["prompt"], ARMS["F"])
+        self.assertNotEqual(d["prompt"], f["prompt"])
+        for key in ("data", "decision_type", "schema_name"):
+            self.assertEqual(d[key], f[key])
+        provider.complete.assert_not_called()
+
     async def test_E_inverts_suppression_not_errors(self):
         provider = AsyncMock()
         provider.complete_structured.side_effect = [
