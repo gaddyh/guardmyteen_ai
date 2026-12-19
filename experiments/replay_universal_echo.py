@@ -62,7 +62,7 @@ def read_source(path):
     return meta, rows, digest.hexdigest()
 
 
-def open_output(path, source_hash, model):
+def open_output(path, source_hash, model, prompt_hash=PROMPT_HASH):
     path.parent.mkdir(parents=True, exist_ok=True)
     if not path.exists():
         fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
@@ -80,7 +80,7 @@ def open_output(path, source_hash, model):
             CREATE TABLE IF NOT EXISTS exposure(id TEXT PRIMARY KEY, decision INTEGER, status TEXT);
         """)
         expected = {"source_hash": source_hash, "model": model,
-                    "prompt_sha": PROMPT_HASH, "schema_sha": SCHEMA_SHA}
+                    "prompt_sha": prompt_hash, "schema_sha": SCHEMA_SHA}
         actual = dict(db.execute("SELECT key,value FROM meta"))
         if actual and actual != expected:
             raise ValueError("Output cache belongs to another source, model, prompt or schema")
@@ -125,7 +125,7 @@ def attach_exposure(db, rows):
     print("Exposure matching:", dict(Counter(r[2] for r in results)))
 
 
-async def run(db, rows, model, concurrency, limit, retry_errors):
+async def run(db, rows, model, concurrency, limit, retry_errors, prompt=PROMPT):
     key = os.environ.get("OPENAI_API_KEY")
     if not key:
         raise ValueError("Set OPENAI_API_KEY locally")
@@ -149,7 +149,7 @@ async def run(db, rows, model, concurrency, limit, retry_errors):
                     if not isinstance(snap["messages"], list) or not snap["messages"]:
                         raise ValueError("No messages")
                     c = await provider.complete_structured(
-                        prompt=PROMPT, data=r["snapshot"], decision_type=NotificationTypeDecision,
+                        prompt=prompt, data=r["snapshot"], decision_type=NotificationTypeDecision,
                         schema_name="analysis_decision")
                     if c.model != model and not c.model.startswith(model + "-"):
                         raise ProviderError("Unexpected effective model")
@@ -197,7 +197,39 @@ def comparisons(source, result, exposure):
     }
 
 
-def report(db, rows, meta, output):
+def read_final_baseline(path, source_hash, model, rows):
+    """Read previous final-U decisions and exact matched exposure labels, without writes."""
+    with sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True) as db:
+        db.row_factory = sqlite3.Row
+        expected = {"source_hash": source_hash, "model": model,
+                    "prompt_sha": PROMPT_HASH, "schema_sha": SCHEMA_SHA}
+        if dict(db.execute("SELECT key,value FROM meta")) != expected:
+            raise ValueError("Final U baseline does not match original source, model, prompt or schema")
+        results = {r["id"]: dict(r) for r in db.execute("SELECT * FROM results")}
+        exposures = [tuple(r) for r in db.execute("SELECT id,decision,status FROM exposure")]
+    allowed = {r["id"] for r in rows}
+    group_ids = {r["id"] for r in rows if r["channel"] == "group"}
+    if not set(results) <= allowed or any(r[0] not in group_ids for r in exposures):
+        raise ValueError("Unexpected IDs in final U baseline")
+    return results, exposures
+
+
+def final_pairs(previous, candidate):
+    def detection(row):
+        return row.get("decision") if row and not row.get("error") else None
+    def route(row, kind):
+        value = detection(row)
+        if value is None or row.get("type_consistent") != 1:
+            return None
+        return int(value == 1 and row.get("notification_type") == kind)
+    return {
+        "Previous final U vs candidate any": (detection(previous), detection(candidate)),
+        "Previous final U vs candidate Security": (route(previous, "security"), route(candidate, "security")),
+        "Previous final U vs candidate Exposure": (route(previous, "exposure"), route(candidate, "exposure")),
+    }
+
+
+def report(db, rows, meta, output, baseline=None, arm="notification-type"):
     from rich.console import Console
     from rich.table import Table
     console = Console()
@@ -216,10 +248,19 @@ def report(db, rows, meta, output):
                      for r in eligible]
             c = Counter(pair for pair in pairs if None not in pair)
             n = sum(c.values())
-            table.add_row(channel, name, *(str(c[k]) for k in ((1,1),(1,0),(0,1),(0,0))),
+            label = name if arm == "notification-type" else name.replace("final U", arm)
+            table.add_row(channel, label, *(str(c[k]) for k in ((1,1),(1,0),(0,1),(0,0))),
                           str(n), str(len(eligible)-n))
+        if baseline is not None:
+            for name in final_pairs(None, None):
+                pairs = [final_pairs(baseline.get(r["id"]), results.get(r["id"]))[name]
+                         for r in selected]
+                c = Counter(pair for pair in pairs if None not in pair)
+                n = sum(c.values())
+                table.add_row(channel, name, *(str(c[k]) for k in ((1,1),(1,0),(0,1),(0,0))),
+                              str(n), str(len(selected)-n))
     console.print(table)
-    types = Table(title="Final U outcomes")
+    types = Table(title=f"U outcomes — {arm}")
     for col in ("Channel", "Security", "Exposure", "No update", "Inconsistent", "Errors", "Pending", "Invalid evidence"):
         types.add_column(col)
     for channel in ("private", "group", "all"):
@@ -252,20 +293,26 @@ def report(db, rows, meta, output):
         writer = csv.writer(f)
         writer.writerow(["assessment_id","evaluation_id","channel","echo_security","echo_exposure",
                          "old_u","new_u","notification_type","evidence_valid","type_consistent",
-                         "error","reason","parent_message","evidence"])
+                         "error","reason","parent_message","evidence"] + (
+                             ["previous_final_u","previous_final_type","previous_final_error"]
+                             if baseline is not None else []))
         for r in rows:
             d = results.get(r["id"], {})
             ex = exposures.get(r["id"], {})
             writer.writerow([r["id"],r["evaluation_id"],r["channel"],r["echo"],ex.get("decision"),
                              r["old_u"],d.get("decision"),d.get("notification_type"),d.get("evidence_valid"),
-                             d.get("type_consistent"),d.get("error"),d.get("reason"),d.get("parent_message"),d.get("evidence")])
+                             d.get("type_consistent"),d.get("error"),d.get("reason"),d.get("parent_message"),d.get("evidence")] + (
+                                 [baseline.get(r["id"], {}).get(k) for k in ("decision","notification_type","error")]
+                                 if baseline is not None else []))
     print(f"Private review CSV: {out}. No notifications or production writes.")
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--source", type=Path, default=Path("datasets/private/echo_replay_7d.sqlite"))
-    p.add_argument("--db", type=Path, default=Path("datasets/private/echo_replay_final_u.sqlite"))
+    p.add_argument("--db", type=Path)
+    p.add_argument("--arm", choices=("notification-type", "intent-general"), default="notification-type")
+    p.add_argument("--baseline-final", type=Path, help="Read-only previous final U cache, including exposure matches")
     p.add_argument("--attach-exposure", action="store_true")
     p.add_argument("--report", action="store_true", help="No model calls")
     p.add_argument("--dry-run", action="store_true")
@@ -274,9 +321,19 @@ def main():
     p.add_argument("--retry-errors", action="store_true")
     a = p.parse_args()
     root = Path("datasets/private").resolve()
+    if a.db is None:
+        a.db = root / ("echo_replay_final_u.sqlite" if a.arm == "notification-type" else "echo_replay_intent_general.sqlite")
+    prompt = PROMPTS[a.arm]
+    prompt_hash = hashlib.sha256(prompt.encode()).hexdigest()
     if (not a.source.resolve().is_relative_to(root) or not a.db.resolve().is_relative_to(root)
             or a.source.resolve() == a.db.resolve() or not a.source.is_file()):
         p.error("Use a distinct source and output inside datasets/private/")
+    if a.baseline_final is not None and (not a.baseline_final.resolve().is_relative_to(root)
+            or not a.baseline_final.is_file()
+            or a.baseline_final.resolve() in (a.source.resolve(), a.db.resolve())):
+        p.error("Use a distinct existing baseline-final DB inside datasets/private/")
+    if a.attach_exposure and a.baseline_final is not None:
+        p.error("Choose cached exposure matches or attach-exposure, not both")
     if a.concurrency < 1 or (a.limit is not None and a.limit < 1):
         p.error("Concurrency and limit must be positive")
     try:
@@ -284,20 +341,27 @@ def main():
         model = os.getenv("OPENAI_MODEL") or meta.get("model")
         if not model or model != meta.get("model"):
             raise ValueError("Use the original replay model")
-        print(json.dumps({"cases": len(rows), "period": [meta["start"], meta["end"]],
+        baseline, cached_exposure = (read_final_baseline(a.baseline_final, digest, model, rows)
+                                     if a.baseline_final is not None else (None, []))
+        print(json.dumps({"arm": a.arm, "cases": len(rows), "period": [meta["start"], meta["end"]],
                           "channels": dict(Counter(r["channel"] for r in rows)),
-                          "model": model, "prompt_sha": PROMPT_HASH, "schema_sha": SCHEMA_SHA}, indent=2))
+                          "model": model, "prompt_sha": prompt_hash, "schema_sha": SCHEMA_SHA,
+                          "baseline_cases": len(baseline) if baseline is not None else 0,
+                          "cached_exposure": len(cached_exposure)}, indent=2))
         if a.dry_run:
             return 0
         if a.report and not a.db.is_file() and not a.attach_exposure:
             p.error("Run replay first")
-        db = open_output(a.db, digest, model)
+        db = open_output(a.db, digest, model, prompt_hash)
         try:
+            if baseline is not None:
+                with db:
+                    db.executemany("INSERT OR REPLACE INTO exposure VALUES (?,?,?)", cached_exposure)
             if a.attach_exposure:
                 attach_exposure(db, rows)
             if not a.report:
-                asyncio.run(run(db, rows, model, a.concurrency, a.limit, a.retry_errors))
-            report(db, rows, meta, a.db)
+                asyncio.run(run(db, rows, model, a.concurrency, a.limit, a.retry_errors, prompt))
+            report(db, rows, meta, a.db, baseline, a.arm)
         finally:
             db.close()
     except (ValueError, OSError, sqlite3.Error) as exc:
