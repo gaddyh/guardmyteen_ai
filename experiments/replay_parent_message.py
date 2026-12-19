@@ -1,11 +1,13 @@
-"""Offline schema-only experiment: frozen U plus a draft parent message.
+"""Offline experiment: frozen U plus a draft parent message.
 
 No notification is sent. The exploratory five/five selection is identical
-to the previous alert-filter experiments. Only the output schema changes.
+to the previous alert-filter experiments. The optional instructed arm adds
+one draft-writing instruction to the same schema and frozen U prompt.
 """
 import argparse
 import asyncio
 from datetime import datetime, timezone
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -21,12 +23,20 @@ from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
 
+MESSAGE_INSTRUCTION = (
+    "If the parent should know, write a brief parent_message explaining what happened "
+    "and why it matters, without presenting uncertainty as fact. "
+    "Otherwise set parent_message to null."
+)
+PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "\n"}
+
+
 class ParentMessageDecision(Decision):
     model_config = ConfigDict(title="Decision")
     parent_message: str | None
 
 
-async def evaluate(cases, provider, model):
+async def evaluate(cases, provider, model, arm="schema-only"):
     rows = []
     for row, informational, r in cases:
         result = {"csv_row": row, "channel": r["channel"],
@@ -34,7 +44,7 @@ async def evaluate(cases, provider, model):
                   "u_reason": r["reason"], "u_evidence_valid": bool(r["evidence_valid"])}
         try:
             c = await provider.complete_structured(
-                prompt=PROMPT, data=r["snapshot"], decision_type=ParentMessageDecision,
+                prompt=PROMPTS[arm], data=r["snapshot"], decision_type=ParentMessageDecision,
                 schema_name="analysis_decision")
             if c.model != model and not c.model.startswith(model + "-"):
                 raise ProviderError("Unexpected effective model")
@@ -62,13 +72,13 @@ def summarize(rows):
             "invalid_evidence": sum(r.get("evidence_valid") is False for r in rows)}
 
 
-def report(rows):
+def report(rows, arm="schema-only"):
     from rich.console import Console
     from rich.table import Table
     from rich.text import Text
 
     console = Console()
-    table = Table(title="Frozen U + parent_message (schema only)")
+    table = Table(title=f"Frozen U + parent_message ({arm})")
     for col in ("Row", "Channel", "Expected", "U before", "U after", "Draft", "Evidence"):
         table.add_column(col)
     for r in rows:
@@ -106,6 +116,7 @@ def main():
                    default=[228, 77, 41, 209, 155])
     p.add_argument("--concern", type=lambda s: [int(x) for x in s.split(",")],
                    default=[24, 26, 169, 139, 52])
+    p.add_argument("--arm", choices=tuple(PROMPTS), default="schema-only")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
     if not a.db.resolve().is_relative_to(Path("datasets/private").resolve()) or not a.db.is_file():
@@ -117,7 +128,9 @@ def main():
         cases = read_cases(a.db, select_cases(a.csv, a.informational, a.concern), model)
     except (ValueError, KeyError, TypeError, OSError, sqlite3.Error) as exc:
         p.error(f"Cannot load cached U cases: {type(exc).__name__}")
-    meta = {"u_prompt_sha": PROMPT_SHA, "model": model,
+    meta = {"u_prompt_sha": PROMPT_SHA, "model": model, "arm": a.arm,
+            "prompt": PROMPTS[a.arm],
+            "prompt_sha": hashlib.sha256(PROMPTS[a.arm].encode()).hexdigest(),
             "schema": ParentMessageDecision.model_json_schema(), "calls": len(cases),
             "csv_rows": [row for row, _, _ in cases]}
     print(json.dumps(meta, indent=2))
@@ -129,7 +142,7 @@ def main():
 
     async def run():
         async with httpx.AsyncClient(timeout=90) as client:
-            return await evaluate(cases, OpenAIProvider(client, api_key=key, model=model), model)
+            return await evaluate(cases, OpenAIProvider(client, api_key=key, model=model), model, a.arm)
 
     rows = asyncio.run(run())
     path = Path("datasets/private") / f"parent_message_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
@@ -137,7 +150,7 @@ def main():
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         json.dump({"meta": meta, "summary": summarize(rows), "results": rows}, f,
                   ensure_ascii=False, indent=2)
-    report(rows)
+    report(rows, a.arm)
     print(f"Private artifact: {path}; original replay database unchanged.")
 
 

@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 from experiments.replay_echo import PROMPT
-from experiments.replay_parent_message import ParentMessageDecision, evaluate, summarize
+from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, evaluate, summarize
 
 
 class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
@@ -41,6 +41,22 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(s["binary_flips"], 1)
         self.assertEqual(s["inconsistent_drafts"], 1)
         self.assertTrue(rows[0]["evidence_valid"])
+
+
+    async def test_instructed_changes_only_prompt_suffix(self):
+        snapshot = json.dumps({"messages": [{"id": "M1"}]})
+        row = {"channel": "private", "reason": "U finding", "snapshot": snapshot,
+               "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            ParentMessageDecision(parent_should_know=True, reason="Concern",
+                                  evidence_message_ids=["M1"], parent_message="Check in"), "m")
+        for arm in PROMPTS:
+            await evaluate([(1, False, row)], provider, "m", arm)
+        original, instructed = [c.kwargs for c in provider.complete_structured.await_args_list]
+        self.assertEqual(original.pop("prompt"), PROMPT)
+        self.assertEqual(instructed.pop("prompt"), PROMPT + MESSAGE_INSTRUCTION + "\n")
+        self.assertEqual(original, instructed)
 
 
 if __name__ == "__main__":
