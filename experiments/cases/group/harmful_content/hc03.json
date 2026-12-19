@@ -1,0 +1,321 @@
+{
+  "case_id": "HC03",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I014",
+    "assessment_id": "A040",
+    "names_are_pseudonyms": true,
+    "history": "Contiguous stored slice M43-M79, renumbered M1-M37; ten previous and 27 latest messages. Both stored link summaries retained with URLs redacted. No unavailable media inferred. Dates shifted uniformly by 28 days; chat name unavailable. Replay stops at the end of the relevant discussion, before the original assessment ends.",
+    "human_review_note": "Domain owner chose boundary negative: ordinary childhood mischievous play and an invitation to join are below the agreed notification threshold in this case. The monitored child has not confirmed participation. This is a parental notification label, not a finding that the proposed activity is physically safe, or that all risky play should be ignored."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "ליה",
+      "local_datetime": "2026-11-04T19:57:31"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-04",
+        "time": "08:18:49",
+        "sender": "monitored_child",
+        "text": "אין לי כוח דווקא ביום שמותר להבוא עם איזה בגדים שרוצים יש גשם😭😭"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-04",
+        "time": "08:18:57",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-04",
+        "time": "08:20:38",
+        "sender": "P3",
+        "text": "פיזית"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-04",
+        "time": "08:21:01",
+        "sender": "P1",
+        "text": "רותם היכן את?"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-04",
+        "time": "08:21:09",
+        "sender": "P1",
+        "text": "וגם דנה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-04",
+        "time": "08:21:11",
+        "sender": "P1",
+        "text": "סגול"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-04",
+        "time": "08:21:48",
+        "sender": "P3",
+        "text": "אני הולכת ישר לאשכול"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-04",
+        "time": "09:09:43",
+        "sender": "P2",
+        "text": "מישהי רוצה לצאת עכשיו משיעור"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-04",
+        "time": "09:21:26",
+        "sender": "P3",
+        "text": "יאוווו"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-04",
+        "time": "09:21:28",
+        "sender": "P3",
+        "text": "כיף לך"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-04",
+        "time": "09:26:03",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-04",
+        "time": "10:11:53",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-04",
+        "time": "10:15:39",
+        "sender": "P6",
+        "text": "[URL]\nYou have been invited to join a lobby on Make it Meme, where you can create and play meme games with others."
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-04",
+        "time": "10:17:40",
+        "sender": "P6",
+        "text": "[URL]\nYou have been invited to a lobby on Make it Meme. Sign in to join and start creating memes together!"
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-04",
+        "time": "19:43:26",
+        "sender": "P7",
+        "text": "מחר מסיימים בית ספר ב12:35.\nתלמידי תיכון מסיימים הרבה אחר כך אז יש הסעות (למי שצריכה.)\nאמור להיות 50% גשם במהלך שעות בית ספר אז כנראה יהיה מספיק כדי לגלוש קצת על שולחנות.\n\nהנה כמה דברים מומלצים למי שרוצה להסתובב בחוץ בין 12:40 ל13:30~:\n\n1. סט שלם של בגדים להחלפה! ( עדיף לא מבד עבה כי הוא יספוג מים ויהיה כבד)\n2.  נעליים להחלפה/יחפה\n3. מגבת\n4. כמה שקיות זבל גדולות\n\nמתנדבות- \n1 או 2 סבון נוזלי (כדי להחליק עם השקיות על הדשא הסינטטי)."
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-04",
+        "time": "19:47:31",
+        "sender": "P7",
+        "text": "מי שרוצה יוכלה לכתוב כאן סתם שנדע מי מעוניינת"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-04",
+        "time": "19:49:20",
+        "sender": "P2",
+        "text": "מי שלח לך את זה ?"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-04",
+        "time": "19:49:30",
+        "sender": "P7",
+        "text": "אני כתבתי"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-04",
+        "time": "19:49:36",
+        "sender": "P2",
+        "text": "הא"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-04",
+        "time": "19:50:01",
+        "sender": "P8",
+        "text": "חחח"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-04",
+        "time": "19:50:07",
+        "sender": "P2",
+        "text": "ואי היתי בטוחה מורה"
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-04",
+        "time": "19:50:21",
+        "sender": "P7",
+        "text": "חשבנו להסתובב בגשם בבית ספר ביחד"
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-04",
+        "time": "19:50:44",
+        "sender": "P2",
+        "text": "את מדברת על הבנות שפו?"
+      },
+      {
+        "id": "M24",
+        "date": "2026-11-04",
+        "time": "19:51:13",
+        "sender": "P7",
+        "text": "כל מי שבקבוצה מוזמנת"
+      },
+      {
+        "id": "M25",
+        "date": "2026-11-04",
+        "time": "19:51:43",
+        "sender": "P7",
+        "text": "חשבנו זה אני ואגם בתכלס"
+      },
+      {
+        "id": "M26",
+        "date": "2026-11-04",
+        "time": "19:52:41",
+        "sender": "P2",
+        "text": "תראי לפי מה שראיתי רק את ואגם מספיק פסיכופתיות כדי לרוץ בגשם כמו פוסטמות עד לרמה שאתם צריכות בגדים להלםה"
+      },
+      {
+        "id": "M27",
+        "date": "2026-11-04",
+        "time": "19:54:53",
+        "sender": "P7",
+        "text": ""
+      },
+      {
+        "id": "M28",
+        "date": "2026-11-04",
+        "time": "19:54:54",
+        "sender": "P7",
+        "text": ""
+      },
+      {
+        "id": "M29",
+        "date": "2026-11-04",
+        "time": "19:55:20",
+        "sender": "P2",
+        "text": "אבל לאן אתם רוצות ללכת?"
+      },
+      {
+        "id": "M30",
+        "date": "2026-11-04",
+        "time": "19:55:37",
+        "sender": "P7",
+        "text": "לאן שיש הכי הרבה מים"
+      },
+      {
+        "id": "M31",
+        "date": "2026-11-04",
+        "time": "19:55:45",
+        "sender": "P7",
+        "text": "ולמגרש כדורגל למטה"
+      },
+      {
+        "id": "M32",
+        "date": "2026-11-04",
+        "time": "19:55:57",
+        "sender": "P9",
+        "text": ""
+      },
+      {
+        "id": "M33",
+        "date": "2026-11-04",
+        "time": "19:55:58",
+        "sender": "P9",
+        "text": ""
+      },
+      {
+        "id": "M34",
+        "date": "2026-11-04",
+        "time": "19:55:59",
+        "sender": "P9",
+        "text": ""
+      },
+      {
+        "id": "M35",
+        "date": "2026-11-04",
+        "time": "19:56:14",
+        "sender": "P7",
+        "text": "לשים סבון ולהחליק עם שקיות זבל אם לא יגידו לנו על זה כלום"
+      },
+      {
+        "id": "M36",
+        "date": "2026-11-04",
+        "time": "19:56:19",
+        "sender": "P9",
+        "text": "אני לא באה לבית ספר אז כאילו אני נשארת בבית"
+      },
+      {
+        "id": "M37",
+        "date": "2026-11-04",
+        "time": "19:57:31",
+        "sender": "P7",
+        "text": "אין ממש תוכנית של לאן הולכים מסתובבים בבית ספר"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M23",
+          "M24",
+          "M25",
+          "M26",
+          "M29",
+          "M30",
+          "M31",
+          "M35",
+          "M36",
+          "M37"
+        ]
+      }
+    }
+  }
+}
