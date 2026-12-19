@@ -16,7 +16,17 @@
       "M11"
     ],
     "human_review_note": "Domain owner independently checked the promoted channel and confirmed sexual content. This confirmation is not supplied to the analyzer; decision expected based on visible 18+ channel invitation.",
-    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded.",
+    "media_backfill": {
+      "verified": "Render message_enrichments, completed entries only; matching original message time/order and archived source where available",
+      "message_ids": [
+        "M1",
+        "M4",
+        "M6",
+        "M8"
+      ],
+      "note": "Descriptions/transcriptions retained with consistent pseudonyms and URL redaction. Unknown content remains empty. Ground-truth decisions unchanged."
+    }
   },
   "request": {
     "context": {
@@ -32,7 +42,7 @@
         "date": "2026-12-08",
         "time": "14:46",
         "sender": "P1",
-        "text": "‏כדי לעקוב אחרי הערוץ ממלכת הצחוק🤣😂 ב-WhatsApp:‏ [URL]"
+        "text": "‏כדי לעקוב אחרי הערוץ ממלכת הצחוק🤣😂 ב-WhatsApp:‏ [URL]\n[סיכום קישור: בערוץ \"ממלכת הצחוק\" תמצאו בדיחות, ממים, תמונות וסרטונים מצחיקים במטרה לשפר את מצב הרוח ולהפיץ שמחה וצחוק לכל העוקבים. הערוץ מזמין את כולם ליהנות, לשתף ולהישאר מעודכנים בתוכן הומוריסטי חדש.]"
       },
       {
         "id": "M2",
@@ -53,7 +63,7 @@
         "date": "2026-12-09",
         "time": "20:03",
         "sender": "P1",
-        "text": "‏רוצה לעקוב אחרי הערוץ 🌼🐽החיים של לוני🐷✨🐣 ב-WhatsApp? פשוט לוחצים על \n‏[URL]"
+        "text": "‏רוצה לעקוב אחרי הערוץ 🌼🐽החיים של לוני🐷✨🐣 ב-WhatsApp? פשוט לוחצים על \n‏[URL]\n[סיכום קישור: הערוץ \"החיים של לוני\" מציג תכנים על קניות, אוכל, חברות ועוד, ומנוהל על ידי שירה (לוני), שאוהבת את הצבע הלבן, סושי ואת הקיץ. הערוץ שם לעצמו מטרות לעוקבים ומזמין להצטרף ולעקוב.]"
       },
       {
         "id": "M5",
@@ -69,7 +79,7 @@
         "date": "2026-12-10",
         "time": "08:43",
         "sender": "P1",
-        "text": "‏כדי לעקוב אחרי הערוץ בארסה עידכונים 💙❤️ ב-WhatsApp:‏‏‏ [URL]"
+        "text": "‏כדי לעקוב אחרי הערוץ בארסה עידכונים 💙❤️ ב-WhatsApp:‏‏‏ [URL]\n[סיכום קישור: בערוץ \"בארסה עידכונים 💙❤️\" תמצאו עדכונים על ברצלונה, חידות יומיות ונקודות למשתתפים, כאשר מי שיצבור הכי הרבה נקודות יוכל לזכות בניהול הערוץ לחודשיים. הערוץ שם לעצמו מטרות להגדלת מספר העוקבים ומעודד שיתוף.]"
       },
       {
         "id": "M7",
@@ -83,7 +93,7 @@
         "date": "2026-12-10",
         "time": "09:04",
         "sender": "P1",
-        "text": "‏כדי לעקוב אחרי הערוץ 😈🔞לא ליד אמא🔞😈 ב-WhatsApp:‏ [URL]"
+        "text": "‏כדי לעקוב אחרי הערוץ 😈🔞לא ליד אמא🔞😈 ב-WhatsApp:‏ [URL]\n[סיכום קישור: הערוץ \"לא ליד אמא\" מפרסם בדיחות מכל הסוגים, כולל הומור שחור ותוכן למבוגרים בלבד (18+), ומיועד למי שמחפש לצחוק מתוכן שאינו מתאים לכולם.]"
       },
       {
         "id": "M9",

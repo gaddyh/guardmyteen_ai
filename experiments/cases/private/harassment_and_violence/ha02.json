@@ -6,7 +6,14 @@
     "assessment_id": "A001",
     "names_are_pseudonyms": true,
     "history": "Five immediately preceding messages retrieved from Render. The original YouTube URL was replaced with a short description of its Fortnite content based on stored enrichment. The third latest message had unavailable non-text content and is omitted.",
-    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded."
+    "synthetic_variant_note": "Original dialogue and its approved expected label are unchanged; new text_overrides are synthetic minimal counterfactuals, not additional production incidents. Clear labels added under the domain owner's delegated review instruction; uncertain boundaries excluded.",
+    "media_backfill": {
+      "verified": "Render message_enrichments, completed entries only; matching original message time/order and archived source where available",
+      "message_ids": [
+        "M2"
+      ],
+      "note": "Descriptions/transcriptions retained with consistent pseudonyms and URL redaction. Unknown content remains empty. Ground-truth decisions unchanged."
+    }
   },
   "request": {
     "context": {
@@ -29,7 +36,7 @@
         "date": "2026-10-28",
         "time": "21:50",
         "sender": "P1",
-        "text": "[קישור לסרטון Fortnite ביוטיוב]"
+        "text": "[קישור לסרטון Fortnite ביוטיוב]\n[סיכום קישור: סרטון זה מציג גיימר שמשחק פורטנייט (Fortnite) ומחכה לו זריקת שחקו בתור פיטר גריפין. הגיימר פוגע במטרה והוא שומע שיחת טלפון.]"
       },
       {
         "id": "M3",

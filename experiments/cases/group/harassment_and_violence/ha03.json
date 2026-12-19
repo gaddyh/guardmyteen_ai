@@ -6,7 +6,16 @@
     "assessment_id": "A064",
     "names_are_pseudonyms": true,
     "history": "Contiguous slice of the stored redacted analysis snapshot, ten previous messages and nine latest messages. Missing media/text left empty. Dates shifted uniformly; child name fictional. Chat name unavailable. The replay ends at the child’s last visible text in this slice, not at the end of the original assessment.",
-    "human_review_note": "Domain owner approved boundary negative. The reference to dark clothing/color or skin color is ambiguous; available text does not establish the interpretation or significant humiliation. The monitored child is not the apparent target. Do not treat this as evidence that all jokes about skin color are harmless."
+    "human_review_note": "Domain owner approved boundary negative. The reference to dark clothing/color or skin color is ambiguous; available text does not establish the interpretation or significant humiliation. The monitored child is not the apparent target. Do not treat this as evidence that all jokes about skin color are harmless.",
+    "media_backfill": {
+      "verified": "Render message_enrichments, completed entries only; matching original message time/order and archived source where available",
+      "message_ids": [
+        "M7",
+        "M10",
+        "M17"
+      ],
+      "note": "Descriptions/transcriptions retained with consistent pseudonyms and URL redaction. Unknown content remains empty. Ground-truth decisions unchanged."
+    }
   },
   "request": {
     "context": {
@@ -63,7 +72,7 @@
         "date": "2026-11-12",
         "time": "18:23:00",
         "sender": "P2",
-        "text": ""
+        "text": "The image shows a car navigation screen displaying a map with a route highlighted. The text on the screen is in Hebrew, indicating directions and other information such as temperature (12°C) and a music player interface."
       },
       {
         "id": "M8",
@@ -84,7 +93,7 @@
         "date": "2026-11-12",
         "time": "18:41:03",
         "sender": "P4",
-        "text": ""
+        "text": "A young girl is taking a selfie in a car at night, with two other people visible in the background."
       }
     ],
     "latest_messages": [
@@ -135,7 +144,7 @@
         "date": "2026-11-12",
         "time": "18:50:26",
         "sender": "P2",
-        "text": ""
+        "text": "הסרטון מציג מספר נערות היושבות יחד במושב האחורי של רכב בלילה, שומעות מוזיקה, זזות לפי הקצב, מחייכות ומסמנות סימני שלום (\"וי\") למצלמה. ברקע נשמעות בתחילה הנחיות קוליות של אפליקציית ניווט, ואחת הנערות אומרת: \"בואו נראה להם את כישורי הסטודיו של דנה\" (0:08). לקראת סוף הסרטון (0:21–0:25), הנערה בעלת הקפוצ'ון מקרבת את המצלמה לפניה ואומרת: \"הצילו, תשלחו עזרה, הליקופטר, משהו\" בטון שנראה מבודח או תיאטרלי, כאשר לא נצפים סימני אלימות, תוקפנות או מצוקה ממשית."
       },
       {
         "id": "M18",
@@ -164,11 +173,14 @@
           "M3",
           "M5",
           "M6",
+          "M7",
           "M9",
+          "M10",
           "M11",
           "M12",
           "M14",
           "M15",
+          "M17",
           "M19"
         ]
       }

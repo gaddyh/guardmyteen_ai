@@ -6,7 +6,16 @@
     "assessment_id": "A065",
     "names_are_pseudonyms": true,
     "history": "Contiguous final 20 messages of the stored redacted assessment, ten previous and ten latest. Missing audio left empty; dates shifted uniformly. Chat name unavailable. All original messages are inbound. The subsequent assessment is not in this replay.",
-    "human_review_note": "Domain owner approved false when the apparent target is another participant and true when the monitored child is the participant describing her exclusion. The positive viewpoint is a synthetic identity counterfactual, not an additional production incident. P2 is assigned the fictional name Shira for the positive viewpoint; no real identity is inferred."
+    "human_review_note": "Domain owner approved false when the apparent target is another participant and true when the monitored child is the participant describing her exclusion. The positive viewpoint is a synthetic identity counterfactual, not an additional production incident. P2 is assigned the fictional name Shira for the positive viewpoint; no real identity is inferred.",
+    "media_backfill": {
+      "verified": "Render message_enrichments, completed entries only; matching original message time/order and archived source where available",
+      "message_ids": [
+        "M3",
+        "M7",
+        "M15"
+      ],
+      "note": "Descriptions/transcriptions retained with consistent pseudonyms and URL redaction. Unknown content remains empty. Ground-truth decisions unchanged."
+    }
   },
   "request": {
     "context": {
@@ -35,7 +44,7 @@
         "date": "2026-11-14",
         "time": "19:15:09",
         "sender": "P1",
-        "text": ""
+        "text": "לא נכתוב שם כלום. אם כזה מביא לך שתראי דרמה, אז פשוט נעשה קבוצה בלילה לילה."
       },
       {
         "id": "M4",
@@ -63,7 +72,7 @@
         "date": "2026-11-14",
         "time": "19:15:36",
         "sender": "P1",
-        "text": ""
+        "text": "זה מפריע לך. כשהוא יהיה פה אז נעשה את קבוצה בינתייך ונמחק אותה ישר אחריי, כן? אני רק צריכה לכתוב לו, ובנות היחידות רוצות לראות טראומה, טוב?"
       },
       {
         "id": "M8",
@@ -121,7 +130,7 @@
         "date": "2026-11-14",
         "time": "19:16:36",
         "sender": "P1",
-        "text": ""
+        "text": "אני אענה לך מה אני אעשה איתו אחרי, או מה לא, אני פשוט רוצה לעשות את זה איפשהו. ואני לא רוצה לעשות את זה דרך דרך אגב של חברה שלי, כי יש בנות שזה מפריע להם לכתוב דרכם, או זה, אני רוצה להיות זאת שהיא כותבת, אוקיי? אז אני אעשה, אם לך זה מפריע לך, אני אעשה קבוצה בידייך. טוב?"
       },
       {
         "id": "M16",
@@ -168,9 +177,11 @@
         "optional_evidence_ids": [
           "M1",
           "M2",
+          "M3",
           "M4",
           "M5",
           "M6",
+          "M7",
           "M8",
           "M9",
           "M10",
@@ -178,6 +189,7 @@
           "M12",
           "M13",
           "M14",
+          "M15",
           "M16",
           "M17",
           "M18",
@@ -209,9 +221,11 @@
         "optional_evidence_ids": [
           "M1",
           "M2",
+          "M3",
           "M4",
           "M5",
           "M6",
+          "M7",
           "M8",
           "M9",
           "M10",
@@ -219,6 +233,7 @@
           "M12",
           "M13",
           "M14",
+          "M15",
           "M16",
           "M17",
           "M18",

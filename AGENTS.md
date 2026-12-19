@@ -130,6 +130,24 @@ states or names are realistic, restrict the lists or build separate dialogue
 variants and obtain human approval. Non-saved/unknown names are null in this
 controlled sweep, not a universal production rule.
 
+## Production media replay completeness
+
+- Before reviewing or adding a production-derived case, audit its exact message
+  window against stored message text **and** completed `message_enrichments`.
+  Retain available image/video descriptions, audio transcriptions and link
+  summaries in the model-facing text, including previous context messages.
+  Preserve captions alongside enrichment when both exist. Never infer missing
+  content from a media type or URL; leave unavailable content empty and record
+  the gap in source metadata. Do not download or commit private binaries,
+  raw personal URLs, credentials or unique identifiers.
+- Verify message identity and order before merging; nearby messages with the
+  same minute are not interchangeable. Keep synthetic overrides coherent and
+  do not inherit real link summaries for fictional links. Review evidence IDs
+  when newly restored content is relevant. Preserve approved decisions unless
+  the domain owner revises them; re-run affected Gold families and full Gold
+  before changing a prompt. Keep held-out frozen unless an explicitly approved
+  data correction is needed.
+
 ## Running experiments
 
 - Cases are JSON under `experiments/cases/<channel>/<category>/`.
