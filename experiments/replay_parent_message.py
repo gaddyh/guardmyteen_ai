@@ -29,11 +29,47 @@ MESSAGE_INSTRUCTION = (
     "Otherwise set parent_message to null."
 )
 PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "\n"}
+PROMPTS["prioritized"] = PROMPTS["instructed"]
 
 
 class ParentMessageDecision(Decision):
     model_config = ConfigDict(title="Decision")
     parent_message: str | None
+
+
+class PrioritizedDecision(ParentMessageDecision):
+    notify_now: bool
+
+
+def decision_schema(arm):
+    return PrioritizedDecision if arm == "prioritized" else ParentMessageDecision
+
+
+def priority_route(actual):
+    if "notify_now" not in actual:
+        return None
+    if not actual["parent_should_know"]:
+        return "inconsistent" if actual["notify_now"] else "no_update"
+    return "immediate" if actual["notify_now"] else "later"
+
+
+def report_priorities(rows, console):
+    from rich.table import Table
+    valid = [r for r in rows if "notify_now" in r.get("actual", {})]
+    if not valid:
+        return
+    table = Table(title="Proposed notification timing (no urgency ground truth)")
+    for col in ("Channel", "Expected alert", "Immediate", "Later", "No update", "Inconsistent"):
+        table.add_column(col)
+    for channel in (*sorted({r["channel"] for r in valid}), "all"):
+        for expected in (True, False):
+            selected = [r for r in valid if (channel == "all" or r["channel"] == channel)
+                        and r["expected_alert"] == expected]
+            if selected:
+                routes = [priority_route(r["actual"]) for r in selected]
+                table.add_row(channel, str(expected), *(str(routes.count(route)) for route in
+                              ("immediate", "later", "no_update", "inconsistent")))
+    console.print(table)
 
 
 async def evaluate(cases, provider, model, arm="schema-only"):
@@ -44,7 +80,7 @@ async def evaluate(cases, provider, model, arm="schema-only"):
                   "u_reason": r["reason"], "u_evidence_valid": bool(r["evidence_valid"])}
         try:
             c = await provider.complete_structured(
-                prompt=PROMPTS[arm], data=r["snapshot"], decision_type=ParentMessageDecision,
+                prompt=PROMPTS[arm], data=r["snapshot"], decision_type=decision_schema(arm),
                 schema_name="analysis_decision")
             if c.model != model and not c.model.startswith(model + "-"):
                 raise ProviderError("Unexpected effective model")
@@ -53,6 +89,8 @@ async def evaluate(cases, provider, model, arm="schema-only"):
                           evidence_valid=evidence_check(r["snapshot"], d),
                           input_tokens=c.input_tokens, output_tokens=c.output_tokens)
             draft_present = bool(d.parent_message and d.parent_message.strip())
+            if "notify_now" in result["actual"]:
+                result["proposed_timing"] = priority_route(result["actual"])
             result["draft_consistent"] = (draft_present if d.parent_should_know
                                           else d.parent_message is None)
         except (ProviderError, ValueError, KeyError, TypeError) as exc:
@@ -95,6 +133,7 @@ def report(rows, arm="schema-only"):
     for arm in ("U", "U+message"):
         cmp.add_row(arm, *(str(s[arm][k]) for k in ("TP", "FN", "FP", "TN", "Errors")))
     console.print(cmp)
+    report_priorities(rows, console)
     console.print(f"Binary flips: {s['binary_flips']}; inconsistent drafts: {s['inconsistent_drafts']}; "
                   f"invalid evidence: {s['invalid_evidence']}")
     for r in rows:
@@ -102,6 +141,8 @@ def report(rows, arm="schema-only"):
         console.print(Text(f"  U before: {r['u_reason']}"))
         if "actual" in r:
             d = r["actual"]
+            if "notify_now" in d:
+                console.print(Text(f"  Timing: {priority_route(d)}"))
             console.print(Text(f"  U after: {d['reason']}"))
             console.print(Text(f"  Draft to parent (UNSENT): {d['parent_message']}"))
     console.print("Drafts require human review; no alerts were sent or approved.")
@@ -131,7 +172,7 @@ def main():
     meta = {"u_prompt_sha": PROMPT_SHA, "model": model, "arm": a.arm,
             "prompt": PROMPTS[a.arm],
             "prompt_sha": hashlib.sha256(PROMPTS[a.arm].encode()).hexdigest(),
-            "schema": ParentMessageDecision.model_json_schema(), "calls": len(cases),
+            "schema": decision_schema(a.arm).model_json_schema(), "calls": len(cases),
             "csv_rows": [row for row, _, _ in cases]}
     print(json.dumps(meta, indent=2))
     if a.dry_run:

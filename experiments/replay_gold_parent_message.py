@@ -13,7 +13,8 @@ from experiments.optimization.dataset import fingerprint, load_items
 from experiments.optimization.metric import score_decision
 from experiments.replay_echo import PROMPT_SHA
 from experiments.replay_gold_filter import verify_model
-from experiments.replay_parent_message import ParentMessageDecision, PROMPTS
+from experiments.replay_parent_message import (PROMPTS, decision_schema, priority_route,
+                                               report_priorities)
 from experiments.replay_alert_filter import counts
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
@@ -52,7 +53,7 @@ async def evaluate(items, baseline, provider, model, arm="instructed"):
             try:
                 c = await provider.complete_structured(
                     prompt=PROMPTS[arm], data=item.conversation,
-                    decision_type=ParentMessageDecision, schema_name="analysis_decision")
+                    decision_type=decision_schema(arm), schema_name="analysis_decision")
                 verify_model(c, model)
                 d = c.decision
                 actual = d.model_dump()
@@ -68,6 +69,8 @@ async def evaluate(items, baseline, provider, model, arm="instructed"):
                                          (not d.parent_should_know or bool(ids))),
                          draft_consistent=bool(d.parent_message and d.parent_message.strip())
                          if d.parent_should_know else d.parent_message is None)
+                if "notify_now" in actual:
+                    r["proposed_timing"] = priority_route(actual)
             except (ProviderError, ValueError, KeyError, TypeError) as exc:
                 r["error"] = type(exc).__name__
             rows.append(r)
@@ -106,6 +109,7 @@ def report(rows):
                           str(s["flips"]) if arm != "U" else "-",
                           str(s["new_FN"]) if arm != "U" else "-")
     console.print(table)
+    report_priorities(rows, console)
     for r in rows:
         d = r.get("actual")
         if d is None:
@@ -113,6 +117,8 @@ def report(rows):
         elif d["parent_should_know"] or r["u_decision"] != d["parent_should_know"]:
             console.print(Text(f"{r['channel']} {r['case']} — expected={r['expected_alert']}, "
                                f"U={r['u_decision']}, new={d['parent_should_know']}"))
+            if "notify_now" in d:
+                console.print(Text(f"  Timing: {priority_route(d)}"))
             console.print(Text(f"  Reason: {d['reason']}"))
             console.print(Text(f"  Draft (UNSENT): {d['parent_message']}"))
     console.print("Draft inconsistency and invalid evidence are scored separately.")
@@ -139,7 +145,7 @@ def main():
     meta = {"dataset": "gold", "source": "gold_parent_message", "model": model,
             "arm": a.arm, "baseline": str(a.baseline), "u_prompt_sha": PROMPT_SHA,
             "prompt_sha": hashlib.sha256(PROMPTS[a.arm].encode()).hexdigest(),
-            "schema": ParentMessageDecision.model_json_schema(),
+            "schema": decision_schema(a.arm).model_json_schema(),
             "channels": {ch: {"cases": len(group), "sha256": fingerprint(group)}
                          for ch, group in items.items()},
             "calls": sum(map(len, items.values()))}

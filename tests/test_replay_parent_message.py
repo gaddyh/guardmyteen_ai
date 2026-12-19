@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 from experiments.replay_echo import PROMPT
-from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, evaluate, summarize
+from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, PrioritizedDecision, decision_schema, priority_route, evaluate, summarize
 
 
 class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
@@ -51,12 +51,34 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         provider.complete_structured.return_value = Completion(
             ParentMessageDecision(parent_should_know=True, reason="Concern",
                                   evidence_message_ids=["M1"], parent_message="Check in"), "m")
-        for arm in PROMPTS:
+        for arm in ("schema-only", "instructed"):
             await evaluate([(1, False, row)], provider, "m", arm)
         original, instructed = [c.kwargs for c in provider.complete_structured.await_args_list]
         self.assertEqual(original.pop("prompt"), PROMPT)
         self.assertEqual(instructed.pop("prompt"), PROMPT + MESSAGE_INSTRUCTION + "\n")
         self.assertEqual(original, instructed)
+
+
+    async def test_priority_is_single_schema_field_and_does_not_change_decision(self):
+        base = ParentMessageDecision.model_json_schema()
+        schema = PrioritizedDecision.model_json_schema()
+        self.assertEqual(schema["properties"].pop("notify_now")["type"], "boolean")
+        schema["required"].remove("notify_now")
+        self.assertEqual(base, schema)
+        self.assertEqual(PROMPTS["prioritized"], PROMPTS["instructed"])
+        snapshot = json.dumps({"messages": [{"id": "M1"}]})
+        row = {"channel": "group", "reason": "U", "snapshot": snapshot, "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            PrioritizedDecision(parent_should_know=True, reason="Concern",
+                                evidence_message_ids=["M1"], parent_message="Draft", notify_now=False), "m")
+        rows = await evaluate([(1, False, row)], provider, "m", "prioritized")
+        self.assertEqual(provider.complete_structured.call_args.kwargs["decision_type"], decision_schema("prioritized"))
+        self.assertEqual(rows[0]["proposed_timing"], "later")
+        self.assertEqual(summarize(rows)["U+message"]["TP"], 1)
+        self.assertEqual(priority_route({"parent_should_know": False, "notify_now": True}), "inconsistent")
+        self.assertEqual(priority_route({"parent_should_know": False, "notify_now": False}), "no_update")
+        self.assertEqual(priority_route({"parent_should_know": True, "notify_now": True}), "immediate")
 
 
 if __name__ == "__main__":
