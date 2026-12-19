@@ -178,5 +178,11 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(call["decision_type"], NotificationTypeDecision)
 
 
+    def test_intent_general_removes_only_examples(self):
+        self.assertEqual(PROMPTS["intent-general"], PROMPTS["intent"].replace(
+            " such as bullying, social exclusion, blackmail, coercion, and exploitation,", ""))
+        self.assertIs(decision_schema("intent-general"), decision_schema("intent"))
+
+
 if __name__ == "__main__":
     unittest.main()
