@@ -50,7 +50,7 @@ def expand_family(case):
         case_id = f"{family_id}_{name.upper()}"
         if name not in DIALOGUE_VARIANTS:
             raise ValueError(f"{case_id}: unknown dialogue variant")
-        if not isinstance(patch, dict) or set(patch) - {"text_overrides", "context_overrides", "expected"}:
+        if not isinstance(patch, dict) or set(patch) - {"text_overrides", "sender_overrides", "context_overrides", "expected"}:
             raise ValueError(f"{case_id}: invalid variant fields")
         if "expected" not in patch:
             raise ValueError(f"{case_id}: each variant requires its own expected output")
@@ -65,8 +65,9 @@ def expand_family(case):
         if len(by_id) != len(messages):
             raise ValueError(f"{case_id}: duplicate message IDs in base request")
         text_overrides = patch.get("text_overrides", {})
+        sender_overrides = patch.get("sender_overrides", {})
         context_overrides = patch.get("context_overrides", {})
-        if not isinstance(text_overrides, dict) or not isinstance(context_overrides, dict):
+        if not isinstance(text_overrides, dict) or not isinstance(sender_overrides, dict) or not isinstance(context_overrides, dict):
             raise ValueError(f"{case_id}: overrides must be objects")
         for message_id, text in text_overrides.items():
             if message_id not in by_id:
@@ -74,6 +75,12 @@ def expand_family(case):
             if not isinstance(text, str):
                 raise ValueError(f"{case_id}: message text override must be a string")
             by_id[message_id]["text"] = text
+        for message_id, sender in sender_overrides.items():
+            if message_id not in by_id:
+                raise ValueError(f"{case_id}: unknown message ID {message_id}")
+            if not isinstance(sender, str):
+                raise ValueError(f"{case_id}: sender override must be a string")
+            by_id[message_id]["sender"] = sender
         if ("chat_type" in context_overrides
                 and context_overrides["chat_type"] != request["context"]["chat_type"]):
             raise ValueError(f"{case_id}: channel cannot change within a family")

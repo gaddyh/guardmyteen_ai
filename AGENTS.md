@@ -42,6 +42,11 @@ Each variant supplies its own `expected` (never inherited), and optionally:
 
 - `text_overrides`: map of existing message ID to replacement text. This works
   in either previous or latest messages without changing identifiers or order.
+- `sender_overrides`: map of existing message ID to replacement sender ID
+  (`P1`, `P2`, etc. or `monitored_child`). Use together with the monitored-child
+  name in context to test identical group dialogue from different viewpoints.
+  Change all messages of the reassigned participant consistently; document
+  synthetic viewpoints and keep siblings in the same family.
 - `context_overrides`: shallow merge into the base request's context, including
   replacing a contact-state or chat-name list. For fixed contact values keep the
   effective name consistent with the scenario.
@@ -223,3 +228,4 @@ Exclude private conversations with a verified registered guardian of the monitor
   accuracy and family counts, never award correctness to a deferral.
 - The second-stage ambiguity analyzer, context enrichment and final binary
   resolver are future work; do not implement them as part of this first test.
+

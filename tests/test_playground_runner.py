@@ -106,6 +106,33 @@ class PlaygroundRunnerTests(unittest.TestCase):
                              ["SC99_NEG", "SC99_BOUNDARY_POS", "LEGACY_NEG"])
             self.assertEqual(sum(len(list(runner.expand_variants(c))) for c, _ in loaded), 10)
 
+    def test_group_identity_pair_changes_only_monitored_participant(self):
+        from guardmyteen_ai.engine import model_input_json
+        path = Path(__file__).resolve().parents[1] / "experiments/cases/group/social_exclusion/se02.json"
+        family = json.loads(path.read_text(encoding="utf-8"))
+        original = deepcopy(family)
+        neg, pos = list(runner.expand_family(family))
+        self.assertEqual([neg["case_id"], pos["case_id"]],
+                         ["SE02_BOUNDARY_NEG", "SE02_BOUNDARY_POS"])
+        self.assertIs(neg["expected"]["parent_should_know"], False)
+        self.assertIs(pos["expected"]["parent_should_know"], True)
+        a, b = [json.loads(model_input_json(runner.validate_request(c, c["request"])))
+                for c in (neg, pos)]
+        self.assertEqual(a["context"]["monitored_child_name"], "ליה")
+        self.assertEqual(b["context"]["monitored_child_name"], "שירה")
+        for section in ("previous_messages", "latest_messages"):
+            self.assertEqual(len(a[section]), 10)
+            self.assertEqual(len(b[section]), 10)
+            for before, after in zip(a[section], b[section], strict=True):
+                self.assertEqual({k: v for k, v in before.items() if k != "sender"},
+                                 {k: v for k, v in after.items() if k != "sender"})
+                self.assertEqual(after["sender"], "שירה (monitored child)"
+                                 if before["sender"] == "P2" else before["sender"])
+        self.assertEqual(family, original)
+        family["variants"]["boundary_pos"]["sender_overrides"]["M999"] = "monitored_child"
+        with self.assertRaisesRegex(ValueError, "unknown message ID"):
+            list(runner.expand_family(family))
+
     def test_family_rejects_unknown_message_and_missing_expected(self):
         family = {"case_id": "SC99",
                   "request": {"context": {"chat_type": "private"},
@@ -193,3 +220,4 @@ class PlaygroundRunnerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

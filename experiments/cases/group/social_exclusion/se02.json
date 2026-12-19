@@ -1,0 +1,230 @@
+{
+  "case_id": "SE02",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I022",
+    "assessment_id": "A065",
+    "names_are_pseudonyms": true,
+    "history": "Contiguous final 20 messages of the stored redacted assessment, ten previous and ten latest. Missing audio left empty; dates shifted uniformly. Chat name unavailable. All original messages are inbound. The subsequent assessment is not in this replay.",
+    "human_review_note": "Domain owner approved false when the apparent target is another participant and true when the monitored child is the participant describing her exclusion. The positive viewpoint is a synthetic identity counterfactual, not an additional production incident. P2 is assigned the fictional name Shira for the positive viewpoint; no real identity is inferred."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "ליה",
+      "local_datetime": "2026-11-14T19:17:15"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-14",
+        "time": "19:15:03",
+        "sender": "P4",
+        "text": "אנחנו נמחק את זה אחרי דקה שירה"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-14",
+        "time": "19:15:08",
+        "sender": "P4",
+        "text": "זה חא קשור"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-14",
+        "time": "19:15:09",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-14",
+        "time": "19:15:19",
+        "sender": "P2",
+        "text": "לא הדרמה מה שמפריע לי"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-14",
+        "time": "19:15:21",
+        "sender": "P1",
+        "text": "כן"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-14",
+        "time": "19:15:29",
+        "sender": "P2",
+        "text": "מה שמפריע לי זה שזה הזוי לעשות משהו כזה"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-14",
+        "time": "19:15:36",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-14",
+        "time": "19:15:38",
+        "sender": "P2",
+        "text": "ויש לי כלכך הרבה להגיד גם למה לא"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-14",
+        "time": "19:15:45",
+        "sender": "P2",
+        "text": "פשוט זה יפגע בך אז אני לא אומרת"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-14",
+        "time": "19:15:46",
+        "sender": "P4",
+        "text": "טוב אז שגם אני לא אהיה בקבוצה שתימחק אחרי כמה דקות"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-14",
+        "time": "19:15:52",
+        "sender": "P4",
+        "text": "מה זה פאקינג משנה"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-14",
+        "time": "19:16:08",
+        "sender": "P2",
+        "text": "אין לך מה לעשות איתו מאיה"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-14",
+        "time": "19:16:22",
+        "sender": "P4",
+        "text": "בסדר אם בא לה שתעשה מה שהיא רוצה"
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-14",
+        "time": "19:16:26",
+        "sender": "P2",
+        "text": "אין סיבה שתצטרכי שיוריד לך חסימה נפרדתם זהו מה עוד את צריכה ממנו"
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-14",
+        "time": "19:16:36",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-14",
+        "time": "19:16:39",
+        "sender": "P2",
+        "text": "אם את רוצה תבקשי מנועה שתגיד לו להוריד"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-14",
+        "time": "19:16:48",
+        "sender": "P4",
+        "text": "אולי היא עדיין מחבבת אותו"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-14",
+        "time": "19:17:10",
+        "sender": "P4",
+        "text": "תעשי קבוצה אני ואת ונועה והוא ועוד בנות אם הן ירצו"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-14",
+        "time": "19:17:11",
+        "sender": "P2",
+        "text": "אבל מאיה קבוצה של כל הבנות פה בלעדיי זה פשוט נידוי חברתי"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-14",
+        "time": "19:17:15",
+        "sender": "P2",
+        "text": "ודי משהו של חרם"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M4",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M20"
+        ]
+      }
+    },
+    "boundary_pos": {
+      "context_overrides": {
+        "monitored_child_name": "שירה"
+      },
+      "sender_overrides": {
+        "M4": "monitored_child",
+        "M6": "monitored_child",
+        "M8": "monitored_child",
+        "M9": "monitored_child",
+        "M12": "monitored_child",
+        "M14": "monitored_child",
+        "M16": "monitored_child",
+        "M19": "monitored_child",
+        "M20": "monitored_child"
+      },
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M19"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M4",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M16",
+          "M17",
+          "M18",
+          "M20"
+        ]
+      }
+    }
+  }
+}
