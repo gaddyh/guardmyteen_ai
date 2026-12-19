@@ -161,5 +161,22 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(notification_route({"parent_should_know": False, "notification_type": None}), "no_update")
 
 
+    async def test_intent_changes_only_role_prefix(self):
+        from experiments.replay_parent_message import TEEN_INTENT, NotificationTypeDecision
+        self.assertEqual(PROMPTS["intent"], TEEN_INTENT + PROMPTS["notification-type"])
+        self.assertIs(decision_schema("intent"), decision_schema("notification-type"))
+        source = {"channel": "group", "reason": "U",
+                  "snapshot": json.dumps({"messages": [{"id": "M1"}]}), "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            NotificationTypeDecision(parent_should_know=False, notification_type=None,
+                reason="Ordinary life", evidence_message_ids=[], parent_message=None), "m")
+        await evaluate([(1, True, source)], provider, "m", "intent")
+        call = provider.complete_structured.call_args.kwargs
+        self.assertEqual(call["prompt"], PROMPTS["intent"])
+        self.assertEqual(call["data"], source["snapshot"])
+        self.assertIs(call["decision_type"], NotificationTypeDecision)
+
+
 if __name__ == "__main__":
     unittest.main()
