@@ -14,7 +14,7 @@ from experiments.optimization.metric import score_decision
 from experiments.replay_echo import PROMPT_SHA
 from experiments.replay_gold_filter import verify_model
 from experiments.replay_parent_message import (PROMPTS, decision_schema, priority_route,
-                                               report_priorities)
+                                               report_priorities, report_attention, attention_summary, attention_route)
 from experiments.replay_alert_filter import counts
 from guardmyteen_ai.providers.openai import OpenAIProvider, ProviderError
 
@@ -88,7 +88,8 @@ def summarize(rows):
             "new_FN": sum(r["expected_alert"] and r["u_decision"] and
                           not r["actual"]["parent_should_know"] for r in valid),
             "invalid_evidence": sum(r.get("evidence_valid") is False for r in valid),
-            "draft_inconsistency": sum(r.get("draft_consistent") is False for r in valid)}
+            "draft_inconsistency": sum(r.get("draft_consistent") is False for r in valid),
+            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {})}
 
 
 def report(rows):
@@ -110,6 +111,7 @@ def report(rows):
                           str(s["new_FN"]) if arm != "U" else "-")
     console.print(table)
     report_priorities(rows, console)
+    report_attention(rows, console)
     for r in rows:
         d = r.get("actual")
         if d is None:
@@ -119,6 +121,8 @@ def report(rows):
                                f"U={r['u_decision']}, new={d['parent_should_know']}"))
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
+            if "requires_parent_attention" in d:
+                console.print(Text(f"  Attention: {attention_route(d)}"))
             console.print(Text(f"  Reason: {d['reason']}"))
             console.print(Text(f"  Draft (UNSENT): {d['parent_message']}"))
     console.print("Draft inconsistency and invalid evidence are scored separately.")

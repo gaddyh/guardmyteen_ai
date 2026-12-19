@@ -30,6 +30,14 @@ MESSAGE_INSTRUCTION = (
 )
 PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "\n"}
 PROMPTS["prioritized"] = PROMPTS["instructed"]
+ATTENTION_QUESTION = ("Should the parent be aware of what is happening in the latest messages, "
+                      "or does the situation require their attention?")
+PROMPTS["attention"] = PROMPTS["instructed"].replace(
+    "Does the parent need to know about what is happening in the latest messages?",
+    ATTENTION_QUESTION + "\n"
+    "If the parent should be aware or the situation requires their attention, set parent_should_know "
+    "to true. Set requires_parent_attention to true only if the situation requires their attention."
+)
 
 
 class ParentMessageDecision(Decision):
@@ -41,8 +49,47 @@ class PrioritizedDecision(ParentMessageDecision):
     notify_now: bool
 
 
+class AttentionDecision(ParentMessageDecision):
+    requires_parent_attention: bool
+
+
 def decision_schema(arm):
-    return PrioritizedDecision if arm == "prioritized" else ParentMessageDecision
+    return {"prioritized": PrioritizedDecision, "attention": AttentionDecision}.get(
+        arm, ParentMessageDecision)
+
+
+def attention_route(actual):
+    if "requires_parent_attention" not in actual:
+        return None
+    if not actual["parent_should_know"]:
+        return "inconsistent" if actual["requires_parent_attention"] else "no_update"
+    return "attention" if actual["requires_parent_attention"] else "awareness_only"
+
+
+def attention_summary(rows):
+    if not any("requires_parent_attention" in r.get("actual", {}) for r in rows):
+        return {}
+    return {str(expected): {
+        route: sum(r["expected_alert"] == expected and
+                   (attention_route(r.get("actual", {})) or "unresolved") == route
+                   for r in rows)
+        for route in ("attention", "awareness_only", "no_update", "inconsistent", "unresolved")
+    } for expected in (True, False)}
+
+
+def report_attention(rows, console):
+    from rich.table import Table
+    summary = attention_summary(rows)
+    if not summary:
+        return
+    table = Table(title="Awareness vs attention — grouped by original alert label, not timing")
+    for col in ("Expected alert", "Attention", "Awareness only", "No update", "Inconsistent", "Unresolved"):
+        table.add_column(col)
+    for flag, routes in summary.items():
+        table.add_row(flag, *(str(routes[k]) for k in
+                      ("attention", "awareness_only", "no_update", "inconsistent", "unresolved")))
+    console.print(table)
+
 
 
 def priority_route(actual):
@@ -107,7 +154,8 @@ def summarize(rows):
             "U+message": counts(projected, filtered=True),
             "binary_flips": sum("actual" in r and not r["actual"]["parent_should_know"] for r in rows),
             "inconsistent_drafts": sum(r.get("draft_consistent") is False for r in rows),
-            "invalid_evidence": sum(r.get("evidence_valid") is False for r in rows)}
+            "invalid_evidence": sum(r.get("evidence_valid") is False for r in rows),
+            **({"attention_by_expected_alert": attention_summary(rows)} if attention_summary(rows) else {})}
 
 
 def report(rows, arm="schema-only"):
@@ -116,7 +164,7 @@ def report(rows, arm="schema-only"):
     from rich.text import Text
 
     console = Console()
-    table = Table(title=f"Frozen U + parent_message ({arm})")
+    table = Table(title=f"U + parent_message ({arm})")
     for col in ("Row", "Channel", "Expected", "U before", "U after", "Draft", "Evidence"):
         table.add_column(col)
     for r in rows:
@@ -134,6 +182,7 @@ def report(rows, arm="schema-only"):
         cmp.add_row(arm, *(str(s[arm][k]) for k in ("TP", "FN", "FP", "TN", "Errors")))
     console.print(cmp)
     report_priorities(rows, console)
+    report_attention(rows, console)
     console.print(f"Binary flips: {s['binary_flips']}; inconsistent drafts: {s['inconsistent_drafts']}; "
                   f"invalid evidence: {s['invalid_evidence']}")
     for r in rows:
@@ -143,6 +192,8 @@ def report(rows, arm="schema-only"):
             d = r["actual"]
             if "notify_now" in d:
                 console.print(Text(f"  Timing: {priority_route(d)}"))
+            if "requires_parent_attention" in d:
+                console.print(Text(f"  Attention: {attention_route(d)}"))
             console.print(Text(f"  U after: {d['reason']}"))
             console.print(Text(f"  Draft to parent (UNSENT): {d['parent_message']}"))
     console.print("Drafts require human review; no alerts were sent or approved.")

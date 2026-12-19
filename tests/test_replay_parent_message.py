@@ -5,7 +5,7 @@ from unittest.mock import AsyncMock
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 from experiments.replay_echo import PROMPT
-from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, PrioritizedDecision, decision_schema, priority_route, evaluate, summarize
+from experiments.replay_parent_message import MESSAGE_INSTRUCTION, PROMPTS, ParentMessageDecision, PrioritizedDecision, decision_schema, priority_route, evaluate, summarize, AttentionDecision, ATTENTION_QUESTION, attention_route, attention_summary
 
 
 class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
@@ -79,6 +79,29 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(priority_route({"parent_should_know": False, "notify_now": True}), "inconsistent")
         self.assertEqual(priority_route({"parent_should_know": False, "notify_now": False}), "no_update")
         self.assertEqual(priority_route({"parent_should_know": True, "notify_now": True}), "immediate")
+
+
+    async def test_attention_is_not_timing(self):
+        schema = AttentionDecision.model_json_schema()
+        self.assertEqual(schema["properties"].pop("requires_parent_attention")["type"], "boolean")
+        schema["required"].remove("requires_parent_attention")
+        self.assertEqual(schema, ParentMessageDecision.model_json_schema())
+        self.assertIn(ATTENTION_QUESTION, PROMPTS["attention"])
+        snapshot = json.dumps({"messages": [{"id": "M1"}]})
+        source = {"channel": "group", "reason": "U", "snapshot": snapshot, "evidence_valid": 1}
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            AttentionDecision(parent_should_know=True, reason="Information",
+                              evidence_message_ids=["M1"], parent_message="Draft",
+                              requires_parent_attention=False), "m")
+        rows = await evaluate([(1, True, source)], provider, "m", "attention")
+        self.assertEqual(provider.complete_structured.call_args.kwargs["decision_type"], AttentionDecision)
+        self.assertEqual(provider.complete_structured.call_args.kwargs["prompt"], PROMPTS["attention"])
+        self.assertEqual(attention_route(rows[0]["actual"]), "awareness_only")
+        self.assertEqual(attention_summary(rows)["False"]["awareness_only"], 1)
+        self.assertEqual(attention_route({"parent_should_know": False,
+                                          "requires_parent_attention": True}), "inconsistent")
+        self.assertNotIn("proposed_timing", rows[0])
 
 
 if __name__ == "__main__":
