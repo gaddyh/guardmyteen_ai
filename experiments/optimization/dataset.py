@@ -18,6 +18,7 @@ class Item:
     family: str
     conversation: str
     expected: dict
+    involvement: str | None = None
 
     @property
     def key(self):
@@ -45,7 +46,7 @@ def load_items(paths, channel):
             if not set(required) <= ids:
                 raise ValueError(f"{case['case_id']}: required evidence missing in {label}")
             items.append(Item(case["case_id"], label, family_id(case["case_id"]),
-                              model_input_json(payload), expected))
+                              model_input_json(payload), expected, case.get("involvement")))
     if not items:
         raise ValueError(f"No approved cases for {channel}")
     return items

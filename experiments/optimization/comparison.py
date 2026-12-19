@@ -31,6 +31,17 @@ def repeated_comparison(items, baseline_prompt, candidate_prompt, model, key, re
             {k: v for k, v in candidate.items() if case_families[k] == family},
         ) for family in sorted({i.family for i in items})
     }
+    # Group involvement is evaluation metadata only, never part of a model call.
+    levels = {f"r{r}: {i.key}": getattr(i, "involvement", None)
+              for r in range(1, repeats + 1) for i in items}
+    if any(levels.values()):
+        result["by_involvement"] = {
+            level: compare_results(
+                {k: v for k, v in baseline.items() if (levels[k] or "unannotated") == level},
+                {k: v for k, v in candidate.items() if (levels[k] or "unannotated") == level},
+            ) for level in ("none", "indirect", "direct", "unannotated")
+            if level in {v or "unannotated" for v in levels.values()}
+        }
     result["accuracy"] = {
         arm: accuracy(result[arm]) for arm in ("baseline", "candidate")
     }
@@ -65,7 +76,7 @@ def family_sizes(items):
     return dict(sorted(Counter(i.family for i in items).items()))
 
 
-def show_comparison(report, *, title="A/B comparison"):
+def show_comparison(report, *, title="A/B comparison", candidate_label="B"):
     from rich.console import Console
     from rich.table import Table
 
@@ -79,15 +90,24 @@ def show_comparison(report, *, title="A/B comparison"):
                       f"{report['accuracy'][arm]:.1%}", f"{report['family_macro_accuracy'][arm]:.1%}")
     console.print(table)
     families = Table(title="Decision by family (all repetitions)")
-    for column in ("Family", "A TP/FN/FP/TN", "B TP/FN/FP/TN", "A Accuracy", "B Accuracy"):
+    for column in ("Family", "A TP/FN/FP/TN", f"{candidate_label} TP/FN/FP/TN", "A Accuracy", f"{candidate_label} Accuracy"):
         families.add_column(column)
     for name, f in report["by_family"].items():
         a, b = f["baseline"], f["candidate"]
         fmt = lambda c: "/".join(str(c[k]) for k in ("TP", "FN", "FP", "TN"))
         families.add_row(name, fmt(a), fmt(b), f"{accuracy(a):.1%}", f"{accuracy(b):.1%}")
     console.print(families)
+    if report.get("by_involvement"):
+        involvement = Table(title="Decision by group involvement (all repetitions)")
+        for column in ("Involvement", "A TP/FN/FP/TN", f"{candidate_label} TP/FN/FP/TN", "A errors", f"{candidate_label} errors"):
+            involvement.add_column(column)
+        for level, f in report["by_involvement"].items():
+            a, b = f["baseline"], f["candidate"]
+            fmt = lambda c: "/".join(str(c[k]) for k in ("TP", "FN", "FP", "TN"))
+            involvement.add_row(level, fmt(a), fmt(b), str(a["errors"]), str(b["errors"]))
+        console.print(involvement)
     rounds = Table(title="Each repetition")
-    for column in ("Round", "A TP/FN/FP/TN", "B TP/FN/FP/TN", "A errors", "B errors"):
+    for column in ("Round", "A TP/FN/FP/TN", f"{candidate_label} TP/FN/FP/TN", "A errors", f"{candidate_label} errors"):
         rounds.add_column(column)
     for r in report["rounds"]:
         fmt = lambda c: "/".join(str(c[k]) for k in ("TP", "FN", "FP", "TN"))
@@ -95,3 +115,4 @@ def show_comparison(report, *, title="A/B comparison"):
                        str(r["baseline"]["errors"]), str(r["candidate"]["errors"]))
     console.print(rounds)
     console.print("Repeated correlated variants: not a production accuracy estimate.")
+

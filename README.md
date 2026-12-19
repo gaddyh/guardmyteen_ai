@@ -132,6 +132,24 @@ also shows both arms' reasons for mistakes and HC01 boundary variants; the local
 report includes every reason and evidence IDs. Default output: `runs/ambiguity_ab`
 under `experiments/optimization`. Use a new `--output` directory for reruns.
 
+### Group relevance experiment (A/R)
+
+Compare the exact group baseline A against R, which appends just one sentence:
+
+> Consider what the situation means specifically for the monitored child.
+
+```bash
+python -m experiments.optimization.run_ab --experiment relevance --dry-run
+python -m experiments.optimization.run_ab --experiment relevance --repeats 1
+```
+
+Only group Gold is loaded (43 expanded cases at introduction; 86 model calls
+for one repeat). Compare total and per-involvement decision counts, both arms'
+reasons for mistakes, and new false negatives. Involvement remains evaluation
+metadata, never model input. No change to severity threshold, production prompts,
+Gold, or held-out. Artifacts default to `experiments/optimization/runs/relevance_ab`;
+use a new `--output` directory for repeat runs.
+
 ### Three-arm ambiguity comparison
 
 ```bash
@@ -320,3 +338,4 @@ for validity and a latest-message citation, not against binary Gold.
 An optional prior report must match dataset fingerprint, model and case
 keys. Its per-case transition matrix is descriptive (separate stochastic
 runs). Outputs are local and ignored. No held-out or GEPA tuning occurs.
+

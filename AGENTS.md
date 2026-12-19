@@ -227,6 +227,11 @@ Exclude private conversations with a verified registered guardian of the monitor
   appends one general instruction about plausible benign and concerning
   interpretations to the exact binary baseline. Record both arms' reasons
   locally to diagnose semantic ambiguity; do not alter Gold or the schema.
+  For groups, `run_ab --experiment relevance` compares exact group A with R,
+  appending only "Consider what the situation means specifically for the monitored
+  child." Use only group Gold, report involvement breakdown and new FNs, retain
+  reasons, and keep involvement out of model input. Do not change the severity
+  threshold, combine ambiguity instructions, or deploy from this experiment.
   Use `python -m experiments.optimization.run_abc` to compare A (baseline),
   B (risk interpretations) and C (meaning first). B/C independently append
   exactly one sentence. Rotate the order across three repetitions, compare
