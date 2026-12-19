@@ -33,9 +33,9 @@ PROMPTS = {"schema-only": PROMPT, "instructed": PROMPT + MESSAGE_INSTRUCTION + "
 PROMPTS["prioritized"] = PROMPTS["instructed"]
 PROMPTS["notification-type"] = PROMPTS["instructed"]
 TEEN_INTENT = (
-    "You monitor teenagers\' WhatsApp conversations. Your role is to protect teenagers from "
-    "harm and identify meaningful concerns about their wellbeing, while respecting their privacy "
-    "and independence. Your role is not to supervise ordinary teenage life.\n"
+    "You monitor teenagers' WhatsApp conversations. Your role is to protect the monitored child "
+    "from harm, such as bullying, social exclusion, blackmail, coercion, and exploitation, "
+    "while respecting their privacy and independence. Your role is not to supervise ordinary teenage life.\n"
 )
 PROMPTS["intent"] = TEEN_INTENT + PROMPTS["notification-type"]
 
