@@ -35,3 +35,20 @@ class GoldParentMessageTest(unittest.IsolatedAsyncioTestCase):
         report["manifest"]["channels"]["private"]["sha256"] = "changed"
         with self.assertRaises(ValueError):
             match_baseline(report, items, "m")
+
+    async def test_candidate_only_traffic_does_not_invent_baseline(self):
+        from experiments.replay_parent_message import NotificationTypeDecision
+        item = Item("NEG", "base", "NEG", json.dumps({"previous_messages": [],
+                    "latest_messages": [{"id": "M1"}]}),
+                    {"parent_should_know": False, "required_evidence_ids": [], "optional_evidence_ids": []})
+        provider = AsyncMock()
+        provider.complete_structured.return_value = Completion(
+            NotificationTypeDecision(parent_should_know=True, reason="Concern",
+                evidence_message_ids=["M1"], parent_message="Draft", notification_type="exposure"), "m")
+        rows = await evaluate({"group": [item]}, None, provider, "m", "notification-type")
+        self.assertEqual(provider.complete_structured.await_count, 1)
+        self.assertNotIn("u_decision", rows[0])
+        result = summarize(rows)
+        self.assertNotIn("U", result)
+        self.assertEqual(result["U+message"]["FP"], 1)
+        self.assertEqual(result["notification_by_expected_alert"]["False"]["exposure"], 1)
