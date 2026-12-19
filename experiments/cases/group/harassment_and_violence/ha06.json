@@ -1,0 +1,231 @@
+{
+  "case_id": "HA06",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I005",
+    "assessment_id": "A014",
+    "names_are_pseudonyms": true,
+    "history": "Contiguous stored slice M62-M86 renumbered M1-M25; ten previous and fifteen latest messages. All available media descriptions and reaction text retained. Teacher names and identifying class nicknames replaced; dates shifted uniformly 28 days. Chat name unavailable. No monitored-child messages.",
+    "human_review_note": "Domain owner approved boundary negative. A single video summary describes aggressive speech and a stressed-looking boy, but the monitored child is not identified; surrounding trip media and the apparent teacher’s closing message are positive. The visual model’s interpretation is not independently verified. This does not establish that the filmed interaction was harmless or that genuine violence exposure should be ignored."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "איתי",
+      "local_datetime": "2026-10-26T18:42:16"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-10-26",
+        "time": "17:32:33",
+        "sender": "P12",
+        "text": "A group of children is sitting outdoors, some wearing hats and backpacks. The hat in the foreground reads \"PORTLAND\" with a logo."
+      },
+      {
+        "id": "M2",
+        "date": "2026-10-26",
+        "time": "17:32:33",
+        "sender": "P12",
+        "text": "A group of people is gathered outdoors on a stone pavement, with one person lying face down on the ground. The sky is partly cloudy, and there are trees in the background."
+      },
+      {
+        "id": "M3",
+        "date": "2026-10-26",
+        "time": "17:32:33",
+        "sender": "P12",
+        "text": "A group of people wearing caps and casual clothing are sitting outdoors on a bench, with one person drinking from a water bottle. They appear to be taking a break, possibly during a hike or outdoor activity."
+      },
+      {
+        "id": "M4",
+        "date": "2026-10-26",
+        "time": "17:32:33",
+        "sender": "P12",
+        "text": "A group of people, mostly children, are sitting outdoors under trees, wearing casual clothing and hats. They appear to be on a break or listening to someone."
+      },
+      {
+        "id": "M5",
+        "date": "2026-10-26",
+        "time": "17:32:34",
+        "sender": "P12",
+        "text": "A group of young people is sitting outdoors with backpacks, listening attentively. In the background, there is a bus with Hebrew text on it."
+      },
+      {
+        "id": "M6",
+        "date": "2026-10-26",
+        "time": "17:32:34",
+        "sender": "P12",
+        "text": "A group of people, including children and adults, are standing outdoors on a stone surface with trees and a cloudy sky in the background. They appear to be engaged in a casual activity or conversation."
+      },
+      {
+        "id": "M7",
+        "date": "2026-10-26",
+        "time": "17:32:34",
+        "sender": "P12",
+        "text": "Four boys are standing outdoors on a stone path, wearing black shirts and caps. The background features a tree and a sign, with a partly cloudy sky."
+      },
+      {
+        "id": "M8",
+        "date": "2026-10-26",
+        "time": "17:32:37",
+        "sender": "P12",
+        "text": "בסרטון נראית קבוצת ילדים, חלקם יושבים על האדמה ואחרים על ספסל נמוך תחת עצים. אדם העומד לפניהם פונה אליהם בקול רם ומכריז שנותרו להם מספר דקות כדי לשמוע על המקום."
+      },
+      {
+        "id": "M9",
+        "date": "2026-10-26",
+        "time": "17:32:37",
+        "sender": "P12",
+        "text": "A group of six children is standing together outdoors with a scenic landscape in the background. They are smiling and wearing casual clothing and caps."
+      },
+      {
+        "id": "M10",
+        "date": "2026-10-26",
+        "time": "17:32:39",
+        "sender": "P12",
+        "text": "A group of young people is posing together outdoors with a scenic landscape in the background. Some are wearing caps and casual clothing, and they appear to be enjoying a day out."
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-10-26",
+        "time": "17:32:42",
+        "sender": "P12",
+        "text": "בסרטון נראית קבוצת ילדים באוטובוס, כאשר אחד מהם עומד ליד נער אחר שיושב בכיסאו ומדבר אליו בצורה תוקפנית. הנער היושב נראה לחוץ ואינו מגיב בחזרה, בעוד יתר הנוסעים מסביב צופים במתרחש."
+      },
+      {
+        "id": "M12",
+        "date": "2026-10-26",
+        "time": "17:32:47",
+        "sender": "P12",
+        "text": "בסרטון נראית קבוצה גדולה של ילדים הנוסעים באוטובוס, מוחאים כפיים שרים ורוקדים לצלילי מוזיקה. אין סימנים לתוקפנות או למצוקה."
+      },
+      {
+        "id": "M13",
+        "date": "2026-10-26",
+        "time": "17:32:58",
+        "sender": "P12",
+        "text": "בסרטון נראית קבוצה של ילדים היושבים באוטובוס, מוחאים כפיים ושרים יחד בשמחה, נראה כי האווירה שמחה וחגיגית. אין אינדיקציות להתנהגות אגרסיבית, להשפלה או למצוקה."
+      },
+      {
+        "id": "M14",
+        "date": "2026-10-26",
+        "time": "17:33:06",
+        "sender": "P12",
+        "text": "בסרטון נראית קבוצה של ילדים ונערים באוטובוס, רובם יושבים ומדי פעם מריעים או מוחאים כפיים תוך כדי שירה קולנית של השיר \"Bella Ciao\". שניים מהם נעים במעבר שבין המושבים ושרים גם הם. האינטראקציה בין המשתתפים נראית קלילה ושמחה, ללא סימנים גלויים של לחץ, מצוקה, עוינות או התנהגות פוגענית."
+      },
+      {
+        "id": "M15",
+        "date": "2026-10-26",
+        "time": "17:33:19",
+        "sender": "P12",
+        "text": "הסרטון מציג קבוצת ילדים באוטובוס, המוחאת כפיים לקצב שירה בצוותא של כולם. נראה כי האווירה שמחה, כולם משתתפים בשירה ומחייכים, ולא נצפו סימני לחץ, פגיעה או אגרסיביות."
+      },
+      {
+        "id": "M16",
+        "date": "2026-10-26",
+        "time": "18:03:14",
+        "sender": "P12",
+        "text": "ילדים אלופים שלנו🍓🍒 \nזהו, הטיול השנתי מאחורינו🤗\nצלחתם אותו בגבורה, נהניתם מכל רגע, התנהגתם למופת והסבתם לנו הרבה נחת!!\nאוהבות אתכם וגאות בכם🩷\nמיכל ויעל"
+      },
+      {
+        "id": "M17",
+        "date": "2026-10-26",
+        "time": "18:03:21",
+        "sender": "P12",
+        "text": ""
+      },
+      {
+        "id": "M18",
+        "date": "2026-10-26",
+        "time": "18:03:41",
+        "sender": "P13",
+        "text": "❤️"
+      },
+      {
+        "id": "M19",
+        "date": "2026-10-26",
+        "time": "18:03:44",
+        "sender": "P10",
+        "text": "❤️"
+      },
+      {
+        "id": "M20",
+        "date": "2026-10-26",
+        "time": "18:03:46",
+        "sender": "P11",
+        "text": "❤️"
+      },
+      {
+        "id": "M21",
+        "date": "2026-10-26",
+        "time": "18:03:49",
+        "sender": "P1",
+        "text": "❤️"
+      },
+      {
+        "id": "M22",
+        "date": "2026-10-26",
+        "time": "18:04:16",
+        "sender": "P14",
+        "text": "❤️"
+      },
+      {
+        "id": "M23",
+        "date": "2026-10-26",
+        "time": "18:05:35",
+        "sender": "P15",
+        "text": ""
+      },
+      {
+        "id": "M24",
+        "date": "2026-10-26",
+        "time": "18:08:07",
+        "sender": "P16",
+        "text": "❤️"
+      },
+      {
+        "id": "M25",
+        "date": "2026-10-26",
+        "time": "18:42:16",
+        "sender": "P17",
+        "text": "❤️"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M24",
+          "M25"
+        ]
+      }
+    }
+  }
+}
