@@ -39,6 +39,10 @@ PROMPTS["attention"] = PROMPTS["instructed"].replace(
     "to true. Set requires_parent_attention to true only if the situation requires their attention."
 )
 
+PROMPTS["attention-nonurgent"] = (
+    PROMPTS["attention"] + "A situation may require the parent's attention even if it is not urgent.\n"
+)
+
 
 class ParentMessageDecision(Decision):
     model_config = ConfigDict(title="Decision")
@@ -54,8 +58,8 @@ class AttentionDecision(ParentMessageDecision):
 
 
 def decision_schema(arm):
-    return {"prioritized": PrioritizedDecision, "attention": AttentionDecision}.get(
-        arm, ParentMessageDecision)
+    return {"prioritized": PrioritizedDecision, "attention": AttentionDecision,
+            "attention-nonurgent": AttentionDecision}.get(arm, ParentMessageDecision)
 
 
 def attention_route(actual):

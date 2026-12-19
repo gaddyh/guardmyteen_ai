@@ -104,5 +104,11 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("proposed_timing", rows[0])
 
 
+    def test_nonurgent_attention_changes_only_prompt(self):
+        self.assertEqual(PROMPTS["attention-nonurgent"], PROMPTS["attention"] +
+                         "A situation may require the parent's attention even if it is not urgent.\n")
+        self.assertIs(decision_schema("attention-nonurgent"), decision_schema("attention"))
+
+
 if __name__ == "__main__":
     unittest.main()
