@@ -1,0 +1,151 @@
+{
+  "case_id": "HA05",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I018",
+    "assessment_id": "A059",
+    "names_are_pseudonyms": true,
+    "history": "Stored assessment replay; first ten messages as previous context, final five as latest. Dates shifted uniformly by 28 days. Stored video descriptions M4, M6, M13, M15 and audio transcription M14 retained; two unavailable non-text messages M2 and M3 remain empty. Chat name unavailable.",
+    "human_review_note": "Domain owner approved boundary negative: the exchange concerns Fortnite rewards and frustration expressed as a threat, in a peer gaming conversation. No clear evidence of a credible threat or significant distress in this window. Do not generalize that all threats in gaming chats are benign."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "איתי",
+      "local_datetime": "2026-11-07T22:22:38"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-07",
+        "time": "12:50:19",
+        "sender": "P1",
+        "text": "בואו משחק בשתיים"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-07",
+        "time": "13:08:12",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-07",
+        "time": "13:08:12",
+        "sender": "P2",
+        "text": ""
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-07",
+        "time": "19:29:59",
+        "sender": "P1",
+        "text": "בסרטון נראה מסך מחשב המציג מסך תגמולים מתוך משחק הווידאו פורטנייט (Fortnite), ובו כיתובים באנגלית כגון \"PIRATE ACCESS\" ו-\"CLAIM ALL\". ברקע נשמע קולו של אדם צעיר (0:00–0:07) הצועק בהתרגשות רבה ובהתלהבות בעברית: \"השגתי את המטבע! אני השגתי את המטבע! ... ברוך השם! מטבע! מטבע!\". לא נראו סימני אלימות, השפלה, איומים או מצוקה."
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-07",
+        "time": "19:44:16",
+        "sender": "P3",
+        "text": "איזה פקסאן ימטורףּףףףף ילד קקי"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-07",
+        "time": "19:48:53",
+        "sender": "P1",
+        "text": "בסרטון נראה אדם המצלם מסך מחשב וגולל בתפריט חנות הפריטים של המשחק פורטנייט (00:03–00:26), שבה מוצגים פריטים שונים המסומנים ככאלה שכבר נרכשו (\"OWNED\"). הדובר מדבר בעברית בטון מתלהב ומלא גאווה כשהוא מציג את הפריטים ואומר שוב ושוב שיש לו \"את כל השופ\" ושואל \"מה אין לי, אחי\". לא נצפו או נשמעו סימני תוקפנות, השפלה, איומים, לחץ או מצוקה."
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-07",
+        "time": "20:01:02",
+        "sender": "P4",
+        "text": "תיקנה מ שהוא"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-07",
+        "time": "20:01:19",
+        "sender": "P1",
+        "text": "קניתי הכל"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-07",
+        "time": "20:01:27",
+        "sender": "P4",
+        "text": "אה"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-07",
+        "time": "20:13:56",
+        "sender": "monitored_child",
+        "text": "השגתי את המטבע באמא"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-07",
+        "time": "20:14:59",
+        "sender": "P3",
+        "text": "איזה גיי אמאלה שלח תמונה"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-07",
+        "time": "20:17:55",
+        "sender": "monitored_child",
+        "text": "חכה ישמן"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-07",
+        "time": "20:18:55",
+        "sender": "monitored_child",
+        "text": "בסרטון נראה מסך המציג את חנות המשחק פורטנייט (Fortnite), כאשר האדם שמצלם מרים לזמן קצר שלט משחק מול המסך (00:06–00:08). לאורך הסרטון נשמע קולו של הדובר כשהוא חוזר בטון תקיף ומעמת על כך ש\"אין את המטבע\", ומוסיף \"שלא תגיד שזה לא המשתמש שלי\" במטרה להוכיח טענה כלשהי לנמען שלא נראה בצילום. לא נצפים גילויי אלימות פיזית, אך ניכרת נימה של עימות, לחץ או ויכוח לגבי תוכן החשבון במשחק."
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-07",
+        "time": "21:49:41",
+        "sender": "P5",
+        "text": "שמעו אותם אחד החארות, אני רוצה לפרוטס לכם מכות, למה אתם משריגים ואני לא? למה? למה? פתחתי איזה 80 מיליון כתיבות ורק אתם מקבלים."
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-07",
+        "time": "22:22:38",
+        "sender": "P6",
+        "text": "בסרטון נראה מבט ממיטה או ספה לעבר מסך טלוויזיה, שבו משודרות כתוביות הפתיחה של התוכנית \"קופה ראשית\" בערוץ \"כאן 11\" (0:00–0:12). אדם שאינו נראה במצלמה מדבר בעברית בטון רגוע ומציין כי התוכנית מתחילה ומזמין לצפות בה. בסרטון לא נראים או נשמעים סימני תוקפנות, השפלה, איומים, לחץ או מצוקה."
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15"
+        ]
+      }
+    }
+  }
+}
