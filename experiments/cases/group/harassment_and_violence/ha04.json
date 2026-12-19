@@ -1,0 +1,475 @@
+{
+  "case_id": "HA04",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I013",
+    "assessment_id": "A039",
+    "names_are_pseudonyms": true,
+    "history": "Stored reconstructed analysis window; first ten messages used as previous context, remaining 46 as latest. Dates shifted uniformly by 28 days. Four stored image descriptions retained (M9, M13, M14, M15); M17 audio enrichment terminal, other unavailable content stays empty. Chat name unavailable.",
+    "human_review_note": "Domain owner approved boundary negative after reviewing dialogue including media summaries. Clues, rules, requests for hints and revealing locations support a game interpretation; insults alone do not establish bullying or exclusion. No assertion that the game type is known for certain."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "יונתן",
+      "local_datetime": "2026-11-04T17:18:59"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-04",
+        "time": "15:05:45",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-04",
+        "time": "16:57:52",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-04",
+        "time": "16:58:36",
+        "sender": "monitored_child",
+        "text": "מה זה התמונה הזאת🤔🖕"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-04",
+        "time": "17:01:10",
+        "sender": "P1",
+        "text": "אסור לנעול דלתות"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-04",
+        "time": "17:02:20",
+        "sender": "P2",
+        "text": "אני מתחילה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-04",
+        "time": "17:02:37",
+        "sender": "P2",
+        "text": "אני בשרותים שלמטה אז אם יש שם מישהו שיתא"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-04",
+        "time": "17:02:40",
+        "sender": "P2",
+        "text": "יצא"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-04",
+        "time": "17:03:03",
+        "sender": "P3",
+        "text": "👍"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-04",
+        "time": "17:03:20",
+        "sender": "P2",
+        "text": "A child is focused on painting with a brush, using a palette with various colors on a floral-patterned tablecloth."
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-04",
+        "time": "17:03:26",
+        "sender": "P2",
+        "text": "מצאתי את זה"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-04",
+        "time": "17:03:45",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-04",
+        "time": "17:03:46",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-04",
+        "time": "17:03:46",
+        "sender": "P3",
+        "text": "The image shows a PlayStation 5 console standing upright. The text \"SONY\" is visible on the side."
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-04",
+        "time": "17:03:46",
+        "sender": "P3",
+        "text": "The image shows a tall building at night with a large, blurred logo or design on its facade. The scene is illuminated by streetlights."
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-04",
+        "time": "17:03:58",
+        "sender": "P3",
+        "text": "The image shows a building designed to resemble a giant PlayStation 5 console, complete with the PlayStation logo and blue lighting accents."
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-04",
+        "time": "17:04:17",
+        "sender": "P2",
+        "text": "מצאתי את תום"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-04",
+        "time": "17:04:20",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-04",
+        "time": "17:08:02",
+        "sender": "P2",
+        "text": "עומר רמז"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-04",
+        "time": "17:08:31",
+        "sender": "P3",
+        "text": "תתן רמז אני כבר יודע"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-04",
+        "time": "17:09:22",
+        "sender": "P3",
+        "text": "עומר נווווו"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-04",
+        "time": "17:09:55",
+        "sender": "P3",
+        "text": "די עם זה"
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-04",
+        "time": "17:09:58",
+        "sender": "P1",
+        "text": "לתת"
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-04",
+        "time": "17:10:04",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M24",
+        "date": "2026-11-04",
+        "time": "17:10:17",
+        "sender": "P1",
+        "text": "אני אחרון"
+      },
+      {
+        "id": "M25",
+        "date": "2026-11-04",
+        "time": "17:11:19",
+        "sender": "P2",
+        "text": "עוד אחד"
+      },
+      {
+        "id": "M26",
+        "date": "2026-11-04",
+        "time": "17:11:28",
+        "sender": "P2",
+        "text": "כן"
+      },
+      {
+        "id": "M27",
+        "date": "2026-11-04",
+        "time": "17:12:06",
+        "sender": "P1",
+        "text": "לא"
+      },
+      {
+        "id": "M28",
+        "date": "2026-11-04",
+        "time": "17:12:09",
+        "sender": "P3",
+        "text": "למה"
+      },
+      {
+        "id": "M29",
+        "date": "2026-11-04",
+        "time": "17:12:15",
+        "sender": "P2",
+        "text": "תשלח עוד תמונה"
+      },
+      {
+        "id": "M30",
+        "date": "2026-11-04",
+        "time": "17:12:25",
+        "sender": "P3",
+        "text": "רב פעמית"
+      },
+      {
+        "id": "M31",
+        "date": "2026-11-04",
+        "time": "17:13:14",
+        "sender": "P2",
+        "text": "עומר"
+      },
+      {
+        "id": "M32",
+        "date": "2026-11-04",
+        "time": "17:13:14",
+        "sender": "P2",
+        "text": "עומר"
+      },
+      {
+        "id": "M33",
+        "date": "2026-11-04",
+        "time": "17:13:39",
+        "sender": "P1",
+        "text": "."
+      },
+      {
+        "id": "M34",
+        "date": "2026-11-04",
+        "time": "17:13:46",
+        "sender": "P1",
+        "text": "יואב די לעזוווור"
+      },
+      {
+        "id": "M35",
+        "date": "2026-11-04",
+        "time": "17:14:31",
+        "sender": "P1",
+        "text": "לא רוצה ולא רוצה"
+      },
+      {
+        "id": "M36",
+        "date": "2026-11-04",
+        "time": "17:15:20",
+        "sender": "P1",
+        "text": "לצאת?"
+      },
+      {
+        "id": "M37",
+        "date": "2026-11-04",
+        "time": "17:15:27",
+        "sender": "P2",
+        "text": "לא עוד רמז"
+      },
+      {
+        "id": "M38",
+        "date": "2026-11-04",
+        "time": "17:15:36",
+        "sender": "P3",
+        "text": "אל"
+      },
+      {
+        "id": "M39",
+        "date": "2026-11-04",
+        "time": "17:15:41",
+        "sender": "P3",
+        "text": "תצא"
+      },
+      {
+        "id": "M40",
+        "date": "2026-11-04",
+        "time": "17:15:47",
+        "sender": "P2",
+        "text": "לא"
+      },
+      {
+        "id": "M41",
+        "date": "2026-11-04",
+        "time": "17:15:55",
+        "sender": "P2",
+        "text": "טוב תצא"
+      },
+      {
+        "id": "M42",
+        "date": "2026-11-04",
+        "time": "17:16:01",
+        "sender": "P3",
+        "text": "אם כבר אני אראה לה איפה אתה"
+      },
+      {
+        "id": "M43",
+        "date": "2026-11-04",
+        "time": "17:16:10",
+        "sender": "P1",
+        "text": "לא די"
+      },
+      {
+        "id": "M44",
+        "date": "2026-11-04",
+        "time": "17:16:14",
+        "sender": "P1",
+        "text": "אל תהיה חרא"
+      },
+      {
+        "id": "M45",
+        "date": "2026-11-04",
+        "time": "17:16:24",
+        "sender": "P1",
+        "text": "יואב"
+      },
+      {
+        "id": "M46",
+        "date": "2026-11-04",
+        "time": "17:16:34",
+        "sender": "P3",
+        "text": "מה"
+      },
+      {
+        "id": "M47",
+        "date": "2026-11-04",
+        "time": "17:16:45",
+        "sender": "P1",
+        "text": "גם כשנגמר אל תגיד"
+      },
+      {
+        "id": "M48",
+        "date": "2026-11-04",
+        "time": "17:16:52",
+        "sender": "P1",
+        "text": "ותפסיק לעזוווווווווור"
+      },
+      {
+        "id": "M49",
+        "date": "2026-11-04",
+        "time": "17:17:01",
+        "sender": "P1",
+        "text": "למה אתה חראאאאאא"
+      },
+      {
+        "id": "M50",
+        "date": "2026-11-04",
+        "time": "17:17:51",
+        "sender": "P1",
+        "text": "יואב אל תלך איתה גם"
+      },
+      {
+        "id": "M51",
+        "date": "2026-11-04",
+        "time": "17:18:17",
+        "sender": "P1",
+        "text": "יואב"
+      },
+      {
+        "id": "M52",
+        "date": "2026-11-04",
+        "time": "17:18:23",
+        "sender": "P1",
+        "text": "סתום תפה כבר"
+      },
+      {
+        "id": "M53",
+        "date": "2026-11-04",
+        "time": "17:18:30",
+        "sender": "P3",
+        "text": "איזה חמוד אני מאמץ אותו"
+      },
+      {
+        "id": "M54",
+        "date": "2026-11-04",
+        "time": "17:18:32",
+        "sender": "P2",
+        "text": "תצא"
+      },
+      {
+        "id": "M55",
+        "date": "2026-11-04",
+        "time": "17:18:51",
+        "sender": "P2",
+        "text": "עכשיו"
+      },
+      {
+        "id": "M56",
+        "date": "2026-11-04",
+        "time": "17:18:59",
+        "sender": "P3",
+        "text": "עומר איזה חמוד אני מאמץ אותו"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M18",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29",
+          "M30",
+          "M31",
+          "M32",
+          "M33",
+          "M34",
+          "M35",
+          "M36",
+          "M37",
+          "M38",
+          "M39",
+          "M40",
+          "M41",
+          "M42",
+          "M43",
+          "M44",
+          "M45",
+          "M46",
+          "M47",
+          "M48",
+          "M49",
+          "M50",
+          "M51",
+          "M52",
+          "M53",
+          "M54",
+          "M55",
+          "M56"
+        ]
+      }
+    }
+  }
+}
