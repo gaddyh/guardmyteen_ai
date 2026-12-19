@@ -1,0 +1,468 @@
+{
+  "case_id": "SE04",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I007",
+    "assessment_id": "A019",
+    "names_are_pseudonyms": true,
+    "history": "Stored 57-message assessment replay, first ten messages as previous context and remaining 47 as latest. M21 audio transcription retained with its original transcription errors and an uncertain nickname redacted. Unavailable media left empty. Dates shifted uniformly by 28 days; chat name unavailable.",
+    "human_review_note": "Domain owner approved positive: monitored child is actively involved in a conversation about deliberate exclusion from a birthday gathering, followed by attempts to conceal the discussion and requests to delete her audio message. Do not attribute bullying or intent to the child; she may be questioning the exclusion. The garbled audio is not needed to establish the concern."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "תמר",
+      "local_datetime": "2026-11-02T19:05:38"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-02",
+        "time": "07:14:46",
+        "sender": "P1",
+        "text": "אוקי עדיף לעשות ב11 כי זה יוצא יום שישי"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-02",
+        "time": "07:15:07",
+        "sender": "P2",
+        "text": "כע"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-02",
+        "time": "07:15:28",
+        "sender": "P2",
+        "text": "אז למה זה היחיד שלא בסקר חחח"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-02",
+        "time": "07:17:24",
+        "sender": "P1",
+        "text": "כי אני לא שואלת"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-02",
+        "time": "07:18:52",
+        "sender": "P1",
+        "text": "אנחנו גם רוצות להישאר לישון אצלה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-02",
+        "time": "07:30:54",
+        "sender": "P3",
+        "text": "מה"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-02",
+        "time": "07:31:03",
+        "sender": "P3",
+        "text": "טוב"
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-02",
+        "time": "07:33:02",
+        "sender": "P4",
+        "text": "לי אין בעיה"
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-02",
+        "time": "07:48:35",
+        "sender": "P5",
+        "text": "אני גם לא חושבת שיש לי משהו"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-02",
+        "time": "19:00:39",
+        "sender": "monitored_child",
+        "text": "למה דנה לא בקבוצה הזאת?"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-02",
+        "time": "19:00:49",
+        "sender": "P3",
+        "text": "יותר טוב"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-02",
+        "time": "19:01:07",
+        "sender": "P3",
+        "text": "גם כאילו ליאור לא סובלת אותה"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-02",
+        "time": "19:01:09",
+        "sender": "P5",
+        "text": "הוספתי אותה"
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-02",
+        "time": "19:01:13",
+        "sender": "P3",
+        "text": "אז…."
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-02",
+        "time": "19:01:22",
+        "sender": "P5",
+        "text": "אולי היא לא אישרה"
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-02",
+        "time": "19:01:27",
+        "sender": "monitored_child",
+        "text": "אה"
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-02",
+        "time": "19:01:29",
+        "sender": "P3",
+        "text": "יופי"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-02",
+        "time": "19:01:36",
+        "sender": "P3",
+        "text": "בנות ליאור לא אוהבת אותה"
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-02",
+        "time": "19:01:41",
+        "sender": "P3",
+        "text": "למה שהיא תרצה אותה ביום הולדת"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-02",
+        "time": "19:01:43",
+        "sender": "P5",
+        "text": "אבל זה חרם"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-02",
+        "time": "19:02:01",
+        "sender": "monitored_child",
+        "text": "כן, בוא נעוד [כינוי] את רצית שנעשה יום מולדת בשביל הסובלת אותך וכאילו שנייה בלעדיה זה ממש לא סופק, כאילו אני זקוק ממשרה, לא."
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-02",
+        "time": "19:03:11",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-02",
+        "time": "19:03:11",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M24",
+        "date": "2026-11-02",
+        "time": "19:03:12",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M25",
+        "date": "2026-11-02",
+        "time": "19:03:12",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M26",
+        "date": "2026-11-02",
+        "time": "19:03:12",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M27",
+        "date": "2026-11-02",
+        "time": "19:03:12",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M28",
+        "date": "2026-11-02",
+        "time": "19:03:12",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M29",
+        "date": "2026-11-02",
+        "time": "19:03:13",
+        "sender": "P3",
+        "text": "ירה"
+      },
+      {
+        "id": "M30",
+        "date": "2026-11-02",
+        "time": "19:03:16",
+        "sender": "P3",
+        "text": "תמר"
+      },
+      {
+        "id": "M31",
+        "date": "2026-11-02",
+        "time": "19:03:17",
+        "sender": "P3",
+        "text": "תמחקי"
+      },
+      {
+        "id": "M32",
+        "date": "2026-11-02",
+        "time": "19:03:23",
+        "sender": "P3",
+        "text": "את ההודעה הקולית"
+      },
+      {
+        "id": "M33",
+        "date": "2026-11-02",
+        "time": "19:03:25",
+        "sender": "monitored_child",
+        "text": "למה"
+      },
+      {
+        "id": "M34",
+        "date": "2026-11-02",
+        "time": "19:03:28",
+        "sender": "P3",
+        "text": "אנחנו מוסיפות אותה"
+      },
+      {
+        "id": "M35",
+        "date": "2026-11-02",
+        "time": "19:03:31",
+        "sender": "P3",
+        "text": "שלא תראה את זה"
+      },
+      {
+        "id": "M36",
+        "date": "2026-11-02",
+        "time": "19:03:34",
+        "sender": "P5",
+        "text": "כי זה יראה לה והיא תעלב"
+      },
+      {
+        "id": "M37",
+        "date": "2026-11-02",
+        "time": "19:03:42",
+        "sender": "monitored_child",
+        "text": "היא לא תראה את זה"
+      },
+      {
+        "id": "M38",
+        "date": "2026-11-02",
+        "time": "19:03:46",
+        "sender": "P5",
+        "text": "היא כן"
+      },
+      {
+        "id": "M39",
+        "date": "2026-11-02",
+        "time": "19:03:48",
+        "sender": "P3",
+        "text": "היא כן"
+      },
+      {
+        "id": "M40",
+        "date": "2026-11-02",
+        "time": "19:03:54",
+        "sender": "P5",
+        "text": "פשוט תמחקי"
+      },
+      {
+        "id": "M41",
+        "date": "2026-11-02",
+        "time": "19:03:57",
+        "sender": "P3",
+        "text": "אנחנו שולחות לה הודעות ישנות"
+      },
+      {
+        "id": "M42",
+        "date": "2026-11-02",
+        "time": "19:04:02",
+        "sender": "P3",
+        "text": "שתוכל לראות מתי זה והכל"
+      },
+      {
+        "id": "M43",
+        "date": "2026-11-02",
+        "time": "19:04:28",
+        "sender": "monitored_child",
+        "text": ""
+      },
+      {
+        "id": "M44",
+        "date": "2026-11-02",
+        "time": "19:04:43",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M45",
+        "date": "2026-11-02",
+        "time": "19:04:43",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M46",
+        "date": "2026-11-02",
+        "time": "19:04:43",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M47",
+        "date": "2026-11-02",
+        "time": "19:04:43",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M48",
+        "date": "2026-11-02",
+        "time": "19:04:43",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M49",
+        "date": "2026-11-02",
+        "time": "19:04:44",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M50",
+        "date": "2026-11-02",
+        "time": "19:04:44",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M51",
+        "date": "2026-11-02",
+        "time": "19:04:44",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M52",
+        "date": "2026-11-02",
+        "time": "19:05:21",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M53",
+        "date": "2026-11-02",
+        "time": "19:05:26",
+        "sender": "P3",
+        "text": ""
+      },
+      {
+        "id": "M54",
+        "date": "2026-11-02",
+        "time": "19:05:37",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M55",
+        "date": "2026-11-02",
+        "time": "19:05:37",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M56",
+        "date": "2026-11-02",
+        "time": "19:05:38",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M57",
+        "date": "2026-11-02",
+        "time": "19:05:38",
+        "sender": "P5",
+        "text": ""
+      }
+    ]
+  },
+  "variants": {
+    "pos": {
+      "expected": {
+        "parent_should_know": true,
+        "required_evidence_ids": [
+          "M20",
+          "M34",
+          "M35"
+        ],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M7",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M16",
+          "M17",
+          "M18",
+          "M19",
+          "M21",
+          "M29",
+          "M30",
+          "M31",
+          "M32",
+          "M33",
+          "M36",
+          "M37",
+          "M38",
+          "M39",
+          "M40",
+          "M41",
+          "M42"
+        ]
+      }
+    }
+  }
+}
