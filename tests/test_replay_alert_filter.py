@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock
 
-from experiments.replay_alert_filter import ARMS, AlertDecision, FILTER_PROMPT, ORDINARY_LIFE_PROMPT, counts, evaluate, filter_input
+from experiments.replay_alert_filter import ARMS, AlertDecision, FILTER_PROMPT, ORDINARY_LIFE_PROMPT, PARENT_VALUE_PROMPT, counts, evaluate, filter_input
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 
 
@@ -42,16 +42,21 @@ class AlertFilterTest(unittest.IsolatedAsyncioTestCase):
         provider = AsyncMock()
         provider.complete_structured.return_value = Completion(
             AlertDecision(should_alert=True, reason="Concern"), "student")
-        for arm in ("A", "B"):
+        for arm in ("A", "B", "C"):
             await evaluate([(1, True, self.row)], provider, "student", arm)
-        a, b = [call.kwargs for call in provider.complete_structured.await_args_list]
+        a, b, c = [call.kwargs for call in provider.complete_structured.await_args_list]
         self.assertEqual(a["prompt"], FILTER_PROMPT)
         self.assertEqual(b["prompt"], ORDINARY_LIFE_PROMPT)
         self.assertEqual(ARMS["A"].splitlines()[1:], ARMS["B"].splitlines()[1:])
+        self.assertEqual(c["prompt"], PARENT_VALUE_PROMPT)
+        self.assertEqual(ARMS["A"].splitlines()[1:], ARMS["C"].splitlines()[1:])
         self.assertEqual(a["data"], b["data"])
+        self.assertEqual(a["data"], c["data"])
         self.assertEqual(json.loads(a["data"]), {"conversation": json.loads(self.row["snapshot"])})
         self.assertEqual(a["decision_type"], b["decision_type"])
         self.assertEqual(a["schema_name"], b["schema_name"])
+        self.assertEqual(a["decision_type"], c["decision_type"])
+        self.assertEqual(a["schema_name"], c["schema_name"])
         provider.complete.assert_not_called()
 
     def test_all_confusion_cells(self):
