@@ -80,7 +80,7 @@ def read_cases(db_path, picks, model):
         cases = []
         for row, expected, eid in picks:
             r = db.execute(
-                """SELECT c.snapshot,c.channel,c.echo,r.decision,r.reason,r.evidence_valid
+                """SELECT c.snapshot,c.channel,c.echo,r.decision,r.reason,r.evidence_valid,r.evidence
                 FROM cases c JOIN results r USING(id)
                 WHERE c.evaluation_id=? AND r.error IS NULL""", (eid,)
             ).fetchone()

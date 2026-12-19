@@ -1,0 +1,50 @@
+import json
+import unittest
+from unittest.mock import AsyncMock
+
+from experiments.replay_alert_filter import AlertDecision, FILTER_PROMPT, counts, evaluate, filter_input
+from guardmyteen_ai.providers.openai import Completion, ProviderError
+
+
+class AlertFilterTest(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.row = {"snapshot": '{"messages":[{"id":"M1","text":"hello"}]}',
+                    "reason": "Cached finding", "evidence": '["M1"]',
+                    "evidence_valid": 1, "channel": "group"}
+
+    def test_input_is_only_conversation_and_cached_finding(self):
+        data = json.loads(filter_input(self.row))
+        self.assertEqual(set(data), {"conversation", "finding"})
+        self.assertEqual(data["conversation"], json.loads(self.row["snapshot"]))
+        self.assertEqual(data["finding"], {"parent_should_know": True, "reason": "Cached finding",
+                                            "evidence_message_ids": ["M1"]})
+
+    async def test_cached_u_and_filter_errors(self):
+        provider = AsyncMock()
+        provider.complete_structured.side_effect = [
+            Completion(AlertDecision(should_alert=False, reason="Benign"), "student"),
+            Completion(AlertDecision(should_alert=True, reason="Concern"), "student"),
+            ProviderError("test"),
+        ]
+        results = await evaluate([(1, True, self.row), (2, False, self.row),
+                                  (3, False, self.row)], provider, "student")
+        self.assertEqual(provider.complete_structured.await_count, 3)
+        provider.complete.assert_not_called()
+        for call in provider.complete_structured.await_args_list:
+            self.assertEqual(call.kwargs["prompt"], FILTER_PROMPT)
+            self.assertEqual(call.kwargs["data"], filter_input(self.row))
+        self.assertEqual(counts(results, filtered=False),
+                         dict(TP=2, FN=0, FP=1, TN=0, Errors=0))
+        self.assertEqual(counts(results, filtered=True),
+                         dict(TP=1, FN=0, FP=0, TN=1, Errors=1))
+
+    def test_all_confusion_cells(self):
+        results = [{"expected_alert": e, "u_decision": True,
+                    "actual": {"should_alert": a}}
+                   for e in (True, False) for a in (True, False)]
+        self.assertEqual(counts(results, filtered=True),
+                         dict(TP=1, FN=1, FP=1, TN=1, Errors=0))
+
+
+if __name__ == "__main__":
+    unittest.main()
