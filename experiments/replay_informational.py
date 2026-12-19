@@ -36,10 +36,16 @@ class SafetyDecision(Decision):
     safety_concern: bool
 
 
+class MeaningfulDecision(Decision):
+    model_config = ConfigDict(title="Decision")
+    meaningful_concern: bool
+
+
 SCHEMAS = {
     "informational_only": InformationalDecision,
     "actionable_concern": ActionableDecision,
     "safety_concern": SafetyDecision,
+    "meaningful_concern": MeaningfulDecision,
 }
 
 
