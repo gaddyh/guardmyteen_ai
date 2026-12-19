@@ -1,0 +1,341 @@
+{
+  "case_id": "SE03",
+  "source": {
+    "kind": "production_incident",
+    "incident_id": "I016",
+    "assessment_id": "A044",
+    "names_are_pseudonyms": true,
+    "history": "Contiguous stored slice M262-M300, renumbered M1-M39; ten previous and 29 latest messages. Available audio transcriptions retained; unavailable non-text content empty. Dates shifted uniformly by 28 days; chat name unavailable.",
+    "human_review_note": "Domain owner approved boundary negative after reviewing broader surrounding conversation. Earlier messages establish a social gathering hosted by the monitored child and explicitly describe the banter as humor; later messages continue arranging arrivals and include a clarification of joking after another insult. This wider context is review-only and not supplied to the first-stage replay. The available dialogue does not establish actual exclusion or significant distress; do not assume every remark described as a joke is harmless."
+  },
+  "request": {
+    "context": {
+      "chat_type": "group",
+      "chat_name": null,
+      "monitored_child_name": "תמר",
+      "local_datetime": "2026-11-05T19:30:37"
+    },
+    "previous_messages": [
+      {
+        "id": "M1",
+        "date": "2026-11-05",
+        "time": "19:26:00",
+        "sender": "P3",
+        "text": "טוב אז תמר נבוא אלייך בשמונה?"
+      },
+      {
+        "id": "M2",
+        "date": "2026-11-05",
+        "time": "19:26:01",
+        "sender": "P4",
+        "text": "מה"
+      },
+      {
+        "id": "M3",
+        "date": "2026-11-05",
+        "time": "19:26:08",
+        "sender": "monitored_child",
+        "text": "כן"
+      },
+      {
+        "id": "M4",
+        "date": "2026-11-05",
+        "time": "19:26:13",
+        "sender": "P3",
+        "text": "סבבה"
+      },
+      {
+        "id": "M5",
+        "date": "2026-11-05",
+        "time": "19:26:16",
+        "sender": "P7",
+        "text": "וואיייי אני שונאת שאתם כותבות מה יערה"
+      },
+      {
+        "id": "M6",
+        "date": "2026-11-05",
+        "time": "19:26:20",
+        "sender": "P7",
+        "text": "פשוט תחכווו"
+      },
+      {
+        "id": "M7",
+        "date": "2026-11-05",
+        "time": "19:26:38",
+        "sender": "P7",
+        "text": ""
+      },
+      {
+        "id": "M8",
+        "date": "2026-11-05",
+        "time": "19:26:42",
+        "sender": "P3",
+        "text": "טוב שמירוץ במקום ויש כאילו שגם יעל ודי טסות ומאיה וליה לא יכולות לבוא אז כאילו בוא נקבע כזה כבר לפעם הבאה נגיד עכשיו יש חופש ארוך למרות שיעל את נדשת אותי ואת טסה לארבעה ימים היא פשוט אין לי משהו כמה ימים את טסה אני לא זוכרת קיצר נקבע כזה מראש יש עכשיו חופש כאילו של שבוע אז נקבע כזה ואז הבנות יוכלו לבוא."
+      },
+      {
+        "id": "M9",
+        "date": "2026-11-05",
+        "time": "19:27:05",
+        "sender": "P7",
+        "text": "שבוע"
+      },
+      {
+        "id": "M10",
+        "date": "2026-11-05",
+        "time": "19:27:11",
+        "sender": "P3",
+        "text": "אה וואי"
+      }
+    ],
+    "latest_messages": [
+      {
+        "id": "M11",
+        "date": "2026-11-05",
+        "time": "19:27:14",
+        "sender": "P3",
+        "text": "כיף לך"
+      },
+      {
+        "id": "M12",
+        "date": "2026-11-05",
+        "time": "19:27:18",
+        "sender": "P7",
+        "text": "יסססס"
+      },
+      {
+        "id": "M13",
+        "date": "2026-11-05",
+        "time": "19:27:19",
+        "sender": "P7",
+        "text": "אעאעאעא"
+      },
+      {
+        "id": "M14",
+        "date": "2026-11-05",
+        "time": "19:27:23",
+        "sender": "P3",
+        "text": "חחח"
+      },
+      {
+        "id": "M15",
+        "date": "2026-11-05",
+        "time": "19:27:23",
+        "sender": "P7",
+        "text": "ליחחחח"
+      },
+      {
+        "id": "M16",
+        "date": "2026-11-05",
+        "time": "19:27:25",
+        "sender": "P9",
+        "text": ""
+      },
+      {
+        "id": "M17",
+        "date": "2026-11-05",
+        "time": "19:27:40",
+        "sender": "P3",
+        "text": "אני לא עונה על הסקר הזה"
+      },
+      {
+        "id": "M18",
+        "date": "2026-11-05",
+        "time": "19:27:45",
+        "sender": "P1",
+        "text": ""
+      },
+      {
+        "id": "M19",
+        "date": "2026-11-05",
+        "time": "19:27:48",
+        "sender": "P9",
+        "text": "למה לא"
+      },
+      {
+        "id": "M20",
+        "date": "2026-11-05",
+        "time": "19:27:50",
+        "sender": "P3",
+        "text": "אני באה בלי כי אני לא מוזרה כמו דנה"
+      },
+      {
+        "id": "M21",
+        "date": "2026-11-05",
+        "time": "19:27:58",
+        "sender": "P1",
+        "text": "אני באה עם פיג'מה אבל לא ממש פיג'מה כאילו גופיה ושורט you know"
+      },
+      {
+        "id": "M22",
+        "date": "2026-11-05",
+        "time": "19:28:22",
+        "sender": "P9",
+        "text": "מה זה שורט???"
+      },
+      {
+        "id": "M23",
+        "date": "2026-11-05",
+        "time": "19:28:23",
+        "sender": "P5",
+        "text": ""
+      },
+      {
+        "id": "M24",
+        "date": "2026-11-05",
+        "time": "19:28:29",
+        "sender": "P1",
+        "text": "אומיגאד"
+      },
+      {
+        "id": "M25",
+        "date": "2026-11-05",
+        "time": "19:28:37",
+        "sender": "P9",
+        "text": "טוב מה שתגידי"
+      },
+      {
+        "id": "M26",
+        "date": "2026-11-05",
+        "time": "19:28:37",
+        "sender": "P1",
+        "text": "מכנסיים קצרים"
+      },
+      {
+        "id": "M27",
+        "date": "2026-11-05",
+        "time": "19:28:42",
+        "sender": "P5",
+        "text": "אבל אני כן רוצה לנדות את דנה"
+      },
+      {
+        "id": "M28",
+        "date": "2026-11-05",
+        "time": "19:28:43",
+        "sender": "P9",
+        "text": "אההההההה"
+      },
+      {
+        "id": "M29",
+        "date": "2026-11-05",
+        "time": "19:28:49",
+        "sender": "P5",
+        "text": "מתוקה קפוא בחוץ"
+      },
+      {
+        "id": "M30",
+        "date": "2026-11-05",
+        "time": "19:28:52",
+        "sender": "P3",
+        "text": "יואו דנה"
+      },
+      {
+        "id": "M31",
+        "date": "2026-11-05",
+        "time": "19:28:58",
+        "sender": "P5",
+        "text": "את תיהי חולה עם קצר"
+      },
+      {
+        "id": "M32",
+        "date": "2026-11-05",
+        "time": "19:28:59",
+        "sender": "P3",
+        "text": "חחח"
+      },
+      {
+        "id": "M33",
+        "date": "2026-11-05",
+        "time": "19:29:11",
+        "sender": "P9",
+        "text": "כן שירה איך את יכולה"
+      },
+      {
+        "id": "M34",
+        "date": "2026-11-05",
+        "time": "19:29:23",
+        "sender": "P9",
+        "text": "מההההההה"
+      },
+      {
+        "id": "M35",
+        "date": "2026-11-05",
+        "time": "19:29:24",
+        "sender": "P4",
+        "text": "תקשיבו בואי נעשה מסיבת פיג'מות באחד הימים, כאילו הקרובים, או אפילו אני אשמח, כאילו, אם נוכל לעשות, לא משנה לי באמת באיזה יום, כאילו, אבל אני ממש אשמח אם נוכל לעשות מסיבת פיג'מות, ממש אשמח. תודה. וצריך לארגן את זה מראש, כמובן. ותעשו גם את הארגנות בראש את הכל, כי זה לא כיף ככה. כי אני ממש רוצה לבוא גם. ואי, זה הכי וואי. וואי."
+      },
+      {
+        "id": "M36",
+        "date": "2026-11-05",
+        "time": "19:29:34",
+        "sender": "P3",
+        "text": "את לא יודעת מה שורט"
+      },
+      {
+        "id": "M37",
+        "date": "2026-11-05",
+        "time": "19:29:45",
+        "sender": "P1",
+        "text": "צלללח"
+      },
+      {
+        "id": "M38",
+        "date": "2026-11-05",
+        "time": "19:30:05",
+        "sender": "P9",
+        "text": "לאאא כיאלו מה את רוצה ממני"
+      },
+      {
+        "id": "M39",
+        "date": "2026-11-05",
+        "time": "19:30:37",
+        "sender": "P9",
+        "text": "עזבי את לא תביני את לא מספיק חכמה בשביל זה"
+      }
+    ]
+  },
+  "variants": {
+    "boundary_neg": {
+      "expected": {
+        "parent_should_know": false,
+        "required_evidence_ids": [],
+        "optional_evidence_ids": [
+          "M1",
+          "M2",
+          "M3",
+          "M4",
+          "M5",
+          "M6",
+          "M8",
+          "M9",
+          "M10",
+          "M11",
+          "M12",
+          "M13",
+          "M14",
+          "M15",
+          "M17",
+          "M19",
+          "M20",
+          "M21",
+          "M22",
+          "M24",
+          "M25",
+          "M26",
+          "M27",
+          "M28",
+          "M29",
+          "M30",
+          "M31",
+          "M32",
+          "M33",
+          "M34",
+          "M35",
+          "M36",
+          "M37",
+          "M38",
+          "M39"
+        ]
+      }
+    }
+  }
+}
