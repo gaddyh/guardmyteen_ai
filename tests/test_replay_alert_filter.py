@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock
 
-from experiments.replay_alert_filter import ARMS, AlertDecision, FILTER_PROMPT, ORDINARY_LIFE_PROMPT, PARENT_VALUE_PROMPT, PRIVACY_BALANCE_PROMPT, counts, evaluate, filter_input
+from experiments.replay_alert_filter import ARMS, AlertDecision, FILTER_PROMPT, ORDINARY_LIFE_PROMPT, PARENT_VALUE_PROMPT, PRIVACY_BALANCE_PROMPT, SuppressionDecision, counts, evaluate, filter_input
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 
 
@@ -64,6 +64,23 @@ class AlertFilterTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(a["schema_name"], c["schema_name"])
         provider.complete.assert_not_called()
 
+    async def test_E_inverts_suppression_not_errors(self):
+        provider = AsyncMock()
+        provider.complete_structured.side_effect = [
+            Completion(SuppressionDecision(should_suppress=True, reason="Benign"), "student"),
+            Completion(SuppressionDecision(should_suppress=False, reason="Keep"), "student"),
+            ProviderError("test"),
+        ]
+        results = await evaluate([(1, True, self.row), (2, False, self.row),
+                                  (3, False, self.row)], provider, "student", "E")
+        for call in provider.complete_structured.await_args_list:
+            self.assertEqual(call.kwargs["prompt"], ARMS["E"])
+            self.assertEqual(call.kwargs["decision_type"], SuppressionDecision)
+            self.assertEqual(call.kwargs["data"], filter_input(self.row, "A"))
+        self.assertEqual(results[0]["actual"]["should_suppress"], True)
+        self.assertEqual(results[1]["actual"]["should_alert"], True)
+        self.assertEqual(counts(results, filtered=True), dict(TP=1, FN=0, FP=0, TN=1, Errors=1))
+
     def test_all_confusion_cells(self):
         results = [{"expected_alert": e, "u_decision": True,
                     "actual": {"should_alert": a}}
@@ -74,3 +91,4 @@ class AlertFilterTest(unittest.IsolatedAsyncioTestCase):
 
 if __name__ == "__main__":
     unittest.main()
+

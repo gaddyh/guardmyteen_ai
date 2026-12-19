@@ -4,7 +4,7 @@ import unittest
 from unittest.mock import AsyncMock
 
 from experiments.replay_gold_filter import evaluate, summarize
-from experiments.replay_alert_filter import ARMS, AlertDecision
+from experiments.replay_alert_filter import ARMS, AlertDecision, SuppressionDecision
 from experiments.replay_echo import PROMPT
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.providers.openai import Completion, ProviderError
@@ -38,6 +38,26 @@ class GoldFilterTest(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(s["FP_removed"], 1)
         self.assertEqual(s["TP_lost"], 1)
         self.assertEqual(s["D_errors"], 1)
+
+
+    async def test_E_selective_cascade(self):
+        conversation = json.dumps({"previous_messages": [], "latest_messages": [{"id": "M1"}]})
+        items = [SimpleNamespace(key=str(i), family="family", conversation=conversation,
+                                 expected={"parent_should_know": e, "required_evidence_ids": [],
+                                           "optional_evidence_ids": ["M1"]})
+                 for i, e in enumerate((False, True, False))]
+        provider = AsyncMock()
+        provider.complete.side_effect = [
+            Completion(Decision(parent_should_know=flag, reason="U", evidence_message_ids=["M1"]), "m")
+            for flag in (True, True, False)]
+        provider.complete_structured.side_effect = [
+            Completion(SuppressionDecision(should_suppress=True, reason="Benign"), "m"),
+            Completion(SuppressionDecision(should_suppress=False, reason="Keep"), "m")]
+        rows = await evaluate({"private": items}, provider, "m", arm="E")
+        self.assertEqual(provider.complete_structured.await_count, 2)
+        self.assertEqual(provider.complete_structured.call_args.kwargs["prompt"], ARMS["E"])
+        self.assertEqual(summarize(rows, "E")["U+E"], dict(TP=1,FN=0,FP=0,TN=2,Errors=0))
+        self.assertEqual(summarize(rows, "E")["FP_removed"], 1)
 
 
 if __name__ == "__main__":
