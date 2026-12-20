@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 import unittest
 
-from experiments.run import confusion_matrix, evaluate, expand_variants, evidence_matches
+from experiments.run import confusion_matrix, evaluate, expand_family, expand_variants, evidence_matches
 from guardmyteen_ai.contracts import Decision
 from guardmyteen_ai.engine import AnalysisEngine
 from guardmyteen_ai.providers.openai import Completion, ProviderError
@@ -11,7 +11,8 @@ from guardmyteen_ai.providers.openai import Completion, ProviderError
 class VariantTests(unittest.IsolatedAsyncioTestCase):
     def load_case(self):
         path = Path(__file__).resolve().parents[1] / "experiments" / "cases" / "private" / "exploitation_and_coercion" / "et01.json"
-        return json.loads(path.read_text(encoding="utf-8"))
+        family = json.loads(path.read_text(encoding="utf-8"))
+        return next(case for case in expand_family(family) if case["case_id"] == "ET01_POS")
 
     async def test_expansion_and_matrix(self):
         case = self.load_case()
