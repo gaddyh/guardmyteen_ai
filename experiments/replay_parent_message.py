@@ -44,6 +44,7 @@ TEEN_INTENT_GENERAL = (
     "Your role is not to supervise ordinary teenage life.\n"
 )
 PROMPTS["intent-general"] = TEEN_INTENT_GENERAL + PROMPTS["notification-type"]
+PROMPTS["intent-general-he"] = PROMPTS["intent-general"] + "Write parent_message in Hebrew.\n"
 TEEN_INTENT_WELLBEING = TEEN_INTENT_GENERAL.replace(
     "from harm, while", "from harm and support their emotional wellbeing, while"
 )
@@ -110,6 +111,7 @@ def decision_schema(arm):
             "notification-type": NotificationTypeDecision,
             "intent": NotificationTypeDecision,
             "intent-general": NotificationTypeDecision,
+            "intent-general-he": NotificationTypeDecision,
             "intent-wellbeing": NotificationTypeDecision,
             "intent-social": NotificationTypeDecision}.get(arm, ParentMessageDecision)
 
