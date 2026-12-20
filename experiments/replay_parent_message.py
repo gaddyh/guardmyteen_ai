@@ -48,6 +48,9 @@ TEEN_INTENT_WELLBEING = TEEN_INTENT_GENERAL.replace(
     "from harm, while", "from harm and support their emotional wellbeing, while"
 )
 PROMPTS["intent-wellbeing"] = TEEN_INTENT_WELLBEING + PROMPTS["notification-type"]
+PROMPTS["intent-social"] = PROMPTS["intent-wellbeing"].replace(
+    "emotional wellbeing", "social wellbeing"
+)
 
 ATTENTION_QUESTION = ("Should the parent be aware of what is happening in the latest messages, "
                       "or does the situation require their attention?")
@@ -107,7 +110,8 @@ def decision_schema(arm):
             "notification-type": NotificationTypeDecision,
             "intent": NotificationTypeDecision,
             "intent-general": NotificationTypeDecision,
-            "intent-wellbeing": NotificationTypeDecision}.get(arm, ParentMessageDecision)
+            "intent-wellbeing": NotificationTypeDecision,
+            "intent-social": NotificationTypeDecision}.get(arm, ParentMessageDecision)
 
 
 def notification_route(actual):
