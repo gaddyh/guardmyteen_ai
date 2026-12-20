@@ -1,4 +1,4 @@
-"""Compare U2, SE01 pair and the identical negative example alone on selected replay cases."""
+"""Compare prompt variants on selected recent and historical replay cases."""
 import argparse
 import asyncio
 from collections import Counter
@@ -33,13 +33,18 @@ ARMS = {
     NEGATIVE: PROMPTS[BASE] + NEGATIVE_SUFFIX,
 }
 
+EXPOSURE = "intent-general-he-u2-exposure-threshold"
+EXPOSURE_PROMPT = PROMPTS[BASE] + "Exposure to inappropriate content does not necessarily warrant notifying the parent.\n"
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--snapshots", type=Path, required=True)
     p.add_argument("--screen", type=Path, required=True)
     p.add_argument("--repeats", type=int, default=1)
+    p.add_argument("--experiment", choices=("negative-only", "exposure"), default="negative-only")
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args()
+    arms = ARMS if a.experiment == "negative-only" else {BASE: PROMPTS[BASE], EXPOSURE: EXPOSURE_PROMPT}
     if a.repeats < 1:
         p.error("Use positive repeats")
     model = os.getenv("OPENAI_MODEL")
@@ -62,9 +67,9 @@ def main():
                           "expected_type":None,"cohort":"unlabeled_changed"})
     except (ValueError,KeyError,TypeError,OSError) as exc:
         p.error(f"Invalid input: {type(exc).__name__}")
-    manifest={"model":model,"repeats":a.repeats,"calls":len(cases)*len(ARMS)*a.repeats,
+    manifest={"model":model,"repeats":a.repeats,"calls":len(cases)*len(arms)*a.repeats,
               "cohorts":dict(Counter(c["cohort"] for c in cases)),
-              "arms":{k:hashlib.sha256(v.encode()).hexdigest() for k,v in ARMS.items()},
+              "arms":{k:hashlib.sha256(v.encode()).hexdigest() for k,v in arms.items()},
               "snapshot_hashes":{c["case_id"]:hashlib.sha256(c["snapshot"].encode()).hexdigest() for c in cases}}
     print(json.dumps(manifest,indent=2))
     if a.dry_run:
@@ -82,14 +87,14 @@ def main():
                     snap=json.loads(c["snapshot"])
                     latest={m["id"] for m in snap["latest_messages"]}
                     allowed=latest|{m["id"] for m in snap["previous_messages"]}
-                    names=list(ARMS)
+                    names=list(arms)
                     offset=(i+rep)%len(names)
                     for arm in names[offset:]+names[:offset]:
                         r={"case_id":c["case_id"],"cohort":c["cohort"],
                            "expected_alert":c["expected_alert"],"expected_type":c["expected_type"],
                            "arm":arm,"rep":rep+1}
                         try:
-                            q=await provider.complete_structured(prompt=ARMS[arm],data=c["snapshot"],
+                            q=await provider.complete_structured(prompt=arms[arm],data=c["snapshot"],
                                         decision_type=decision_schema(BASE),schema_name="analysis_decision")
                             verify_model(q,model)
                             d=q.decision
@@ -110,7 +115,7 @@ def main():
 
     rows=asyncio.run(run())
     for cohort in ("labeled_recent","unlabeled_changed"):
-        for arm in ARMS:
+        for arm in arms:
             rr=[r for r in rows if r["cohort"]==cohort and r["arm"]==arm]
             scores=Counter(r.get("route","error") for r in rr)
             print(cohort,arm,dict(scores),"invalid evidence:",sum(r.get("evidence_valid") is False for r in rr),
@@ -129,7 +134,7 @@ def main():
                     if "actual" in r:
                         print("   reason:",r["actual"]["reason"])
                         print("   draft (UNSENT):",r["actual"]["parent_message"])
-    path=Path("datasets/private")/f"negative_only_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
+    path=Path("datasets/private")/f"{a.experiment}_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
     path.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
     with os.fdopen(os.open(path,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),"w",encoding="utf-8") as f:
         json.dump({"manifest":manifest,"rows":rows},f,ensure_ascii=False,indent=2)
