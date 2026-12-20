@@ -196,5 +196,11 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(decision_schema("intent-social"), decision_schema("intent-wellbeing"))
 
 
+    def test_intent_general_he_changes_only_parent_message_language(self):
+        self.assertEqual(PROMPTS["intent-general-he"], PROMPTS["intent-general"] +
+                         "Write parent_message in Hebrew.\n")
+        self.assertIs(decision_schema("intent-general-he"), decision_schema("intent-general"))
+
+
 if __name__ == "__main__":
     unittest.main()
