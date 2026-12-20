@@ -27,7 +27,7 @@ QUOTAS = {"historical_security": 15, "historical_exposure": 20,
           "echo_only": 5, "historical_both_negative": 10}
 
 def adapt_snapshot(raw):
-    """Legacy flat input: no reliable burst boundary or per-message time survives."""
+    """Approximate a group burst from ordered legacy messages; original boundary is unknown."""
     snap = json.loads(raw)
     ctx = snap["context"]
     name = ctx.get("monitored_child_name") or ctx.get("monitored_child")
@@ -59,8 +59,10 @@ def adapt_snapshot(raw):
             context[k] = ctx[k]
     if not any(m["text"].strip() for m in latest):
         raise ValueError("No visible text")
-    return json.dumps({"context": context, "previous_messages": [],
-                       "latest_messages": latest}, ensure_ascii=False)
+    # Keep a useful recent segment even for short historical windows.
+    n_previous = 10 if len(latest) >= 20 else 5 if len(latest) >= 10 else 0
+    return json.dumps({"context": context, "previous_messages": latest[:n_previous],
+                       "latest_messages": latest[n_previous:]}, ensure_ascii=False)
 
 def sample(source, history, seed):
     meta, rows, digest = read_source(source)
@@ -141,7 +143,7 @@ def main():
         p.error(str(exc) if isinstance(exc,ValueError) else type(exc).__name__)
     manifest = {"model":model,"seed":args.seed,"source_hash":digest,
                 "period":[meta["start"],meta["end"]],"channel":"group",
-                "input_adapter":"legacy flat window as latest; no fabricated previous partition or times",
+                "input_adapter":"approximate group split: first 10 if >=20 messages, first 5 if 10-19, otherwise 0; remaining latest; no invented times",
                 "historical_labels":"historical routing only, not ground truth",
                 "pool_sizes":sizes,"excluded":excluded,"selected":dict(Counter(c["stratum"] for c in cases)),
                 "arms":{a:hashlib.sha256(v.encode()).hexdigest() for a,v in ARMS.items()},
@@ -165,7 +167,9 @@ def main():
                     order = list(ARMS)
                     if int(c["sha256"][-1],16)%2:
                         order.reverse()
-                    ids = {m["id"] for m in json.loads(c["snapshot"])["latest_messages"]}
+                    snapshot = json.loads(c["snapshot"])
+                    latest_ids = {m["id"] for m in snapshot["latest_messages"]}
+                    ids = latest_ids | {m["id"] for m in snapshot["previous_messages"]}
                     for arm in order:
                         try:
                             q = await provider.complete_structured(prompt=ARMS[arm],data=c["snapshot"],
@@ -176,7 +180,7 @@ def main():
                             route=notification_route(actual)
                             ev=d.evidence_message_ids
                             valid=bool(d.reason.strip()) and len(ev)==len(set(ev)) and set(ev)<=ids and (
-                                not d.parent_should_know or bool(ev))
+                                not d.parent_should_know or bool(set(ev) & latest_ids))
                             consistent=route!="inconsistent" and (
                                 bool(d.parent_message and re.search(r"[א-ת]",d.parent_message))
                                 if d.parent_should_know else d.parent_message is None)
@@ -213,9 +217,11 @@ def main():
                     print(" ",name,":",d["actual"]["reason"])
                     print("   draft (UNSENT):",d["actual"]["parent_message"])
             evidence=set().union(*(set(d.get("actual",{}).get("evidence_message_ids",[])) for d in (old,new)))
-            for m in json.loads(c["snapshot"])["latest_messages"]:
-                if m["id"] in evidence:
-                    print(" ",m["id"],m["sender"],":",m["text"])
+            snap = json.loads(c["snapshot"])
+            for section in ("previous_messages", "latest_messages"):
+                for m in snap[section]:
+                    if m["id"] in evidence:
+                        print(" ",section,m["id"],m["sender"],":",m["text"])
     print("Review route changes:",len(changes),"; historical labels are NOT correctness labels.")
     print("No production writes, no notifications. Review disagreements before cutover.")
     path=ROOT/f"group_release_screen_{datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%f')}.json"
