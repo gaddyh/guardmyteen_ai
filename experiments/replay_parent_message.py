@@ -45,6 +45,14 @@ TEEN_INTENT_GENERAL = (
 )
 PROMPTS["intent-general"] = TEEN_INTENT_GENERAL + PROMPTS["notification-type"]
 PROMPTS["intent-general-he"] = PROMPTS["intent-general"] + "Write parent_message in Hebrew.\n"
+# Exploratory identity arms: independent single-sentence changes; frozen U stays unchanged.
+PROMPTS["intent-general-he-u1"] = PROMPTS["intent-general-he"] + (
+    "In group conversations, distinguish carefully between what happens to the monitored child "
+    "and what happens to other participants.\n"
+)
+PROMPTS["intent-general-he-u2"] = PROMPTS["intent-general-he"] + (
+    "Do not attribute another participant\'s statements or experiences to the monitored child.\n"
+)
 TEEN_INTENT_WELLBEING = TEEN_INTENT_GENERAL.replace(
     "from harm, while", "from harm and support their emotional wellbeing, while"
 )
@@ -112,6 +120,8 @@ def decision_schema(arm):
             "intent": NotificationTypeDecision,
             "intent-general": NotificationTypeDecision,
             "intent-general-he": NotificationTypeDecision,
+            "intent-general-he-u1": NotificationTypeDecision,
+            "intent-general-he-u2": NotificationTypeDecision,
             "intent-wellbeing": NotificationTypeDecision,
             "intent-social": NotificationTypeDecision}.get(arm, ParentMessageDecision)
 
