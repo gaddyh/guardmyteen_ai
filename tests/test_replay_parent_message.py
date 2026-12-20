@@ -178,6 +178,15 @@ class ParentMessageTest(unittest.IsolatedAsyncioTestCase):
         self.assertIs(call["decision_type"], NotificationTypeDecision)
 
 
+    def test_identity_arms_append_only_one_sentence_and_keep_schema(self):
+        base = "intent-general-he"
+        for arm, suffix in (
+            ("intent-general-he-u1", "In group conversations, distinguish carefully between what happens to the monitored child and what happens to other participants.\n"),
+            ("intent-general-he-u2", "Do not attribute another participant's statements or experiences to the monitored child.\n"),
+        ):
+            self.assertEqual(PROMPTS[arm], PROMPTS[base] + suffix)
+            self.assertIs(decision_schema(arm), decision_schema(base))
+
     def test_intent_general_removes_only_examples(self):
         self.assertEqual(PROMPTS["intent-general"], PROMPTS["intent"].replace(
             " such as bullying, social exclusion, blackmail, coercion, and exploitation,", ""))
