@@ -32,7 +32,7 @@ def fixtures():
              m("M3","שירה","other_person","E1")]),
         case("word-boundaries","מיקה",[("P1","יש סדנה מחר. דנה תגיע?"),
              ("P2","כן, אמרתי לדנה להגיע")],
-             [m("M1","דנה","other_person","E1",2),m("M2","דנה","other_person","E1")]),
+             [m("M1","דנה","other_person","E1"),m("M2","דנה","other_person","E1")]),
         case("homonym","מיקה",[("P1","אור השמש חזק. אור, תביא כובע"),
              ("P2","אור כבר הביא")],
              [m("M1","אור","other_person","E1",2),m("M2","אור","other_person","E1")]),
@@ -77,7 +77,9 @@ def score(expected, actual):
 async def run(provider, model):
     totals = {}
     errors = 0
+    failed_expected_mentions = 0
     for fixture in fixtures():
+        actual = None
         try:
             completion = await detect_names(provider,fixture["conversation"],model=model)
             actual = completion.decision
@@ -86,10 +88,21 @@ async def run(provider, model):
             for field, value in result.items():
                 totals[field] = totals.get(field,0)+value
             print(fixture["case_id"],result)
+            if result["matched_mentions"] != result["expected_mentions"] or result["correct_roles"] != result["expected_mentions"] or result["wrong_replacements"] or result["identity_pair_errors"]:
+                # These are deliberately fictional, hand-authored fixtures only.
+                print("  expected:", fixture["expected"].model_dump_json())
+                print("  detected:", actual.model_dump_json())
         except Exception as exc:
             errors += 1
+            failed_expected_mentions += len(fixture["expected"].mentions)
             print(fixture["case_id"],"error",type(exc).__name__)
-    print(json.dumps({"totals":totals,"errors":errors},indent=2))
+            if actual is not None:
+                # Show only local validation failures and the synthetic model plan.
+                print("  local validation:", str(exc))
+                print("  detected:", actual.model_dump_json())
+    print(json.dumps({"totals_successful_cases":totals,"errors":errors,
+                      "failed_expected_mentions":failed_expected_mentions,
+                      "expected_mentions_all_cases":sum(len(f["expected"].mentions) for f in fixtures())},indent=2))
     return 2 if errors or any(totals.get(k) for k in
                ("missed_other_names","wrong_replacements","child_wrong_replacements","identity_pair_errors")) else 0
 
