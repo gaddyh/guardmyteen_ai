@@ -38,3 +38,42 @@ class ExperimentTests(unittest.TestCase):
         self.assertEqual(report["pseudonymized"]["FN"],1)
         self.assertEqual(report["pseudonymized"]["unresolved"],1)
         self.assertEqual(report["pseudonymized"]["review"],1)
+
+class ResumeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_resume_reuses_success_and_retries_failed(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import json
+        from experiments import replay_pseudonymized_gold as runner
+        f=fixtures()[0]
+        cases=[{"case_id":f"case-{i}","channel":"group","family":"demo",
+                "conversation":f["conversation"],"expected":{"parent_should_know":True}}
+               for i in range(3)]
+        invalid=DetectionPlan(mentions=[dict(message_id="bad",surface="שירה",occurrence=1,
+                                                   role="other_person",entity_id="E1")])
+        class Provider:
+            def __init__(self, plans):
+                self.plans=iter(plans)
+                self.calls=0
+            async def complete_structured(self, **kwargs):
+                self.calls+=1
+                return SimpleNamespace(decision=next(self.plans),model="small",
+                                       input_tokens=1,output_tokens=1)
+        with TemporaryDirectory() as root, patch.object(runner,"ARTIFACTS",Path(root)):
+            path=Path(root)/"checkpoint.json"
+            first=Provider([f["expected"],invalid])
+            self.assertEqual(await runner.prepare(first,"small",cases,path,stop_on_error=True),2)
+            partial=json.loads(path.read_text())
+            self.assertEqual(first.calls,2)
+            self.assertEqual(partial["rows"][1]["validation_error"],"Unknown mention message")
+            self.assertEqual(partial["rows"][1]["plan"],invalid.model_dump())
+            second=Provider([f["expected"],f["expected"]])
+            self.assertEqual(await runner.prepare(second,"small",cases,path,resume=True),0)
+            completed=json.loads(path.read_text())
+            self.assertEqual(second.calls,2)
+            self.assertEqual(completed["rows"][0],partial["rows"][0])
+            self.assertEqual(len(runner.validate_prepared(cases,completed)),3)
+            with self.assertRaises(ValueError):
+                runner.resume_rows(cases,completed,"different")
