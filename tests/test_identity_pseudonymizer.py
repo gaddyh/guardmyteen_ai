@@ -61,6 +61,46 @@ class RegistryTests(unittest.TestCase):
         self.assertNotEqual(period_scope("a","chat",d),period_scope("a","chat",date.fromordinal(d.toordinal()+7)))
 
 class IdentityPlanTests(unittest.TestCase):
+    def test_sunlight_two_names_one_is_child(self):
+        c=block(("P2","יש אור שמש בחדר. אור, שמש כבר הגיע?"),
+                ("אור (monitored child)","כן, שמש פה"),child="אור")
+        out,counts,gaps,_=apply(c,mention("M1","אור שמש","not_person"),
+            mention("M1","אור","monitored_child",occurrence=2),
+            mention("M1","שמש","participant","P1",occurrence=2),
+            mention("M2","שמש","participant","P1"),roster={"P1":["שמש"]})
+        self.assertEqual([m["text"] for m in out["latest_messages"]],
+                         ["יש אור שמש בחדר. אור, P1 כבר הגיע?","כן, P1 פה"])
+        self.assertEqual(counts["monitored_child"],1)
+        self.assertFalse(gaps)
+        self.assertEqual(out["context"],c["context"])
+
+    def test_sunlight_both_other_names_are_participants(self):
+        c=block(("P3","אור שמש חזק היום. אור, תגיד לשמש להגיע"))
+        out,_,gaps,_=apply(c,mention("M1","אור שמש","not_person"),
+            mention("M1","אור","participant","P1",2),
+            mention("M1","שמש","participant","P2",2),
+            roster={"P1":["אור"],"P2":["שמש"]})
+        self.assertEqual(out["latest_messages"][0]["text"],
+                         "אור שמש חזק היום. P1, תגיד ל־P2 להגיע")
+        self.assertFalse(gaps)
+
+    def test_sunlight_is_also_full_name(self):
+        c=block(("P2","יש אור שמש בחצר. אור שמש, תבוא לפה"))
+        out,_,gaps,_=apply(c,mention("M1","אור שמש","not_person"),
+            mention("M1","אור שמש","participant","P1",2),roster={"P1":["אור שמש"]})
+        self.assertEqual(out["latest_messages"][0]["text"],
+                         "יש אור שמש בחצר. P1, תבוא לפה")
+        self.assertFalse(gaps)
+
+    def test_same_name_as_child_is_preserved_even_if_roster_matches(self):
+        c=block(("P2","מיקה השנייה לא תגיע"))
+        with self.assertRaisesRegex(IdentityPlanError,"child"):
+            apply(c,mention("M1","מיקה","participant","P1"),roster={"P1":["מיקה"]})
+        out,counts,gaps,_=apply(c,mention("M1","מיקה","ambiguous"),roster={"P1":["מיקה"]})
+        self.assertEqual(out,c)
+        self.assertEqual(counts["ambiguous"],1)
+        self.assertFalse(gaps)
+
     def test_corroborated_full_prefixed_external_name_preserves_grammar(self):
         c=block(("P1","שלומי הגיע"),("P2","אמרתי לשלומי להישאר"))
         out,counts,gaps,state=apply(c,mention("M1","שלומי","other_person","E1"),
