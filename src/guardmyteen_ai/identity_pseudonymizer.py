@@ -37,6 +37,9 @@ Roles:
 - monitored_child: actual monitored child, including contextual nicknames.
   Preserve its name and aliases. Same-name collisions that cannot be resolved
   are ambiguous; never use a matching name alone as proof of child identity.
+  Even if context suggests another person has exactly the monitored child's
+  configured name, conservatively preserve the matching name and mark it
+  ambiguous rather than proposing a replacement that the child guard rejects.
 - participant: link the mention to its actual P identifier only when supported
   by a UNIQUE matching roster alias and context. If the roster lacks the
   name, explicit self-identification by a sender may support the link:
