@@ -52,6 +52,13 @@ Roles:
 - ambiguous: may refer to the monitored child or cannot tell if a name.
   Preserve it and report uncertainty.
 - not_person: an ordinary-word homonym of a detected/roster name. Preserve it.
+  Classify EACH occurrence independently from its immediate context. A word
+  used as an ordinary noun earlier can refer to a person later, even within
+  the same sentence. When a matching roster name is the addressee or the
+  recipient/subject of a human-directed action (e.g. asking X to come,
+  telling X to reply, X arriving), consider the personal interpretation;
+  do not carry over the ordinary-word classification from earlier text.
+  Use not_person only when the local context supports a non-person meaning.
 
 For participant, entity_id is the P ID, evidence_message_id is null for a
 unique roster alias or an explicit same-sender self-identification message ID.
