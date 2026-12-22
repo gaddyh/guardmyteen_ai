@@ -14,7 +14,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-VERSION = "name-pseudonymization-v1"
+VERSION = "name-pseudonymization-v2"
 # Prefer common gender-neutral names; the regression measures any semantic impact.
 HEBREW_NAMES = tuple("""
 אור אופיר אדר אוראל אורי אושר איילון אביב אגם אילי אלי אלמוג ארז אריאל
@@ -45,8 +45,15 @@ Do not identify ordinary words as names merely because they match a name
 Return an exact, case-sensitive contiguous substring copied from the message,
 excluding Hebrew attached conjunctions/prepositions when they are not part
 of the actual name (e.g. שירה in לשירה). Never include punctuation outside a
-name. occurrence is the 1-based index among ALL exact substring occurrences
-in that message, including ones inside other words; count from left to right.
+name. occurrence is the 1-based index among exact substring occurrences
+that are whole words or follow only attached Hebrew conjunctions/prepositions,
+counted from left to right. Ignore substrings inside unrelated words.
+Examples: in "יש סדנה מחר. דנה תגיע?" the name דנה has occurrence 1.
+In "אמרתי לדנה להגיע" the name דנה has occurrence 1 (keep the attached ל).
+In "אור השמש חזק. אור, תביא כובע" the personal name אור has occurrence 2:
+the ordinary whole-word occurrence counts in the index, but must not be
+returned as a name. Prefer the shortest unambiguous name span that retains
+the complete name, not its surrounding sentence.
 List each actual name mention separately, including repetitions across
 previous and latest. Group aliases of the same confidently identified other
 person under the same entity_id E1, E2, etc. Use different IDs for distinct
@@ -108,14 +115,14 @@ def _boundary(text, start, end):
 def _locate(text, mention):
     if not mention.surface or mention.surface != mention.surface.strip() or mention.occurrence < 1:
         raise ValueError("Invalid mention locator")
-    # Count overlapping exact substring occurrences, independent of boundaries.
-    starts = [m.start() for m in re.finditer(r"(?=" + re.escape(mention.surface) + r")", text)]
+    # Ignore embedded substrings before counting, so the detector does not need
+    # to count misleading matches such as דנה inside סדנה.
+    starts = [m.start() for m in re.finditer(r"(?=" + re.escape(mention.surface) + r")", text)
+              if _boundary(text, m.start(), m.start() + len(mention.surface))]
     if mention.occurrence > len(starts):
-        raise ValueError("Mention not found")
+        raise ValueError("Mention occurrence not found at a supported boundary")
     start = starts[mention.occurrence - 1]
     end = start + len(mention.surface)
-    if not _boundary(text, start, end):
-        raise ValueError("Mention is embedded in an unsupported word")
     if not any(c.isalpha() for c in mention.surface):
         raise ValueError("Name mention must contain letters")
     return start, end
