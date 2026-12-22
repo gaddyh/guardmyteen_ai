@@ -35,6 +35,12 @@ def fixtures():
         fixture("word-boundary",{"P2":["דנה"]},[("P1","יש סדנה מחר. דנה תגיע?"),
                                                ("P3","אמרתי לדנה לבוא")],
                 ["יש סדנה מחר. P2 תגיע?","אמרתי ל־P2 לבוא"]),
+        fixture("same-name-ambiguous",{"P1":["שלומי"],"P2":["שלומי"]},
+                [("P3","שלומי אמר שיגיע")],["E1 אמר שיגיע"]),
+        fixture("same-name-distinct-verified-aliases",
+                {"P1":["שלומי","שלומי כהן"],"P2":["שלומי","שלומי לוי"]},
+                [("P3","שלומי כהן בא, שלומי לוי לא מגיע")],
+                ["P1 בא, P2 לא מגיע"]),
         fixture("distinct-external",{},[("P1","אלון ורונית הגיעו"),("P2","דיברתי עם אלון")],
                 None),  # verify distinct IDs and consistent re-reference below
     ]
