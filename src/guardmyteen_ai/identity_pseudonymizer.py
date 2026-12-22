@@ -55,6 +55,9 @@ unique roster alias or an explicit same-sender self-identification message ID.
 For other_person, entity_id is E1/E2/etc and evidence_message_id=null.
 For all preserved roles both fields are null. Do not invent text, omit
 prefix letters that are not part of the name, and scan all repeated mentions.
+For example, return surface "שלומי" in both "שלומי הגיע" and
+"אמרתי לשלומי". Do not remove a genuine initial letter from a name
+such as "ליאור".
 Return only the structured plan, never rewritten text or safety decisions."""
 
 REPAIR_PROMPT = PROMPT + """
@@ -174,6 +177,30 @@ def _explicit_self_id(message, participant, surface):
     return bool(match)
 
 
+def _canonical_surface(mention, roster, grouped_surfaces):
+    """Recover an attached Hebrew prefix only from corroborated identity data.
+
+    A real name may start with a Hebrew preposition letter (e.g. ליאור).
+    Never strip that letter just by pattern. Require an exact shorter suffix
+    already independently named for this same linked entity.
+    """
+    surface = mention.surface
+    candidates = set(grouped_surfaces.get((mention.role, mention.entity_id), ()))
+    if mention.role == "participant":
+        aliases = set(roster.get(mention.entity_id, ()))
+        if any(_normalized(surface) == _normalized(a) for a in aliases):
+            return surface, 0
+        candidates.update(aliases)
+    for alias in sorted(candidates, key=lambda n: (-len(n), n)):
+        if len(alias) >= len(surface) or not re.search(r"[א-ת]", alias):
+            continue
+        prefix = surface[:-len(alias)]
+        if (surface.endswith(alias)
+                and re.fullmatch(r"ו?[שכבלמה]{1,2}|ו", prefix)):
+            return alias, len(prefix)
+    return surface, 0
+
+
 class IdentityPlanError(ValueError):
     def __init__(self,reason,mention_index=None,message_id=None):
         super().__init__(reason)
@@ -199,6 +226,10 @@ def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: Ch
     spans={mid:[] for mid in messages}
     entity_names={}
     known_names={name for names in roster.values() for name in names}
+    grouped_surfaces={}
+    for mention in plan.mentions:
+        if mention.role in ("participant","other_person"):
+            grouped_surfaces.setdefault((mention.role,mention.entity_id),set()).add(mention.surface)
     for i,m in enumerate(plan.mentions):
         def fail(reason):
             raise IdentityPlanError(reason,i,m.message_id)
@@ -210,22 +241,24 @@ def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: Ch
         except ValueError:
             fail("Exact mention occurrence not found")
         if m.role in ("participant","other_person"):
-            if _normalized(m.surface) in child_words or _overlaps_child_name(msg["text"],start,end,child):
+            surface, prefix_length = _canonical_surface(m,roster,grouped_surfaces)
+            start += prefix_length
+            if _normalized(surface) in child_words or _overlaps_child_name(msg["text"],start,end,child):
                 fail("Would replace configured child name")
             if m.role=="participant":
                 if m.entity_id not in participants:
                     fail("Unknown P participant")
-                matching=by_alias.get(_normalized(m.surface),set())
+                matching=by_alias.get(_normalized(surface),set())
                 if m.evidence_message_id is None:
                     if matching!={m.entity_id}:
                         fail("Participant link lacks unique roster match")
-                elif not _explicit_self_id(messages.get(m.evidence_message_id),m.entity_id,m.surface):
+                elif not _explicit_self_id(messages.get(m.evidence_message_id),m.entity_id,surface):
                     fail("Participant link lacks explicit sender self-identification")
             else:
                 if not m.entity_id or not re.fullmatch(r"E[1-9][0-9]*",m.entity_id) or m.evidence_message_id is not None:
                     fail("Other person requires local E ID and no link evidence")
-                entity_names.setdefault(m.entity_id,set()).add(m.surface)
-            known_names.add(m.surface)
+                entity_names.setdefault(m.entity_id,set()).add(surface)
+            known_names.add(surface)
         elif m.entity_id is not None or m.evidence_message_id is not None:
             fail("Preserved mention must not have identity ID")
         counts[m.role]+=1
