@@ -56,6 +56,16 @@ class PseudonymizationTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             apply(block, mention("M2","דנה",occurrence=2))
 
+    def test_occurrence_counts_only_supported_boundaries(self):
+        block = convo("יש סדנה מחר. דנה תגיע?", "אמרתי לדנה להגיע")
+        out, counts = apply(block, mention("M1","דנה"), mention("M2","דנה"))
+        self.assertTrue(out["previous_messages"][0]["text"].startswith("יש סדנה מחר. "))
+        alias = out["previous_messages"][0]["text"].split()[3]
+        self.assertEqual(out["latest_messages"][0]["text"], f"אמרתי ל{alias} להגיע")
+        self.assertEqual(counts["other_person"],2)
+        with self.assertRaises(ValueError):
+            apply(block, mention("M1","דנה",occurrence=2))
+
     def test_ambiguous_and_exact_child_protected(self):
         block = convo("מיקה ומיקי הגיעו", "מיקי?")
         out, counts = apply(block, mention("M1","מיקה","monitored_child"),
