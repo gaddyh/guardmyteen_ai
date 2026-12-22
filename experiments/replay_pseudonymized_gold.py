@@ -16,7 +16,8 @@ import tempfile
 import httpx
 
 from guardmyteen_ai.pseudonymization import (
-    VERSION, DETECTION_PROMPT, DetectionPlan, apply_plan, detect_names, fingerprint,
+    VERSION, DETECTION_PROMPT, REPAIR_PROMPT, DetectionPlan, MentionLocationError,
+    apply_plan, detect_names, repair_names, fingerprint,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -132,7 +133,16 @@ def resume_rows(cases, data, model):
     return by_id
 
 
-async def prepare(provider, model, cases, path, *, resume=False, stop_on_error=False):
+def validation_feedback(exc):
+    if isinstance(exc, MentionLocationError) and str(exc) in SAFE_VALIDATION_ERRORS:
+        return exc.feedback()
+    if type(exc) is ValueError and str(exc) in SAFE_VALIDATION_ERRORS:
+        return {"reason": str(exc)}
+    return None
+
+
+async def prepare(provider, model, cases, path, *, resume=False, stop_on_error=False,
+                  repair_attempts=2):
     if resume:
         data = json.loads(path.read_text(encoding="utf-8"))
         by_id = resume_rows(cases, data, model)
@@ -148,20 +158,45 @@ async def prepare(provider, model, cases, path, *, resume=False, stop_on_error=F
         cid = case["case_id"]
         if cid in by_id and not by_id[cid].get("error"):
             continue
-        row = {"case_id": cid, "expected": case["expected"]}
-        try:
-            completion = await detect_names(provider, case["conversation"], model=model)
-            plan = completion.decision
-            # Keep the exact returned plan even on validation failure. Artifact
-            # is private and may contain original name substrings.
-            row.update(plan=plan.model_dump(), effective_model=completion.model,
-                       input_tokens=completion.input_tokens, output_tokens=completion.output_tokens)
-            output, counts = transform(case, plan)
-            row.update(pseudonymized=output, counts=counts)
-        except Exception as exc:
-            row["error"] = type(exc).__name__
-            if "plan" in row and type(exc) is ValueError and str(exc) in SAFE_VALIDATION_ERRORS:
-                row["validation_error"] = str(exc)
+        row = {"case_id": cid, "expected": case["expected"], "attempts": []}
+        plan = None
+        feedback = None
+        for attempt in range(repair_attempts + 1):
+            row.pop("error", None)
+            row.pop("validation_error", None)
+            row.pop("validation_feedback", None)
+            try:
+                if plan is not None and feedback is not None:
+                    completion = await repair_names(provider, case["conversation"], model=model,
+                                                    rejected_plan=plan, feedback=feedback)
+                    row["repair_prompt_sha256"] = hashlib.sha256(REPAIR_PROMPT.encode()).hexdigest()
+                else:
+                    completion = await detect_names(provider, case["conversation"], model=model)
+                plan = completion.decision
+                # Keep final returned plan even on failure (private artifact).
+                row.update(plan=plan.model_dump(), effective_model=completion.model,
+                           input_tokens=completion.input_tokens, output_tokens=completion.output_tokens)
+                row["attempts"].append({"model": completion.model, "input_tokens": completion.input_tokens,
+                                        "output_tokens": completion.output_tokens, "repair": attempt > 0})
+            except Exception as exc:
+                row["error"] = type(exc).__name__
+                break
+            try:
+                output, counts = transform(case, plan)
+                row.update(pseudonymized=output, counts=counts)
+                break
+            except Exception as exc:
+                row["error"] = type(exc).__name__
+                feedback = validation_feedback(exc)
+                if feedback is None:
+                    break
+                row["validation_error"] = feedback["reason"]
+                row["validation_feedback"] = feedback
+                row["attempts"][-1]["validation_feedback"] = feedback
+                print(f'{i}/{len(cases)} {cid}: rejected plan {attempt+1}: {feedback}', flush=True)
+                # Retry only local validation failures, never silently lose names.
+                if attempt == repair_attempts:
+                    break
         by_id[cid] = row
         data["rows"] = [by_id[c["case_id"]] for c in cases if c["case_id"] in by_id]
         data["complete"] = False
@@ -299,11 +334,15 @@ def main(argv=None):
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--resume", action="store_true", help="Retry failed and missing prepare rows only")
     parser.add_argument("--stop-on-error", action="store_true", help="Checkpoint and stop at first prepare failure")
+    parser.add_argument("--repair-attempts", type=int, default=2,
+                        help="Maximum additional detector calls for locally rejected plans (prepare only)")
     parser.add_argument("--approved-gold", action="store_true",
                         help="Confirm the dataset may be sent to the chosen provider")
     args = parser.parse_args(argv)
     if args.mode != "prepare" and (args.resume or args.stop_on_error):
         parser.error("--resume and --stop-on-error are prepare-only")
+    if not 0 <= args.repair_attempts <= 3:
+        parser.error("--repair-attempts must be between 0 and 3")
     if min(args.repeats,args.max_calls) < 1:
         parser.error("Resource limits must be positive")
     prepared_path = path_in_private(args.prepared)
@@ -331,7 +370,8 @@ def main(argv=None):
             provider = OpenAIProvider(client, api_key=key, model=model)
             if args.mode == "prepare":
                 return await prepare(provider, model, cases, prepared_path,
-                                     resume=args.resume, stop_on_error=args.stop_on_error)
+                                     resume=args.resume, stop_on_error=args.stop_on_error,
+                                     repair_attempts=args.repair_attempts)
             return await compare(provider, model, cases, prepared, args.report, args.repeats, args.max_calls)
     return asyncio.run(run())
 
