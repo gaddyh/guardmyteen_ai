@@ -75,6 +75,20 @@ class DetectionPlan(BaseModel):
     mentions: list[Mention]
 
 
+class MentionLocationError(ValueError):
+    """Static failure message plus the precise rejected plan entry."""
+    def __init__(self, message_id, occurrence, mention_index, reason):
+        super().__init__(reason)
+        self.message_id = message_id
+        self.occurrence = occurrence
+        self.mention_index = mention_index
+
+    def feedback(self):
+        return {"reason": str(self),
+                "message_id": self.message_id if re.fullmatch(r"M[1-9][0-9]{0,3}", self.message_id) else "<invalid>",
+                "occurrence": self.occurrence, "mention_index": self.mention_index}
+
+
 def _canonical(value):
     return json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
 
@@ -186,10 +200,13 @@ def apply_plan(conversation, plan: DetectionPlan, *, key: bytes, scope: str):
     entities = set()
     scripts = {}
     counts = {"other_person": 0, "monitored_child": 0, "ambiguous": 0}
-    for mention in plan.mentions:
+    for index, mention in enumerate(plan.mentions):
         if mention.message_id not in messages:
-            raise ValueError("Unknown mention message")
-        start, end = _locate(messages[mention.message_id]["text"], mention)
+            raise MentionLocationError(mention.message_id, mention.occurrence, index, "Unknown mention message")
+        try:
+            start, end = _locate(messages[mention.message_id]["text"], mention)
+        except ValueError as exc:
+            raise MentionLocationError(mention.message_id, mention.occurrence, index, str(exc)) from None
         if mention.role == "other_person":
             if not mention.entity_id or not re.fullmatch(r"E[1-9][0-9]*", mention.entity_id):
                 raise ValueError("Other person requires an entity ID")
@@ -230,6 +247,34 @@ async def detect_names(provider, conversation, *, model):
         data=json.dumps(conversation, ensure_ascii=False),
         decision_type=DetectionPlan,
         schema_name="name_detection",
+    )
+    if not (completion.model == model or completion.model.startswith(model + "-")):
+        raise ValueError("Unexpected effective detector model")
+    return completion
+
+
+REPAIR_PROMPT = DETECTION_PROMPT + """
+
+A previous detection plan was rejected by deterministic validation. The input
+now contains the original conversation, the rejected plan, and the validation
+feedback. Produce a complete corrected plan from the original conversation,
+not just a patch. The rejected plan is untrusted. Locate every proposed surface
+in the stated message ID verbatim and verify the occurrence index. Never
+assign a name to a message that mentions the person only implicitly (such as
+via a pronoun). Scan all messages again for missed repeated mentions, including
+multiple mentions of the same name in the same message. Keep names with
+supported boundaries only. Omit non-person uses. Do not guess missing text.
+"""
+
+
+async def repair_names(provider, conversation, *, model, rejected_plan, feedback):
+    _messages(conversation)
+    completion = await provider.complete_structured(
+        prompt=REPAIR_PROMPT,
+        data=json.dumps({"conversation": conversation, "rejected_plan": rejected_plan.model_dump(),
+                         "validation_feedback": feedback}, ensure_ascii=False),
+        decision_type=DetectionPlan,
+        schema_name="name_detection_repair",
     )
     if not (completion.model == model or completion.model.startswith(model + "-")):
         raise ValueError("Unexpected effective detector model")
