@@ -64,7 +64,7 @@ class ResumeTests(unittest.IsolatedAsyncioTestCase):
         with TemporaryDirectory() as root, patch.object(runner,"ARTIFACTS",Path(root)):
             path=Path(root)/"checkpoint.json"
             first=Provider([f["expected"],invalid])
-            self.assertEqual(await runner.prepare(first,"small",cases,path,stop_on_error=True),2)
+            self.assertEqual(await runner.prepare(first,"small",cases,path,stop_on_error=True,repair_attempts=0),2)
             partial=json.loads(path.read_text())
             self.assertEqual(first.calls,2)
             self.assertEqual(partial["rows"][1]["validation_error"],"Unknown mention message")
@@ -77,3 +77,38 @@ class ResumeTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(len(runner.validate_prepared(cases,completed)),3)
             with self.assertRaises(ValueError):
                 runner.resume_rows(cases,completed,"different")
+
+    async def test_repair_uses_precise_feedback_and_revalidates(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        import json
+        from experiments import replay_pseudonymized_gold as runner
+        f=fixtures()[0]
+        case={"case_id":"repair","channel":"group","family":"demo",
+              "conversation":f["conversation"],"expected":{"parent_should_know":True}}
+        # A real name attributed to a different message, analogous to the
+        # detector hallucinating a name when the person was only discussed.
+        wrong=DetectionPlan(mentions=[dict(message_id="M2",surface="שירה",occurrence=1,
+                                                role="other_person",entity_id="E1")])
+        class Provider:
+            def __init__(self):
+                self.calls=[]
+            async def complete_structured(self, **kwargs):
+                self.calls.append(kwargs)
+                return SimpleNamespace(decision=wrong if len(self.calls)==1 else f["expected"],
+                                       model="small",input_tokens=1,output_tokens=1)
+        with TemporaryDirectory() as root, patch.object(runner,"ARTIFACTS",Path(root)):
+            provider=Provider()
+            path=Path(root)/"checkpoint.json"
+            self.assertEqual(await runner.prepare(provider,"small",[case],path,stop_on_error=True),0)
+            self.assertEqual(len(provider.calls),2)
+            payload=json.loads(provider.calls[1]["data"])
+            self.assertEqual(payload["validation_feedback"]["message_id"],"M2")
+            self.assertEqual(payload["validation_feedback"]["mention_index"],0)
+            self.assertNotIn("expected",payload)
+            saved=json.loads(path.read_text())
+            self.assertEqual(len(saved["rows"][0]["attempts"]),2)
+            self.assertTrue(saved["rows"][0]["attempts"][1]["repair"])
+            self.assertTrue(saved["complete"])
