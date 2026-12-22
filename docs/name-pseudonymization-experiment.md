@@ -1,4 +1,4 @@
-# Experimental message-name pseudonymization (v1)
+# Experimental message-name pseudonymization (v2)
 
 Echo's current Universal/Cognitive input already uses request-local P1/P2
 sender identifiers. This experiment changes **only message.text** in previous
@@ -15,7 +15,11 @@ that field and other possible identifiers remain a separate privacy gap.
    aliases such as מיקוש / מיקמק can be preserved as references to מיקה.
 2. The pure Python function independently validates message membership,
    exact occurrence, Unicode word boundaries (allowing Hebrew attached
-   prepositions), overlap and protected child-name spans. It allocates a
+   prepositions), overlap and protected child-name spans. Occurrence numbers
+   count only boundary-valid matches, so דנה inside סדנה is excluded.
+   Ordinary whole-word homonyms still count in the index; the model decides
+   which ones actually refer to people. This is a v2 locator change; regenerate
+   previously prepared v1 artifacts. It allocates a
    unique HMAC-ranked name from a fixed Hebrew/English pool per entity and
    replaces spans right-to-left. Ambiguous mentions remain intact and counted.
    Invalid plans fail instead of emitting an apparently clean block.
