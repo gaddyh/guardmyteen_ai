@@ -116,3 +116,20 @@ and paired decision changes. Each partial run checkpoints; incomplete runs
 are not passing results. There is no automatic rollout; the code does not
 wire into the API, Echo, or production. Accuracy of the transform and the
 analyzer are separate measurements. No held-out tuning or new Gold labels.
+
+### Resume interrupted or failed preparation
+
+Stop at the first failure to inspect its safe validation error. A checkpoint
+contains the exact detector plan if available. Resume the same artifact with
+the same source and model; successful validated rows are reused and only
+failed/missing rows call the detector again.
+
+```bash
+python -m experiments.replay_pseudonymized_gold prepare \
+  --prepared datasets/private/pseudo_gold_v2.json \
+  --approved-gold --resume --stop-on-error
+```
+
+Do not share raw checkpoint plans for private conversations; they contain
+original name substrings. A different detector prompt/version or model
+requires a new artifact.
