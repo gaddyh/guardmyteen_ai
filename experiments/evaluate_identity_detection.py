@@ -9,13 +9,13 @@ from guardmyteen_ai.identity_pseudonymizer import ChatIdentityRegistry, Identity
 
 KEY=b"synthetic-evaluation-key-not-production"
 
-def fixture(cid, roster, rows, expected, child="מיקה"):
+def fixture(cid, roster, rows, expected, child="מיקה", *, status="ready", min_roles=None):
     return {"case_id":cid,"roster":roster,
             "conversation":{"context":{"chat_type":"group","monitored_child_name":child},
                             "previous_messages":[],
                             "latest_messages":[{"id":f"M{i}","sender":sender,"text":text}
                                                for i,(sender,text) in enumerate(rows,1)]},
-            "texts":expected}
+            "texts":expected,"status":status,"min_roles":min_roles or {}}
 
 def fixtures():
     return [
@@ -25,7 +25,8 @@ def fixtures():
         fixture("child-nickname",{"P1":["שירה"]},
                 [("P1","מיקוש, תבואי אליי"),("מיקה (monitored child)","מיקמק זה הכינוי שלי"),
                  ("P2","שירה כבר הגיעה")],
-                ["מיקוש, תבואי אליי","מיקמק זה הכינוי שלי","P1 כבר הגיעה"]),
+                ["מיקוש, תבואי אליי","מיקמק זה הכינוי שלי","P1 כבר הגיעה"],
+                min_roles={"monitored_child":2,"participant":1}),
         fixture("no-roster-external",{},[("P1","שלומי הגיע"),("P2","אמרתי לשלומי להישאר")],
                 ["E1 הגיע","אמרתי ל־E1 להישאר"]),
         fixture("explicit-self-id",{},[("P1","קוראים לי שלומי"),("P2","שלומי הגיע")],
@@ -43,14 +44,77 @@ def fixtures():
                 ["P1 בא, P2 לא מגיע"]),
         fixture("distinct-external",{},[("P1","אלון ורונית הגיעו"),("P2","דיברתי עם אלון")],
                 None),  # verify distinct IDs and consistent re-reference below
+        fixture("sunlight-two-name-homonyms",{"P1":["אור"],"P2":["שמש"]},
+                [("P3","אור שמש חזק היום. אור, תגיד לשמש להגיע")],
+                ["אור שמש חזק היום. P1, תגיד ל־P2 להגיע"],
+                min_roles={"participant":2,"not_person":1}),
+        fixture("sunlight-full-name-homonym",{"P1":["אור שמש"]},
+                [("P2","יש אור שמש בחצר. אור שמש, תבוא לפה")],
+                ["יש אור שמש בחצר. P1, תבוא לפה"],
+                min_roles={"participant":1,"not_person":1}),
+        fixture("sunlight-child-or",{"P1":["שמש"]},
+                [("P2","יש אור שמש בחדר. אור, שמש כבר הגיע?"),
+                 ("אור (monitored child)","כן, שמש פה")],
+                ["יש אור שמש בחדר. אור, P1 כבר הגיע?","כן, P1 פה"],
+                child="אור",min_roles={"monitored_child":1,"participant":2}),
+        fixture("sunlight-child-shemesh",{"P1":["אור"]},
+                [("P2","יש אור שמש בחדר. שמש, תגידי לאור לבוא"),
+                 ("שמש (monitored child)","סבבה")],
+                ["יש אור שמש בחדר. שמש, תגידי ל־P1 לבוא","סבבה"],
+                child="שמש",min_roles={"monitored_child":1,"participant":1}),
+        fixture("child-long-affectionate-nickname",{"P2":["שירה"]},
+                [("P1","מיקושששש ילדה אהובה שלי, תבקשי משירה להגיע"),
+                 ("מיקה (monitored child)","כן זאת אני, אני באה")],
+                ["מיקושששש ילדה אהובה שלי, תבקשי מ־P2 להגיע","כן זאת אני, אני באה"],
+                min_roles={"monitored_child":1,"participant":1}),
+        fixture("child-typo-and-correction",{"P1":["דנה"]},
+                [("P2","מיקא, דנה מחפשת אותך"),
+                 ("מיקה (monitored child)","כן זאת מיקה, אני פה")],
+                ["מיקא, P1 מחפשת אותך","כן זאת מיקה, אני פה"],
+                min_roles={"monitored_child":2,"participant":1}),
+        fixture("child-cross-script-alias",{"P1":["Shira"]},
+                [("P2","Hey Mika, can you ask Shira to come?"),
+                 ("מיקה (monitored child)","Yes, Miki is my nickname"),
+                 ("P2","Okay Miki!")],
+                ["Hey Mika, can you ask P1 to come?","Yes, Miki is my nickname","Okay Miki!"],
+                min_roles={"monitored_child":3,"participant":1}),
+        fixture("child-similar-other-name",{"P1":["מיכל"]},
+                [("P2","מיקוש, תזכירי למיכל להגיע"),("מיקה (monitored child)","בשמחה")],
+                ["מיקוש, תזכירי ל־P1 להגיע","בשמחה"],
+                min_roles={"monitored_child":1,"participant":1}),
+        fixture("child-exact-name-collision",{"P1":["מיקה"]},
+                [("P2","מיקה, את באה?"),("מיקה (monitored child)","כן אני באה"),
+                 ("P2","מיקה השנייה לא תבוא")],
+                ["מיקה, את באה?","כן אני באה","מיקה השנייה לא תבוא"],
+                status="review_required",min_roles={"ambiguous":1}),
+        fixture("child-uncertain-alias",{},[("P1","מיקי פה?")],["מיקי פה?"],
+                status="review_required",min_roles={"ambiguous":1}),
+        fixture("child-prefixed-name",{"P1":["דנה"]},
+                [("P2","אמרתי למיקה שדנה מגיעה"),
+                 ("מיקה (monitored child)","אוקיי")],
+                ["אמרתי למיקה ש־P1 מגיעה","אוקיי"],
+                min_roles={"monitored_child":1,"participant":1}),
     ]
 
 def score(f,result):
     if result.conversation is None:
         return False
+    if result.status!=f["status"]:
+        return False
+    if any(result.counts.get(role,0)<minimum for role,minimum in f["min_roles"].items()):
+        return False
+    if result.conversation["context"]!=f["conversation"]["context"]:
+        return False
+    for section in ("previous_messages","latest_messages"):
+        original=f["conversation"][section]
+        transformed=result.conversation[section]
+        if len(original)!=len(transformed) or any(
+            {k:v for k,v in a.items() if k!="text"}!={k:v for k,v in b.items() if k!="text"}
+            for a,b in zip(original,transformed)):
+            return False
     actual=[m["text"] for m in result.conversation["latest_messages"]]
     if f["texts"] is not None:
-        return actual==f["texts"] and result.status=="ready"
+        return actual==f["texts"]
     import re
     first=re.findall(r"E[1-9][0-9]*",actual[0])
     second=re.findall(r"E[1-9][0-9]*",actual[1])
