@@ -77,7 +77,7 @@ python -m experiments.replay_pseudonymized_gold prepare \
   --prepared datasets/private/pseudo_gold_v1.json --approved-gold
 ```
 
-This makes one detector call per expanded variant. The result includes the
+This makes one initial detector call per expanded variant. If its plan fails deterministic location or other known local validation, up to two additional repair calls are allowed by default (configurable with --repair-attempts 0–3). The repair sees the same conversation, rejected plan and precise validation feedback, and must regenerate the complete plan. All repairs are revalidated; failures never silently discard a name. The result includes the
 frozen plan, anonymization counts, pseudonymized conversation, unchanged
 expected labels, detector model and token usage. Errors remain visible and
 prevent a comparison. The file also contains original name substrings inside
@@ -119,7 +119,7 @@ analyzer are separate measurements. No held-out tuning or new Gold labels.
 
 ### Resume interrupted or failed preparation
 
-Stop at the first failure to inspect its safe validation error. A checkpoint
+Stop at the first failure after bounded repair attempts to inspect its safe validation error, including message ID and mention index when available. A checkpoint
 contains the exact detector plan if available. Resume the same artifact with
 the same source and model; successful validated rows are reused and only
 failed/missing rows call the detector again.
