@@ -70,3 +70,12 @@ roster-backed Gold or approved WAHA-derived test blocks. Reuse the original
 Cognitive decisions from the completed v2 comparison only after verifying
 model, prompt hashes and exact original Gold input fingerprints. No
 production ingestion, schema change, or real network calls from tests.
+
+Hebrew prefix recovery: if the detector includes an attached preposition
+in a name span (e.g. לשלומי), the transformer preserves that prefix only
+when the shorter name שלומי is corroborated by the same linked entity or
+a known roster alias. It inserts the connector ל־P1/ל־E1 rather than
+dropping ל. A genuine initial letter, e.g. ליאור, is not stripped merely
+because it resembles a preposition. If no corroborating shorter name is
+available, the model span is used as returned; coverage of such cases
+remains subject to the detector's accuracy.
