@@ -61,6 +61,30 @@ class RegistryTests(unittest.TestCase):
         self.assertNotEqual(period_scope("a","chat",d),period_scope("a","chat",date.fromordinal(d.toordinal()+7)))
 
 class IdentityPlanTests(unittest.TestCase):
+    def test_corroborated_full_prefixed_external_name_preserves_grammar(self):
+        c=block(("P1","שלומי הגיע"),("P2","אמרתי לשלומי להישאר"))
+        out,counts,gaps,state=apply(c,mention("M1","שלומי","other_person","E1"),
+            mention("M2","לשלומי","other_person","E1"))
+        self.assertEqual([m["text"] for m in out["latest_messages"]],
+                         ["E1 הגיע","אמרתי ל־E1 להישאר"])
+        self.assertEqual(counts["other_person"],2)
+        self.assertFalse(gaps)
+        self.assertEqual(len(state["entities"]),1)
+
+    def test_prefixed_participant_uses_verified_roster(self):
+        c=block(("P2","אמרתי לשלומי להגיע"))
+        out,_,gaps,_=apply(c,mention("M1","לשלומי","participant","P1"),
+                           roster={"P1":["שלומי"]})
+        self.assertEqual(out["latest_messages"][0]["text"],"אמרתי ל־P1 להגיע")
+        self.assertFalse(gaps)
+
+    def test_genuine_initial_letter_is_not_stripped(self):
+        c=block(("P2","ליאור הגיע"))
+        out,_,gaps,_=apply(c,mention("M1","ליאור","participant","P1"),
+                           roster={"P1":["ליאור"]})
+        self.assertEqual(out["latest_messages"][0]["text"],"P1 הגיע")
+        self.assertFalse(gaps)
+
     def test_link_sender_and_text_with_prefix_and_child_alias(self):
         c=block(("P1","אני הולך"),("P2","שלומי כועס. אמרתי לשלומי להירגע מיקוש"))
         out,counts,gaps,_=apply(c,mention("M2","שלומי","participant","P1"),
@@ -90,6 +114,15 @@ class IdentityPlanTests(unittest.TestCase):
         c=block(("P1","שלומי בא"))
         with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
             apply(c,mention("M1","שלומי","participant","P1"),roster={"P1":["שלומי"],"P2":["שלומי"]})
+
+    def test_same_name_unresolved_link_uses_e_and_verified_full_names_use_p(self):
+        roster={"P1":["שלומי","שלומי כהן"],"P2":["שלומי","שלומי לוי"]}
+        c=block(("P3","שלומי בא"),("P3","שלומי כהן בא, שלומי לוי לא מגיע"))
+        out,_,_,_=apply(c,mention("M1","שלומי","other_person","E1"),
+                        mention("M2","שלומי כהן","participant","P1"),
+                        mention("M2","שלומי לוי","participant","P2"),roster=roster)
+        self.assertEqual(out["latest_messages"][0]["text"],"E1 בא")
+        self.assertEqual(out["latest_messages"][1]["text"],"P1 בא, P2 לא מגיע")
 
     def test_child_protection_and_unknown_id(self):
         c=block(("P1","מיקה ושלומי באו"))
