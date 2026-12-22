@@ -1,0 +1,141 @@
+import json
+import unittest
+from datetime import date
+from types import SimpleNamespace
+
+from guardmyteen_ai.identity_pseudonymizer import (
+    ChatIdentityRegistry, IdentityPlan, IdentityPlanError, IdentityPseudonymizer,
+    apply_identity_plan, period_scope,
+)
+
+KEY=b"fixture-key-not-production"
+SCOPE="test-chat-period"
+def registry(state=None):
+    return ChatIdentityRegistry(key=KEY,scope=SCOPE,state=state)
+
+def block(*messages,child="מיקה"):
+    return {"context":{"chat_type":"group","monitored_child_name":child},
+            "previous_messages":[],
+            "latest_messages":[{"id":f"M{i}","sender":sender,"text":text}
+                               for i,(sender,text) in enumerate(messages,1)]}
+
+def mention(mid,surface,role,entity=None,occurrence=1,evidence=None):
+    return dict(message_id=mid,surface=surface,occurrence=occurrence,
+                role=role,entity_id=entity,evidence_message_id=evidence)
+
+def apply(c,*mentions,roster=None,state=None):
+    return apply_identity_plan(c,IdentityPlan(mentions=list(mentions)),roster=roster or {},
+                               registry=state or registry())
+
+class RegistryTests(unittest.TestCase):
+    def test_participant_persists_and_no_raw_mapping(self):
+        r=registry()
+        self.assertEqual(r.participant_id("opaque-sender-a"),"P1")
+        self.assertEqual(r.participant_id("opaque-sender-b"),"P2")
+        state=r.snapshot()
+        r2=registry(state)
+        self.assertEqual(r2.participant_id("opaque-sender-b"),"P2")
+        self.assertEqual(r2.participant_id("opaque-sender-c"),"P3")
+        self.assertNotIn("opaque-sender",json.dumps(state))
+        another=ChatIdentityRegistry(key=KEY,scope="new-period")
+        with self.assertRaises(ValueError):
+            ChatIdentityRegistry(key=KEY,scope="new-period",state=state)
+        self.assertEqual(another.participant_id("opaque-sender-b"),"P1")
+
+    def test_entity_stable_across_blocks_even_local_e_id_changes(self):
+        r=registry()
+        c1=block(("P1","דנה באה"))
+        out,_,_,state=apply(c1,mention("M1","דנה","other_person","E9"),state=r)
+        self.assertEqual(out["latest_messages"][0]["text"],"E1 באה")
+        self.assertEqual(r.snapshot()["entities"],{})
+        c2=block(("P2","אמרתי לדנה"))
+        out,_,_,state2=apply(c2,mention("M1","דנה","other_person","E3"),state=registry(state))
+        self.assertEqual(out["latest_messages"][0]["text"],"אמרתי ל־E1")
+        self.assertEqual(state,state2)
+        self.assertNotIn("דנה",json.dumps(state,ensure_ascii=False))
+
+    def test_period_scope(self):
+        d=date(2026,12,22)
+        self.assertNotEqual(period_scope("a","chat",d),period_scope("b","chat",d))
+        self.assertNotEqual(period_scope("a","chat",d),period_scope("a","chat2",d))
+        self.assertNotEqual(period_scope("a","chat",d),period_scope("a","chat",date.fromordinal(d.toordinal()+7)))
+
+class IdentityPlanTests(unittest.TestCase):
+    def test_link_sender_and_text_with_prefix_and_child_alias(self):
+        c=block(("P1","אני הולך"),("P2","שלומי כועס. אמרתי לשלומי להירגע מיקוש"))
+        out,counts,gaps,_=apply(c,mention("M2","שלומי","participant","P1"),
+            mention("M2","שלומי","participant","P1",2),mention("M2","מיקוש","monitored_child"),
+            roster={"P1":["שלומי"],"P2":["דנה"]})
+        self.assertEqual(out["latest_messages"][1]["text"],"P1 כועס. אמרתי ל־P1 להירגע מיקוש")
+        self.assertEqual(out["latest_messages"][0],c["latest_messages"][0])
+        self.assertEqual(counts["participant"],2)
+        self.assertFalse(gaps)
+
+    def test_no_roster_no_guess(self):
+        c=block(("P1","שלום"),("P2","שלומי בא"))
+        with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
+            apply(c,mention("M2","שלומי","participant","P1"))
+        out,_,_,_=apply(c,mention("M2","שלומי","other_person","E1"))
+        self.assertEqual(out["latest_messages"][1]["text"],"E1 בא")
+
+    def test_explicit_self_identification(self):
+        c=block(("P1","קוראים לי שלומי"),("P2","שלומי בא"))
+        out,_,_,_=apply(c,mention("M1","שלומי","participant","P1",evidence="M1"),
+                        mention("M2","שלומי","participant","P1",evidence="M1"))
+        self.assertEqual(out["latest_messages"][1]["text"],"P1 בא")
+        with self.assertRaisesRegex(IdentityPlanError,"self-identification"):
+            apply(c,mention("M2","שלומי","participant","P2",evidence="M1"))
+
+    def test_same_name_roster_collision_rejected(self):
+        c=block(("P1","שלומי בא"))
+        with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
+            apply(c,mention("M1","שלומי","participant","P1"),roster={"P1":["שלומי"],"P2":["שלומי"]})
+
+    def test_child_protection_and_unknown_id(self):
+        c=block(("P1","מיקה ושלומי באו"))
+        with self.assertRaisesRegex(IdentityPlanError,"child"):
+            apply(c,mention("M1","מיקה","other_person","E1"))
+        with self.assertRaisesRegex(IdentityPlanError,"Unknown P"):
+            apply(c,mention("M1","שלומי","participant","P9"))
+
+    def test_homonym_and_missed_repeat(self):
+        c=block(("P1","אור השמש. אור הגיע. אור חזר."))
+        out,_,gaps,_=apply(c,mention("M1","אור","not_person"),
+                           mention("M1","אור","participant","P1",2),roster={"P1":["אור"]})
+        self.assertEqual(out["latest_messages"][0]["text"],"אור השמש. P1 הגיע. אור חזר.")
+        self.assertEqual(len(gaps),1)
+
+    def test_distinct_people_sharing_same_name_rejected_without_mutation(self):
+        r=registry()
+        c=block(("P1","דנה א ודנה ב"))
+        with self.assertRaisesRegex(IdentityPlanError,"share a name"):
+            apply(c,mention("M1","דנה","other_person","E1"),
+                    mention("M1","דנה","other_person","E2",2),state=r)
+        self.assertEqual(r.snapshot()["entities"],{})
+
+    def test_roster_coverage_when_no_mention_detected(self):
+        c=block(("P2","שלומי כועס"))
+        _,_,gaps,_=apply(c,roster={"P1":["שלומי"]})
+        self.assertEqual(len(gaps),1)
+
+class RuntimeTests(unittest.IsolatedAsyncioTestCase):
+    async def test_repair_bad_link_and_return_state(self):
+        c=block(("P1","שלומי הגיע"),("P2","שלומי כועס"))
+        bad=IdentityPlan(mentions=[mention("M1","שלומי","participant","P2")])
+        good=IdentityPlan(mentions=[mention("M1","שלומי","participant","P1"),
+                                    mention("M2","שלומי","participant","P1")])
+        class Provider:
+            def __init__(self):
+                self.calls=[]
+            async def complete_structured(self,**kwargs):
+                self.calls.append(kwargs)
+                return SimpleNamespace(model="small",decision=bad if len(self.calls)==1 else good,
+                                       input_tokens=10,output_tokens=5)
+        p=Provider()
+        result=await IdentityPseudonymizer(p,model="small").pseudonymize(c,roster={"P1":["שלומי"]},registry=registry())
+        self.assertEqual(result.status,"ready")
+        self.assertEqual(result.calls,2)
+        self.assertEqual(result.input_tokens,20)
+        self.assertIsNone(result.plan)
+        self.assertIn("validation_feedback",json.loads(p.calls[1]["data"]))
+        self.assertEqual(result.conversation["latest_messages"][1]["text"],"P1 כועס")
