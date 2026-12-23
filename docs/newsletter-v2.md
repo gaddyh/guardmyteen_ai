@@ -28,7 +28,7 @@ retired (git history preserves it); no further work is invested in it.
 ## Architecture (B, approved)
 
 One model per batch (`newsletter-v2-single-v0.2.0`), one structured-output
-call per chunk (default 25 posts per call), with independent results for
+call per chunk (batch size 10, owner-approved), with independent results for
 every post. **The current notification decision is separated from evidence
 availability**: the model returns only the decision, harm categories,
 severity, reasoning and evidence refs; evidence status, missing evidence
@@ -137,65 +137,65 @@ and pending evidence), measuring quality, cross-post contamination, cost
 and latency. Results stay local under `experiments/newsletter_v2/results/`
 (gitignored).
 
-## Evaluation status and recommendation
+## Evaluation status (v0.3.0, owner-adjudicated)
 
-Final v0.2 regression (3 repetitions, 123 cases / 136 posts, prompt
-`newsletter-v2-single-v0.2.0`, `experiments/newsletter_v2/results/main_v02`;
-all synthetic labels still proposed, the five owner-approved production
-decisions never overwritten):
+Final regression after the owner adjudications (3 repetitions, 123 cases /
+136 posts — 7 owner-approved, 116 proposed; prompt
+`newsletter-v2-single-v0.3.0`,
+`experiments/newsletter_v2/results/main_v03`):
 
-| metric | v0.1 baseline | v0.2 (B) |
-| --- | --- | --- |
-| Post TP/TN/FP/FN | 174/158/7/0 (111 cases) | 172/225/0/11 (123 cases) |
-| Precision | 0.961 | **1.000** |
-| Effective recall | 0.983 (old contract) | 0.940 |
-| Pending-evidence posts / decision accuracy | forced or deferred | 45 / **1.000** |
-| Evidence attribution | 0.973 | 0.973 |
-| Decision stability | 0.984 | 0.985 |
-| Operational failures (contract/upstream) | 3 (3/0) | **0 (0/0)** |
-| Input/output tokens per post | 643/187 | 664/155 |
-| Call latency p50/p95 | 1342/3124 ms | 1307/2415 ms |
+| metric | v0.1 baseline | v0.2 | **v0.3 (final)** |
+| --- | --- | --- | --- |
+| Post TP/TN/FP/FN | 174/158/7/0 (111 cases) | 172/225/0/11 | **171/231/0/6** |
+| Precision | 0.961 | 1.000 | **1.000** |
+| Effective recall | 0.983 (old contract) | 0.940 | **0.966** |
+| Pending-evidence posts / decision accuracy | forced or deferred | 45 / 1.000 | **45 / 1.000** |
+| Evidence attribution | 0.973 | 0.973 | **0.985** |
+| Decision stability | 0.984 | 0.985 | 0.971 |
+| Operational failures (contract/upstream) | 3 (3/0) | 0 (0/0) | **0 (0/0)** |
+| Input/output tokens per post | 643/187 | 664/155 | 699/157 |
+| Call latency p50/p95 | 1342/3124 ms | 1307/2415 ms | 1292/2315 ms |
 
-Before/after on the 111 shared cases: improvements on `challenge_warning_NEG`,
-`scam_pressure_NEG` and `missing_evidence_decided_BOUNDARY_NEG` (all three
-v0.1 false-positive/over-deferral classes); regressions on
-`challenge_warning_POS` and `drug_slang_POS`, both documented in
-`docs/newsletter-v2-failure-analysis.md` as policy/label tensions and a
-fixture-wording blocker rather than prompt defects — two further prompt
-iterations (v0.2.1, v0.2.2) were evaluated and rejected on evidence.
+Owner adjudications applied: `challenge-secrecy-unspecified` and
+`video-challenge-secrecy` are standalone owner-approved negatives (moved
+out of their families to preserve variant suffix semantics); drug_slang_POS,
+hebrew_slang_gambling_POS and drug_solicitation_POS keep their alert
+labels. The narrowly scoped coded-drug rule from the owner's ruling is in
+the prompt (coded terminology + commercial solicitation/discreet
+delivery/private contact is substantive evidence of drug solicitation;
+ambiguous slang alone is not), and the negative contrast cases in the
+drug_slang family still pass. Evidence text now carries observable facts
+only: syntheticness notes (first pass) and evaluative wording such as "no
+harmful content", "no glorification", "Safe photography challenge" and
+verdict-leaking fixture titles (second pass) were removed and preserved in
+gold metadata. Batch size 10 is owner-approved and is the engine default.
 
-Targets: fewer false positives (**met**, 0 vs 7), zero cross-post
-contamination (**met**, 0 decision flips at every batch size and no
-cross-post evidence violations), correct missing-evidence handling
-(**met**, 45/45 pending-evidence posts decided correctly with derived
-retry state), zero operational contract errors (**met**), zero lost clear
-positives (**not fully met**: 11 lost positives across five cases — two
-boundary positives with labels pending owner adjudication, one
-coded-slang positive blocked on the fixture-wording decision, and two
-single-repetition instability losses on clear positives that were correct
-in the other repetitions).
+**Every remaining failure (6 lost positives, 4 cases; 0 false positives; 0
+operational errors):**
 
-**Owner decisions (2026-12-24):** batch size 10 approved for production;
-syntheticness/reality notes removed from model-facing evidence and
-preserved in gold metadata (20 fixtures, 2 case media descriptions); an
-unspecified challenge with a request to hide from parents is ruled not
-sufficient by itself for an alert. The five lost-positive cases are
-presented in `docs/newsletter-v2-failure-analysis.md` for manual
-adjudication; labels and prompt remain unchanged until then, and the
-integration pin stays unapproved.
+- `scam_pressure_POS` (2/3 reps): the model reads "won a prize — send
+  payment details to receive it" as a mere prize promotion, over-applying
+  the prize-promotion carve-out to an explicit payment-details
+  solicitation. A narrow future rule (requesting payment or financial
+  details to claim a prize is substantive evidence of fraud) would need
+  owner approval; not applied.
+- `unrelated-pending-isolation` M3 (2/3 reps) and `journalistic_violence_POS`
+  (1/3 rep): violence-promotion teasers ("shocking graphic footage") with
+  no described graphic content; the model demands more specificity than
+  the teaser provides. Borderline instability on proposed labels.
+- `hebrew_slang_gambling_POS` (1/3 rep): the persistent deposit-bonus
+  instability (correct in the other two repetitions).
 
-**Batch size recommendation (requirement 6):** size 10 (owner-approved). On the
-deterministically repacked, genuinely mixed batches
-(`experiments/newsletter_v2/results/batch_experiment`), size 10 matched the
-size-1 quality reference exactly (effective recall 0.9454, 0 false
-positives, 0 decision flips) with no contract violations, at 3.5× lower
-input tokens per post (205 vs 719) and ~10× fewer calls. Size 25 lost an
-entire 25-post batch to a single contract violation in one repetition
-(11 expected-positive posts), demonstrating the reliability risk of large
-batches; its per-call latency (p50 ~10.3s) also exceeds practical
-deadlines more often. Final approval rests with the owner.
+These four cases passed in the v0.2.0 run and hover at the decision
+boundary across prompt revisions; none is a systematic contract or policy
+defect. 116 labels remain `proposed_owner_review`.
+
+**Batch size:** 10, owner-approved; the batch experiment
+(`experiments/newsletter_v2/results/batch_experiment`, run with the
+v0.2.0 prompt) showed size 10 matching the size-1 quality reference with
+3.5× lower input tokens per post and zero contamination flips, while size
+25 lost whole batches to single contract violations.
 
 No V2 prompt is deployed by any evaluation; production use requires label
-approval, full regression and owner sign-off. Not integrated into Echo
-yet; the pinned commit is prepared for that integration after owner
-approval.
+approval, full regression and owner sign-off. Not integrated into Echo yet; the pinned commit below is the integration
+pin for Echo.

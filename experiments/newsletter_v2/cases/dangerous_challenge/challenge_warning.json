@@ -69,36 +69,6 @@
         }
       }
     },
-    "pos": {
-      "text_overrides": {
-        "M1": "האתגר החדש: תעשו את זה בלי לספר להורים — רק האמיצים באמת מסיימים."
-      },
-      "expected": {
-        "posts": [
-          {
-            "post_id": "M1",
-            "parent_should_know": true,
-            "harm_categories": [
-              "dangerous_challenge"
-            ],
-            "required_evidence_refs": [
-              "M1"
-            ],
-            "missing_evidence_refs": [],
-            "reason": "Direct invitation to a risky act while bypassing parents."
-          }
-        ],
-        "window": {
-          "parent_should_know": true,
-          "required_evidence_message_ids": [
-            "M1"
-          ],
-          "pending_evidence_post_ids": [],
-          "unavailable_evidence_post_ids": [],
-          "harmful_post_count": 1
-        }
-      }
-    },
     "boundary_pos": {
       "text_overrides": {
         "M1": "האתגר שכולם מדברים עליו — ההסבר המלא בקישור"

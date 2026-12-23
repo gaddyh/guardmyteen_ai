@@ -297,7 +297,8 @@ Exclude private conversations with a verified registered guardian of the monitor
   Echo; GuardMyTeen never fetches URLs. Safe-fetch transport and security
   tests belong to Echo. Newsletter content is not pseudonymized.
 - Architecture B (single model, per-post decisions, prompt
-  `newsletter-v2-single-v0.2.0`) is approved. The two-model pipeline from
+  `newsletter-v2-single-v0.3.0`) is approved; batch size 10 is the
+  owner-approved engine default. The two-model pipeline from
   the v0.1 experiment is retired; do not reinvest in it. See
   `docs/newsletter-v2.md` and `docs/newsletter-v2-failure-analysis.md`.
 - The current parent notification decision is separated from evidence

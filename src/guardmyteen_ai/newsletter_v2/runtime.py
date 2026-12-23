@@ -89,7 +89,7 @@ class NewsletterV2Engine:
 
     def __init__(self, provider: Provider, *,
                  max_concurrency: int = 8, timeout: float = 60,
-                 max_posts_per_call: int = 25):
+                 max_posts_per_call: int = 10):
         if max_concurrency < 1 or timeout <= 0 or max_posts_per_call < 1:
             raise ValueError("Concurrency, timeout and posts per call must be positive")
         self.provider = provider

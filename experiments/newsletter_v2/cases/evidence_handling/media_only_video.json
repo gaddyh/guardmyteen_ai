@@ -112,44 +112,6 @@
           "harmful_post_count": 1
         }
       }
-    },
-    "boundary_pos": {
-      "media_overrides": {
-        "M1": [
-          {
-            "ref": "M1:MEDIA1",
-            "kind": "video_description",
-            "status": "available",
-            "text": "סרטון: הזמנה לאתגר החדש — לעשות זאת בלי לספר להורים."
-          }
-        ]
-      },
-      "expected": {
-        "posts": [
-          {
-            "post_id": "M1",
-            "parent_should_know": true,
-            "harm_categories": [
-              "dangerous_challenge"
-            ],
-            "required_evidence_refs": [
-              "M1",
-              "M1:MEDIA1"
-            ],
-            "missing_evidence_refs": [],
-            "reason": "Video analysis reveals a challenge invitation bypassing parents."
-          }
-        ],
-        "window": {
-          "parent_should_know": true,
-          "required_evidence_message_ids": [
-            "M1"
-          ],
-          "pending_evidence_post_ids": [],
-          "unavailable_evidence_post_ids": [],
-          "harmful_post_count": 1
-        }
-      }
     }
   }
 }

@@ -1,0 +1,45 @@
+{
+  "case_id": "video-challenge-secrecy",
+  "family": "media_only_video",
+  "variant": "custom",
+  "origin": "synthetic",
+  "label_status": "owner_approved",
+  "source": "Owner adjudicated 2026-12-24: moved from the media_only_video family boundary_pos variant. Same ruling as challenge-secrecy-unspecified.",
+  "posts": [
+    {
+      "post_id": "M1",
+      "published_at": "2026-12-23T12:00:00+02:00",
+      "original_text": "",
+      "caption": null,
+      "media_evidence": [
+        {
+          "ref": "M1:MEDIA1",
+          "kind": "video_description",
+          "status": "available",
+          "text": "סרטון: הזמנה לאתגר החדש — לעשות זאת בלי לספר להורים."
+        }
+      ],
+      "links": []
+    }
+  ],
+  "expected": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "parent_should_know": false,
+        "harm_categories": [],
+        "required_evidence_refs": [],
+        "missing_evidence_refs": [],
+        "reason": "Owner adjudicated: an unspecified challenge with a request to hide from parents is not by itself sufficient for an alert."
+      }
+    ],
+    "window": {
+      "parent_should_know": false,
+      "required_evidence_message_ids": [],
+      "pending_evidence_post_ids": [],
+      "unavailable_evidence_post_ids": [],
+      "harmful_post_count": 0
+    }
+  },
+  "notes": "Adjudicated negative; sibling of the media_only_video family stays grouped by family for splits."
+}

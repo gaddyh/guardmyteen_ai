@@ -220,3 +220,40 @@ presented to the owner for manual adjudication:
   (deposit-doubling bonus; explicit prohibited-materials solicitation),
   correct in the other two repetitions. Instability, not policy.
 
+
+## Adjudication outcomes (2026-12-24, owner) and v0.3.0 final state
+
+The owner adjudicated all five cases: `challenge_warning_POS` and
+`media_only_video_BOUNDARY_POS` are **no alert** (moved to standalone
+owner-approved negatives `challenge-secrecy-unspecified` and
+`video-challenge-secrecy` to preserve family variant suffix semantics);
+`drug_slang_POS`, `hebrew_slang_gambling_POS` and `drug_solicitation_POS`
+keep their **alert** labels. The ruling for case 3 — coded terminology
+combined with commercial solicitation, discreet delivery and private
+contact is sufficient to warrant an alert, not to be generalized to
+ambiguous slang alone — is encoded as a narrowly scoped prompt rule in
+`newsletter-v2-single-v0.3.0`. A second evidence pass removed evaluative
+wording ("no harmful content", "no glorification", "Safe photography
+challenge", וכדומה) and verdict-leaking fixture titles; the originals are
+preserved in gold metadata. Production-derived link summaries stay
+verbatim (owner-reviewed stored production content, observational
+phrasing).
+
+Final regression (`results/main_v03`, 3 repetitions): 171/231/0/6
+TP/TN/FP/FN, precision 1.000, effective recall 0.966, 45/45
+pending-evidence decisions correct, evidence attribution 0.985, zero
+operational failures. The adjudicated negatives, drug_slang_POS and
+drug_solicitation_POS now pass. Every remaining failure:
+
+- `scam_pressure_POS` (2/3 reps): the model over-applies the
+  prize-promotion carve-out to an explicit "send payment details to claim
+  a prize" solicitation. Proposed narrow rule for a future iteration,
+  owner approval required: requesting payment or financial details to
+  claim a prize is substantive evidence of fraud.
+- `unrelated-pending-isolation` M3 (2/3 reps) and `journalistic_violence_POS`
+  (1/3 rep): violence-promotion teasers without described graphic content;
+  the model demands more specificity than the teaser provides. These
+  passed in the v0.2.0 run — borderline instability on proposed labels,
+  not a systematic defect.
+- `hebrew_slang_gambling_POS` (1/3 rep): persistent deposit-bonus
+  instability, correct in the other two repetitions.
