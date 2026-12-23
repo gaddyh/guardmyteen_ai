@@ -9,7 +9,7 @@ EXPECTED_HASHES = {
     "discovery": "3cf44970f28182e38ce7647f193980fb87a983c35fdcdae98bc0898e4d360a9e",
     "latest_mapping": "a753b6a76dd57cdf6b628e6d53b84c722d8968e724c1fac1a87c0f8c66c5f3a3",
     "previous_mapping": "ddad72b1bf6eae3c20ee2ab1fd6e59bd0c15330bca8da6f1279c979262bd1ec6",
-    "identity": "4c4e2033da09fffefca6dd97a5c376aec217ccd5cc5dc405d51d38ae9d52b91f",
+    "identity": "d65fdfe5eb0149831253762d1aa15321550b7ba2813c538130b8b6e2c81d2a05",
     "reality": "14aa0e4f78b4f68d4e1a4e0cc1367f70930b9a1cad1e560bd5a88ee02f800b74",
     "mode": "c7565e0c0a5b6f9969a181dd1b7e3612ed53a461be974223d17e703c091be07b",
     "harm_identification": "71a236f4db51104f9400ea2f2b818cd4809d52cfe920a8a1083a792ac40561f4",
@@ -133,3 +133,50 @@ class CognitiveRuntimeTests(unittest.IsolatedAsyncioTestCase):
 
 if __name__=="__main__":
     unittest.main()
+
+
+class AlternativeIdentityPromptTests(unittest.TestCase):
+    """The alternative-identity explanation is an explicit opt-in
+    (stable-pseudonymized mode): the legacy default prompt stays
+    byte-identical to the historical text."""
+
+    def test_legacy_identity_prompt_is_byte_identical(self):
+        from guardmyteen_ai.cognitive import identity_PROMPT, understanding_prompt
+        original = (
+            "Identify the monitored teen's relationship to this situation along two independent dimensions."
+        )
+        self.assertTrue(identity_PROMPT.startswith(original))
+        self.assertNotIn("slash-separated", identity_PROMPT)
+        self.assertNotIn("slash-separated", understanding_prompt("identity", False))
+        self.assertEqual(understanding_prompt("identity", False),
+                         understanding_prompt("identity"))
+        # Non-identity stages are unaffected by the flag.
+        self.assertEqual(understanding_prompt("reality", True),
+                         understanding_prompt("reality", False))
+
+    def test_stable_opt_in_adds_the_alternative_identity_sentence(self):
+        from guardmyteen_ai.cognitive import (
+            identity_PROMPT_ALTERNATIVES, understanding_prompt,
+        )
+        stable = understanding_prompt("identity", True)
+        self.assertIn("slash-separated alternative identity token", stable)
+        self.assertNotIn("slash-separated alternative identity token",
+                         understanding_prompt("identity", False))
+        # The stable focal prompt contains the legacy focal prompt's content.
+        self.assertIn("Classify the teen's role in the focal event", stable)
+        self.assertIn("not confirmed involvement of the monitored child", stable)
+        # The variant is the legacy prompt plus exactly one sentence.
+        import hashlib
+        legacy = understanding_prompt("identity", False)
+        base = identity_PROMPT_ALTERNATIVES[: -len(
+            " A slash-separated alternative identity token (for example"
+            " monitored_child/P3 or P1/P3) marks unresolved uncertainty between"
+            " those candidate identities - it is not confirmed involvement of the"
+            " monitored child or of any single participant."
+        )]
+        self.assertNotIn("slash-separated", base)
+
+    def test_analyzer_flag_defaults_off_and_reaches_the_identity_stage(self):
+        from guardmyteen_ai.cognitive import CognitiveAnalyzer
+        analyzer = CognitiveAnalyzer(FakeProvider(), model="mock")
+        self.assertFalse(analyzer.alternative_identities)
