@@ -41,7 +41,10 @@ Roles:
   configured name, conservatively preserve the matching name and mark it
   ambiguous rather than proposing a replacement that the child guard rejects.
 - participant: link the mention to its actual P identifier only when supported
-  by a UNIQUE matching roster alias and context. If the roster lacks the
+  by a UNIQUE matching roster alias and context. An expressive spelling with
+  repeated final letters (רוני → רוניייי) can match the same alias when
+  context supports it; copy the ENTIRE expressive spelling as the surface.
+  Do not use E for a uniquely linked expressive spelling. If the roster lacks the
   name, explicit self-identification by a sender may support the link:
   provide evidence_message_id of that sender saying their own name.
   Never infer P labels just from turn order or name similarity.
@@ -51,7 +54,10 @@ Roles:
   which participant, use other_person rather than guessing a P ID.
 - ambiguous: may refer to the monitored child or cannot tell if a name.
   Preserve it and report uncertainty.
-- not_person: an ordinary-word homonym of a detected/roster name. Preserve it.
+- not_person: an ordinary-word homonym of a detected/roster name, or a named
+  fictional character explicitly referenced as such (e.g. אליס בארץ הפלאות).
+  Preserve it. Do not anonymize characters in titles or fictional references,
+  but a real participant with the same name can still be linked in other contexts.
   Classify EACH occurrence independently from its immediate context. A word
   used as an ordinary noun earlier can refer to a person later, even within
   the same sentence. When a matching roster name is the addressee or the
@@ -59,6 +65,11 @@ Roles:
   telling X to reply, X arriving), consider the personal interpretation;
   do not carry over the ordinary-word classification from earlier text.
   Use not_person only when the local context supports a non-person meaning.
+  Explicitly report EVERY boundary-valid occurrence of a roster alias even
+  when it is an ordinary word, including attached Hebrew prefixes. Example:
+  roster שני; "בעיקר את הגדודון השני" → surface שני, role not_person.
+  Do not silently omit these occurrences; the deterministic coverage audit
+  needs the classification. Embedded unrelated substrings need no entry.
 
 For participant, entity_id is the P ID, evidence_message_id is null for a
 unique roster alias or an explicit same-sender self-identification message ID.
@@ -187,6 +198,36 @@ def _explicit_self_id(message, participant, surface):
     return bool(match)
 
 
+def _alias_matches(surface, alias):
+    # Only exact normalization or repetition of the final letter. No fuzzy
+    # distance, phonetic matching, or arbitrary nickname inference.
+    surface, alias = _normalized(surface), _normalized(alias)
+    if surface == alias:
+        return True
+    return (len(alias) >= 2 and alias.isalpha() and surface.startswith(alias)
+            and bool(surface[len(alias):])
+            and all(ch == alias[-1] for ch in surface[len(alias):]))
+
+
+def _matches_child_variant(surface, child_words):
+    if any(_alias_matches(surface, word) for word in child_words):
+        return True
+    return any(re.fullmatch(r"ו?[שכבלמה]{1,2}|ו", surface[:size])
+               and any(_alias_matches(surface[size:], word) for word in child_words)
+               for size in range(1, min(3, len(surface)-1)+1))
+
+
+def _matching_participants(surface, by_alias):
+    return {pid for alias, pids in by_alias.items()
+            if _alias_matches(surface, alias) for pid in pids}
+
+
+def _candidate_name_pattern(name):
+    # Include expressive variants in coverage, not arbitrary embedded substrings.
+    return re.escape(name) + (re.escape(name[-1]) + "*"
+                              if len(name) >= 2 and name.isalpha() else "")
+
+
 def _canonical_surface(mention, roster, grouped_surfaces):
     """Recover an attached Hebrew prefix only from corroborated identity data.
 
@@ -198,16 +239,16 @@ def _canonical_surface(mention, roster, grouped_surfaces):
     candidates = set(grouped_surfaces.get((mention.role, mention.entity_id), ()))
     if mention.role == "participant":
         aliases = set(roster.get(mention.entity_id, ()))
-        if any(_normalized(surface) == _normalized(a) for a in aliases):
+        if any(_alias_matches(surface, a) for a in aliases):
             return surface, 0
         candidates.update(aliases)
     for alias in sorted(candidates, key=lambda n: (-len(n), n)):
         if len(alias) >= len(surface) or not re.search(r"[א-ת]", alias):
             continue
-        prefix = surface[:-len(alias)]
-        if (surface.endswith(alias)
-                and re.fullmatch(r"ו?[שכבלמה]{1,2}|ו", prefix)):
-            return alias, len(prefix)
+        for size in range(1, min(3, len(surface)-1)+1):
+            prefix, rest = surface[:size], surface[size:]
+            if re.fullmatch(r"ו?[שכבלמה]{1,2}|ו", prefix) and _alias_matches(rest, alias):
+                return rest, size
     return surface, 0
 
 
@@ -253,12 +294,14 @@ def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: Ch
         if m.role in ("participant","other_person"):
             surface, prefix_length = _canonical_surface(m,roster,grouped_surfaces)
             start += prefix_length
-            if _normalized(surface) in child_words or _overlaps_child_name(msg["text"],start,end,child):
+            if _matches_child_variant(m.surface, child_words) or _matches_child_variant(surface, child_words) or _overlaps_child_name(msg["text"],start,end,child):
                 fail("Would replace configured child name")
             if m.role=="participant":
                 if m.entity_id not in participants:
                     fail("Unknown P participant")
-                matching=by_alias.get(_normalized(surface),set())
+                matching=_matching_participants(surface,by_alias)
+                if prefix_length:
+                    matching |= _matching_participants(m.surface,by_alias)
                 if m.evidence_message_id is None:
                     if matching!={m.entity_id}:
                         fail("Participant link lacks unique roster match")
@@ -299,7 +342,7 @@ def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: Ch
     gaps=set()
     for mid,msg in messages.items():
         for name in known_names:
-            for match in re.finditer(re.escape(name),msg["text"],re.I):
+            for match in re.finditer(_candidate_name_pattern(name),msg["text"],re.I):
                 a,b=match.span()
                 if _boundary(msg["text"],a,b) and not any(x<=a and b<=y for x,y,_ in spans[mid]):
                     gaps.add((mid,a,b))

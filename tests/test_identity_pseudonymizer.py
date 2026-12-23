@@ -150,6 +150,55 @@ class IdentityPlanTests(unittest.TestCase):
         with self.assertRaisesRegex(IdentityPlanError,"self-identification"):
             apply(c,mention("M2","שלומי","participant","P2",evidence="M1"))
 
+    def test_expressive_participant_full_span_and_prefix(self):
+        c=block(("P2","רוניייי מזל טוב! אמרתי לרונייי להגיע"))
+        out,counts,gaps,_=apply(c,mention("M1","רוניייי","participant","P1"),
+            mention("M1","לרונייי","participant","P1"),roster={"P1":["רוני"]})
+        self.assertEqual(out["latest_messages"][0]["text"],"P1 מזל טוב! אמרתי ל־P1 להגיע")
+        self.assertEqual(counts["participant"],2)
+        self.assertFalse(gaps)
+
+    def test_expressive_coverage_if_omitted(self):
+        c=block(("P2","מזל טוב רוניייי"))
+        _,_,gaps,_=apply(c,roster={"P1":["רוני"]})
+        self.assertEqual(len(gaps),1)
+
+    def test_expressive_child_must_not_be_replaced(self):
+        c=block(("P2","אמרתי לרוניייי להגיע"),child="רוני")
+        for role,entity,roster in [("other_person","E1",{}),
+                                   ("participant","P1",{"P1":["רוני"]})]:
+            with self.subTest(role=role):
+                with self.assertRaisesRegex(IdentityPlanError,"child"):
+                    apply(c,mention("M1","לרוניייי",role,entity),roster=roster)
+        out,_,gaps,_=apply(c,mention("M1","רוניייי","monitored_child"))
+        self.assertEqual(out,c)
+        self.assertFalse(gaps)
+
+    def test_expressive_alias_collision_not_linked(self):
+        c=block(("P3","רוניייי הגיע"))
+        with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
+            apply(c,mention("M1","רוניייי","participant","P1"),
+                  roster={"P1":["רוני"],"P2":["רוניי"]})
+
+    def test_no_fuzzy_similar_name_link(self):
+        c=block(("P2","רונית הגיעה"))
+        with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
+            apply(c,mention("M1","רונית","participant","P1"),roster={"P1":["רוני"]})
+
+    def test_ordinal_not_person_closes_coverage(self):
+        c=block(("P2","בעיקר את הגדודון השני"))
+        out,counts,gaps,_=apply(c,mention("M1","שני","not_person"),roster={"P1":["שני"]})
+        self.assertEqual(out,c)
+        self.assertEqual(counts["not_person"],1)
+        self.assertFalse(gaps)
+
+    def test_fictional_character_preserved_next_to_real_participant(self):
+        c=block(("P2","דנה את פחדת מאליס בארץ הפלאות"))
+        out,_,gaps,_=apply(c,mention("M1","דנה","participant","P1"),
+            mention("M1","אליס","not_person"),roster={"P1":["דנה"]})
+        self.assertEqual(out["latest_messages"][0]["text"],"P1 את פחדת מאליס בארץ הפלאות")
+        self.assertFalse(gaps)
+
     def test_same_name_roster_collision_rejected(self):
         c=block(("P1","שלומי בא"))
         with self.assertRaisesRegex(IdentityPlanError,"unique roster"):
