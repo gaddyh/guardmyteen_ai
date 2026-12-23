@@ -37,6 +37,35 @@ def _http_error(exc: httpx.HTTPStatusError) -> str:
 DecisionT = TypeVar("DecisionT", bound=BaseModel)
 
 
+def _strict_schema(schema: object) -> object:
+    """Normalize a pydantic JSON schema for strict structured outputs.
+
+    The Responses endpoint's ``strict`` mode rejects schemas that carry
+    a ``default`` keyword or that leave any property out of
+    ``required``. Pydantic emits both whenever a model field has a
+    Python default (e.g. ``alternatives: list[str] | None = None``),
+    which made otherwise-valid models uncallable after such a field
+    was introduced. The normalizer is a no-op for schemas that already
+    conform (all fields required, no defaults — every historical
+    decision contract): it only strips ``default`` keys and completes
+    ``required`` so the emitted contract accepts exactly the same
+    values the pydantic model itself accepts.
+    """
+    if isinstance(schema, list):
+        return [_strict_schema(item) for item in schema]
+    if not isinstance(schema, dict):
+        return schema
+    normalized = {key: _strict_schema(value) for key, value in schema.items()}
+    normalized.pop("default", None)
+    properties = normalized.get("properties")
+    if normalized.get("type") == "object" and isinstance(properties, dict):
+        for prop in properties.values():
+            if isinstance(prop, dict):
+                prop.pop("default", None)
+        normalized["required"] = sorted(properties)
+    return normalized
+
+
 @dataclass(frozen=True)
 class Completion(Generic[DecisionT]):
     decision: DecisionT
@@ -74,7 +103,7 @@ class OpenAIProvider:
                     "input": data,
                     "text": {"format": {
                         "type": "json_schema", "name": schema_name,
-                        "strict": True, "schema": decision_type.model_json_schema(),
+                        "strict": True, "schema": _strict_schema(decision_type.model_json_schema()),
                     }},
                 },
             )
