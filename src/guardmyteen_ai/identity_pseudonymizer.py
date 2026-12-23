@@ -44,11 +44,14 @@ Roles:
   Hebrew preposition attached to the name. A short excerpt, an empty roster,
   the child's absence as a sender, or the mere possibility that someone else
   has the same name is NOT a reason to mark it ambiguous.
-  A boundary-valid mention matching a listed monitored_child_alias, or a
-  close single-character typo or expressive elongation of the configured
-  child name or a listed alias, is also monitored_child — unless a roster
-  participant carries that same name, in which case the same-name collision
-  rule below applies.
+  A boundary-valid mention matching a listed monitored_child_alias is
+  also monitored_child — unless a roster participant carries that same
+  name, in which case the same-name collision rule below applies. A close
+  single-character typo or expressive elongation of the configured child
+  name or a listed alias is monitored_child only with contextual
+  corroboration in the conversation (for example the child
+  self-identifying or the reference being resolved in context); a
+  similar spelling alone, without corroboration, stays ambiguous.
   First distinguish ordinary words and fictional references: these remain
   not_person even when they match the configured child name.
   For example, child "גל", empty roster: "גל, תבוא בבקשה" and "אמרתי לגל
