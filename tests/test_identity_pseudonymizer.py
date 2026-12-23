@@ -31,9 +31,10 @@ def seeded(next_p):
     state=registry().snapshot(); state["next_p"]=next_p
     return registry(state)
 
-def apply(c,*mentions,roster=None,state=None):
+def apply(c,*mentions,roster=None,state=None,historical=None):
     return apply_identity_plan(c,IdentityPlan(mentions=list(mentions)),roster=roster or {},
-                               registry=state or registry())
+                               registry=state or registry(),
+                               historical_alias_candidates=historical)
 
 class RegistryTests(unittest.TestCase):
     def test_participant_persists_and_no_raw_mapping(self):
@@ -426,3 +427,77 @@ class MonitoredChildAliasEnvelopeTests(unittest.TestCase):
         self.assertIn("known nicknames", captured["prompt"])
         self.assertIn("same-name collision", captured["prompt"])
         self.assertEqual(result.status, "ready")
+
+
+class HistoricalAliasCandidatesTests(unittest.TestCase):
+    """Persisted historical alias candidates (alias-hash → labels) join
+    the deterministic candidate set: an ambiguity between historical
+    participants becomes an explicit alternative token — never a new
+    identity, never a guessed resolution."""
+
+    def _historical(self, registry, names):
+        return {registry.alias_hash(name): labels for name, labels in names.items()}
+
+    def test_historical_candidates_between_two_participants(self):
+        r = registry()
+        historical = self._historical(r, {"דנה": ["P1", "P3"]})
+        c = block(("P9", "דנה באה"))
+        out, counts, gaps, _ = apply(
+            c,
+            mention("M1", "דנה", "ambiguous", alternatives=["P1", "P3"]),
+            roster={},
+            state=r,
+            historical=historical,
+        )
+        self.assertEqual(out["latest_messages"][0]["text"], "P1/P3 באה")
+        self.assertEqual(counts["alternatives"], 1)
+        self.assertEqual(counts["ambiguous"], 0)
+
+    def test_historical_candidates_with_prefixed_surface(self):
+        r = registry()
+        historical = self._historical(r, {"דנה": ["P1", "P3"]})
+        c = block(("P9", "אמרתי לדנה לבוא"))
+        out, _, _, _ = apply(
+            c,
+            mention("M1", "לדנה", "ambiguous", alternatives=["P1", "P3"]),
+            roster={},
+            state=r,
+            historical=historical,
+        )
+        self.assertEqual(out["latest_messages"][0]["text"], "אמרתי P1/P3 לבוא")
+
+    def test_historical_candidates_including_monitored_child(self):
+        r = registry()
+        historical = self._historical(r, {"מיקה": ["P1"]})
+        c = block(("P9", "מיקה באה"), child="מיקה")
+        out, _, _, _ = apply(
+            c,
+            mention("M1", "מיקה", "ambiguous",
+                    alternatives=["monitored_child", "P1"]),
+            roster={},
+            state=r,
+            historical=historical,
+        )
+        self.assertEqual(out["latest_messages"][0]["text"], "monitored_child/P1 באה")
+
+    def test_historical_candidates_reject_unsupported_and_incomplete(self):
+        r = registry()
+        historical = self._historical(r, {"דנה": ["P1", "P3"]})
+        c = block(("P9", "דנה באה"))
+        with self.assertRaisesRegex(IdentityPlanError, "Unsupported|surface support"):
+            apply(c, mention("M1", "דנה", "ambiguous", alternatives=["P1"]),
+                  roster={}, state=r, historical=historical)
+        with self.assertRaisesRegex(IdentityPlanError, "Unsupported|surface support"):
+            apply(c, mention("M1", "דנה", "ambiguous",
+                             alternatives=["P1", "P3", "P7"]),
+                  roster={}, state=r, historical=historical)
+        with self.assertRaisesRegex(IdentityPlanError, "Unsupported|surface support"):
+            apply(c, mention("M1", "דנה", "ambiguous", alternatives=["P1", "P9"]),
+                  roster={}, state=r, historical=historical)
+
+    def test_without_historical_map_the_roster_rules_apply(self):
+        r = registry()
+        c = block(("P9", "דנה באה"))
+        with self.assertRaisesRegex(IdentityPlanError, "Unsupported|surface support"):
+            apply(c, mention("M1", "דנה", "ambiguous", alternatives=["P1", "P3"]),
+                  roster={}, state=r)

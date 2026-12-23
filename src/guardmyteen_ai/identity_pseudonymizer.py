@@ -313,22 +313,35 @@ class IdentityPlanError(ValueError):
             self.feedback["message_id"]=message_id
 
 
-def _deterministic_alternatives(surface, by_alias, child_words, participants):
+def _deterministic_alternatives(surface, by_alias, child_words, participants,
+                                 registry=None, historical=None):
     """The deterministic candidate set for an ambiguous surface.
 
     Exactly the roster participants whose aliases match the surface
     (the runtime's own matcher, Hebrew attached prefixes included), plus
     the monitored-child marker when the surface matches a child
-    name/alias word. An alternative-identity token may never invent a
-    candidate outside this set.
+    name/alias word, plus — when the caller supplies persisted
+    historical alias candidates (alias-hash → P labels; the caller owns
+    the registry that computed the hashes) — every label historically
+    associated with the surface's name, prefix-stripped variants
+    included. Historical lookups hash the in-memory surface only: no
+    plaintext name is recovered or persisted. An alternative-identity
+    token may never invent a candidate outside this set.
     """
     candidates=set(_matching_participants(surface,by_alias))
     child_hit=_matches_child_variant(surface,child_words)
+    probes={surface}
     for size in range(1, min(3, len(surface)-1)+1):
         prefix, rest = surface[:size], surface[size:]
         if re.fullmatch(r"ו?[שכבלמה]{1,2}|ו", prefix):
             candidates |= _matching_participants(rest,by_alias)
             child_hit = child_hit or _matches_child_variant(rest,child_words)
+            probes.add(rest)
+    if registry is not None and historical:
+        for probe in probes:
+            labels = historical.get(registry.alias_hash(probe))
+            if labels:
+                candidates |= set(labels)
     if child_hit:
         candidates.add("monitored_child")
     return candidates
@@ -341,7 +354,8 @@ def _alternatives_token(alternatives):
     return "/".join((["monitored_child"] if child else [])+ps)
 
 
-def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: ChatIdentityRegistry):
+def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: ChatIdentityRegistry,
+                        historical_alias_candidates=None):
     """Pure transform; returns candidate, counts, coverage gaps, next registry state.
 
     Never mutates the supplied registry or conversation. Invalid links are
@@ -401,11 +415,14 @@ def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: Ch
             if m.entity_id is not None or m.evidence_message_id is not None:
                 fail("Preserved mention must not have identity ID")
             if m.role=="ambiguous" and m.alternatives is not None:
+                historical = historical_alias_candidates or {}
+                historical_labels = {label for labels in historical.values() for label in labels}
                 if (len(m.alternatives)<2 or len(set(m.alternatives))!=len(m.alternatives)
                         or any(a!="monitored_child" and (not re.fullmatch(r"P[1-9][0-9]{0,3}",a)
-                            or a not in participants) for a in m.alternatives)):
+                            or a not in participants and a not in historical_labels) for a in m.alternatives)):
                     fail("Unsupported alternative identities")
-                if set(m.alternatives)!=_deterministic_alternatives(m.surface,by_alias,child_words,participants):
+                if set(m.alternatives)!=_deterministic_alternatives(m.surface,by_alias,child_words,
+                        participants,registry,historical):
                     fail("Alternative identities lack surface support")
             elif m.alternatives is not None:
                 fail("Alternatives require an ambiguous mention")
