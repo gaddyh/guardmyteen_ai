@@ -9,7 +9,7 @@ EXPECTED_HASHES = {
     "discovery": "3cf44970f28182e38ce7647f193980fb87a983c35fdcdae98bc0898e4d360a9e",
     "latest_mapping": "a753b6a76dd57cdf6b628e6d53b84c722d8968e724c1fac1a87c0f8c66c5f3a3",
     "previous_mapping": "ddad72b1bf6eae3c20ee2ab1fd6e59bd0c15330bca8da6f1279c979262bd1ec6",
-    "identity": "d65fdfe5eb0149831253762d1aa15321550b7ba2813c538130b8b6e2c81d2a05",
+    "identity": "4c4e2033da09fffefca6dd97a5c376aec217ccd5cc5dc405d51d38ae9d52b91f",
     "reality": "14aa0e4f78b4f68d4e1a4e0cc1367f70930b9a1cad1e560bd5a88ee02f800b74",
     "mode": "c7565e0c0a5b6f9969a181dd1b7e3612ed53a461be974223d17e703c091be07b",
     "harm_identification": "71a236f4db51104f9400ea2f2b818cd4809d52cfe920a8a1083a792ac40561f4",
