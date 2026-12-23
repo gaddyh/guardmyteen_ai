@@ -174,6 +174,32 @@ class IdentityPlanTests(unittest.TestCase):
         self.assertEqual(out,c)
         self.assertFalse(gaps)
 
+    def test_exact_child_name_with_prefix_and_no_roster(self):
+        c=block(("P2","אמרתי ליובל להגיע. יובל, אתה בא?"),child="יובל")
+        out,counts,gaps,_=apply(c,mention("M1","יובל","monitored_child"),
+            mention("M1","יובל","monitored_child",occurrence=2))
+        self.assertEqual(out,c)
+        self.assertEqual(counts["monitored_child"],2)
+        self.assertEqual(counts["ambiguous"],0)
+        self.assertFalse(gaps)
+
+    def test_exact_child_name_ordinary_word_and_address(self):
+        c=block(("P2","גל גדול הגיע לחוף. גל, תבוא"),child="גל")
+        out,counts,gaps,_=apply(c,mention("M1","גל","not_person"),
+            mention("M1","גל","monitored_child",occurrence=2))
+        self.assertEqual(out,c)
+        self.assertEqual(counts["not_person"],1)
+        self.assertEqual(counts["monitored_child"],1)
+        self.assertFalse(gaps)
+
+    def test_exact_child_collision_remains_ambiguous(self):
+        c=block(("P2","יובל מגיע"),child="יובל")
+        out,counts,gaps,_=apply(c,mention("M1","יובל","ambiguous"),
+            roster={"P1":["יובל"]})
+        self.assertEqual(out,c)
+        self.assertEqual(counts["ambiguous"],1)
+        self.assertFalse(gaps)
+
     def test_expressive_alias_collision_not_linked(self):
         c=block(("P3","רוניייי הגיע"))
         with self.assertRaisesRegex(IdentityPlanError,"unique roster"):

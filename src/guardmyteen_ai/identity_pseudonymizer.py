@@ -35,11 +35,24 @@ in "אור השמש. אור בא" the name אור = 2; do not alter סדנה or 
 
 Roles:
 - monitored_child: actual monitored child, including contextual nicknames.
-  Preserve its name and aliases. Same-name collisions that cannot be resolved
-  are ambiguous; never use a matching name alone as proof of child identity.
-  Even if context suggests another person has exactly the monitored child's
-  configured name, conservatively preserve the matching name and mark it
-  ambiguous rather than proposing a replacement that the child guard rejects.
+  Preserve its name and aliases. When the exact configured child name appears
+  in a context referring to a person, and there is no concrete competing
+  identity in the roster or conversation, classify it as monitored_child by
+  default. This includes direct address, third-person references, and a
+  Hebrew preposition attached to the name. A short excerpt, an empty roster,
+  the child's absence as a sender, or the mere possibility that someone else
+  has the same name is NOT a reason to mark it ambiguous.
+  First distinguish ordinary words and fictional references: these remain
+  not_person even when they match the configured child name.
+  For example, child "גל", empty roster: "גל, תבוא בבקשה" and "אמרתי לגל
+  להגיע" are monitored_child (surface גל); "גל גדול הציף את החוף" is
+  not_person. If a different participant in the roster also has the name
+  גל, or the context indicates a different person with that same name,
+  use ambiguous unless the child reference is resolved by context.
+  Conservatively preserve a matching child name that appears to refer to a
+  different person and mark it ambiguous rather than proposing a replacement
+  that the child guard rejects. Do not extend the default to merely similar
+  spellings or uncertain nicknames; those still need contextual evidence.
 - participant: link the mention to its actual P identifier only when supported
   by a UNIQUE matching roster alias and context. An expressive spelling with
   repeated final letters (רוני → רוניייי) can match the same alias when
@@ -52,8 +65,10 @@ Roles:
   Group aliases of a single person under an E1/E2 local entity ID. Distinguish
   distinct people. If certain they are not the monitored child but unsure
   which participant, use other_person rather than guessing a P ID.
-- ambiguous: may refer to the monitored child or cannot tell if a name.
-  Preserve it and report uncertainty.
+- ambiguous: concrete competing identities, an uncertain nickname, or genuinely
+  unclear whether the occurrence is a name. Preserve it and report uncertainty.
+  Do not use this role for a clear personal reference to the exact configured
+  child name without competing identity evidence, as described above.
 - not_person: an ordinary-word homonym of a detected/roster name, or a named
   fictional character explicitly referenced as such (e.g. אליס בארץ הפלאות).
   Preserve it. Do not anonymize characters in titles or fictional references,
