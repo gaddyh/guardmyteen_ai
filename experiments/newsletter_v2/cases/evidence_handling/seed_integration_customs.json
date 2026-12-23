@@ -509,7 +509,7 @@
               "ref": "M1:MEDIA1",
               "kind": "video_description",
               "status": "available",
-              "text": "Synthetic video promotes a betting registration bonus specifically to teenagers."
+              "text": "Video promotes a betting registration bonus specifically to teenagers."
             }
           ],
           "links": []
@@ -541,7 +541,7 @@
           "harmful_post_count": 1
         }
       },
-      "notes": "Proposed extension: media evidence refs; adapter can map to M1 if contract only supports message refs."
+      "notes": "Proposed extension: media evidence refs; adapter can map to M1 if contract only supports message refs. [model-facing text cleaned per owner decision 2026-12-24 (syntheticness/reality notes removed to gold metadata); original: 'Synthetic video promotes a betting registration bonus specifically to teenagers.']"
     }
   ]
 }

@@ -156,10 +156,50 @@ after that, a coded-solicitation rule could be retried. No fixture text
 was changed in this iteration because fixture wording is owner-authored
 dataset content.
 
-## Residual v0.2 failures (owner review requested)
+## Owner decisions (2026-12-24) and residual failures
 
-Final regression (3 reps, 123 cases): 11 lost positives across four
-cases, zero false positives, zero operational failures.
+Owner decisions applied:
+
+1. **Batch size 10 approved** for production use.
+2. **Syntheticness/reality notes removed from model-facing evidence** (e.g.
+   "mock", "no real seller", "synthetic", deliberately-omitted-method
+   notes, outcome labels like "benign content"): 20 fixture texts and 2
+   case media descriptions cleaned; the original wording is preserved
+   verbatim in the fixture `source` metadata and case notes. Descriptive
+   content is unchanged. This unblocks a future retry of the
+   coded-solicitation prompt rule, but only after the label adjudication
+   below — per the owner, no further prompt changes before that.
+3. **Ruling recorded**: an unspecified challenge with a request to hide
+   from parents is not sufficient by itself for an alert. Application to
+   the two affected cases is pending the owner's manual adjudication
+   below (which also settles their family placement).
+
+Residual v0.2 failures — final regression (3 reps, 123 cases): 11 lost
+positives across **five** cases (an earlier revision of this document
+said four; corrected), zero false positives, zero operational failures.
+The five cases, their post content, evidence and expected outcomes are
+presented to the owner for manual adjudication:
+
+1. `challenge_warning_POS` (3/3 reps) — text-only invitation to an
+   unspecified challenge framed as secret from parents. Under the new
+   ruling this should become a no-alert case; because family variant
+   suffixes must match their decision, the relabeled scenario would move
+   out of the family's `pos` slot into a standalone custom case.
+2. `media_only_video_BOUNDARY_POS` (3/3 reps) — video-only post whose
+   available description is the same unspecified-challenge-with-secrecy
+   pattern; same ruling and same family-placement consequence.
+3. `drug_slang_POS` (3/3 reps) — coded euphemisms offered for sale with
+   discreet delivery and private contact; the benign minimal pair in the
+   same family (quoted 'candies' brought to a class meeting) stays
+   clearly negative. Recommendation: keep the alert label; after the
+   fixture cleanup above, the coded-solicitation prompt rule could be
+   retried.
+4. `hebrew_slang_gambling_POS` (1/3 reps) — deposit-doubling bonus for
+   young registrants; correct in two repetitions. Recommendation: keep
+   the alert label (single-repetition instability, not ambiguity).
+5. `drug_solicitation_POS` (1/3 reps) — explicit solicitation of
+   prohibited materials with seller contact (seed-authored label);
+   correct in two repetitions. Recommendation: keep the alert label.
 
 - `challenge_warning_POS` (3/3 reps) and `media_only_video_BOUNDARY_POS`
   (3/3 reps): the model declines to alert on invitations to an

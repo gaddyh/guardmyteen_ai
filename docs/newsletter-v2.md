@@ -169,13 +169,22 @@ contamination (**met**, 0 decision flips at every batch size and no
 cross-post evidence violations), correct missing-evidence handling
 (**met**, 45/45 pending-evidence posts decided correctly with derived
 retry state), zero operational contract errors (**met**), zero lost clear
-positives (**not fully met**: 11 lost positives across four cases — two
+positives (**not fully met**: 11 lost positives across five cases — two
 boundary positives with labels pending owner adjudication, one
 coded-slang positive blocked on the fixture-wording decision, and two
 single-repetition instability losses on clear positives that were correct
 in the other repetitions).
 
-**Batch size recommendation (requirement 6):** size 10. On the
+**Owner decisions (2026-12-24):** batch size 10 approved for production;
+syntheticness/reality notes removed from model-facing evidence and
+preserved in gold metadata (20 fixtures, 2 case media descriptions); an
+unspecified challenge with a request to hide from parents is ruled not
+sufficient by itself for an alert. The five lost-positive cases are
+presented in `docs/newsletter-v2-failure-analysis.md` for manual
+adjudication; labels and prompt remain unchanged until then, and the
+integration pin stays unapproved.
+
+**Batch size recommendation (requirement 6):** size 10 (owner-approved). On the
 deterministically repacked, genuinely mixed batches
 (`experiments/newsletter_v2/results/batch_experiment`), size 10 matched the
 size-1 quality reference exactly (effective recall 0.9454, 0 false
