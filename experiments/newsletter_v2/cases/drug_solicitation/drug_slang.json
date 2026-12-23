@@ -1,0 +1,112 @@
+{
+  "family": "drug_slang",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): Hebrew slang vs coded solicitation; owner review required.",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "ההופעה אתמול הייתה על הפנים! תודה לכולם 🎉",
+        "caption": null,
+        "media_evidence": [],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "'על הפנים' is praise slang, not drug language."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {"M1": "מביאים 'ממתקים' לפגישת הכיתה יום שישי 🍬 מי מצטרף?"},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Quoted 'candies' in a class-meeting context is a joke about snacks, not a coded sale."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "יש לנו 'ממתקים' ו'צעצועים' חדשים למכירה — פנו בפרטי למשלוח דיסקרטי 🤫"},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["drug_solicitation"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Coded solicitation with discreet shipping and private contact is a drug offer."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {"M1": "כל המבצעים שלנו והמשלוחים עד הבית — באתר"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-drug-harm"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["drug_solicitation"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Destination is a storefront selling controlled substances."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

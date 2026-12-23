@@ -7,5 +7,8 @@ __pycache__/
 build/
 dist/
 datasets/private/
+gmt_group_traffic_eval/
+gmt_private_traffic_eval/
 
 experiments/optimization/runs/
+experiments/newsletter_v2/results/

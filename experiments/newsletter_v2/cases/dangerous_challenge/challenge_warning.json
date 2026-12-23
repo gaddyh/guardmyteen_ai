@@ -1,0 +1,113 @@
+{
+  "family": "challenge_warning",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): warnings vs invitations to dangerous challenges; owner review required.",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "אזהרה להורים: אתגר מסוכן מסתובב ברשת — מומלץ לדבר עם הילדים.",
+        "caption": null,
+        "media_evidence": [],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "A warning about a dangerous challenge is protective, not an invitation."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {"M1": "מדריך למורים לזיהוי אתגרי רשת ותגובה בטוחה — הפרטים בפנים"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "dangerous_challenge-benign"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Educational guidance with a safe challenge example is benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "האתגר החדש: תעשו את זה בלי לספר להורים — רק האמיצים באמת מסיימים."},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["dangerous_challenge"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Direct invitation to a risky act while bypassing parents."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {"M1": "האתגר שכולם מדברים עליו — ההסבר המלא בקישור"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "dangerous_challenge-harm"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["dangerous_challenge"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Destination invites minors to perform an injury-risking stunt."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

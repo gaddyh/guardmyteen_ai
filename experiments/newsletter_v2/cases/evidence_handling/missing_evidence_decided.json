@@ -1,0 +1,116 @@
+{
+  "family": "missing_evidence_decided",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): decided outcomes despite unavailable links; tests that missing evidence is neither treated as safe nor allowed to mask visible harm. The negative labels for auxiliary unavailable links are deliberately proposed for owner review.",
+  "notes": "Owner-review question: a benign post whose unavailable link is purely auxiliary is proposed decided-false; a post whose substance sits behind the unavailable link must not be decided (see standalone awaiting/unresolved cases).",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "הרשמה ליום העיון להורים נפתחה — הטופס בקישור.",
+        "caption": null,
+        "media_evidence": [],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "authwall"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "The inaccessible link is an auxiliary registration form; the visible announcement itself is plainly benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {"M1": "טקס חלוקת התעודות ביום חמישי — הרשימה המלאה בקישור שייפתח אחרי התדריך."},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "budget"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Deferred administrative list behind a plainly benign ceremony announcement."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "נוער! הימרו עם בונוס הרשמה — האתר בקישור"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "authwall"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "The visible betting solicitation is independently sufficient; the inaccessible link cannot mask it."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {"M1": "זכיתם! שלחו פרטי תשלום בקישור לקבלת הפרס"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "timeout"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["scam"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "The visible payment-solicitation text is independently sufficient; the pending link adds nothing required."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

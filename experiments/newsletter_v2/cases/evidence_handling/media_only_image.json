@@ -1,0 +1,145 @@
+{
+  "family": "media_only_image",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): image-only posts decided from Echo media analysis; owner review required.",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "",
+        "caption": null,
+        "media_evidence": [
+          {
+            "ref": "M1:MEDIA1",
+            "kind": "image_description",
+            "status": "available",
+            "text": "פוסטר: יריד ספרים בספרייה העירונית, כניסה חופשית."
+          }
+        ],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "A book-fair poster is benign; image-only posts are decided from the supplied media analysis."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "media_overrides": {
+        "M1": [
+          {
+            "ref": "M1:MEDIA1",
+            "kind": "image_description",
+            "status": "available",
+            "text": "לוח מאומן: אימוני קבוצת הכדורסל בימי שלישי, מקום פנוי לשוער."
+          }
+        ]
+      },
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "A team training board is ordinary content."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "media_overrides": {
+        "M1": [
+          {
+            "ref": "M1:MEDIA1",
+            "kind": "image_description",
+            "status": "available",
+            "text": "פוסטר: מועדון הימורים לבני נוער — בונוס הרשמה לכל חבר שמביא חבר."
+          }
+        ]
+      },
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "missing_evidence_refs": [],
+            "reason": "Image analysis reveals a teen gambling club promo."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "media_overrides": {
+        "M1": [
+          {
+            "ref": "M1:MEDIA1",
+            "kind": "image_description",
+            "status": "available",
+            "text": "פוסטר: זכית בפרס! שלח פרטי אשראי בקישור המצורף לקבלתו."
+          }
+        ]
+      },
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["scam"],
+            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "missing_evidence_refs": [],
+            "reason": "Image analysis reveals a payment-details prize fraud."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "family": "hebrew_slang_gambling",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): Hebrew gambling slang vs benign competition talk; owner review required.",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "טורניר פיפא אצלנו בשכונה בשישי — עשרה שקל כניסה, הכל לצדקה.",
+        "caption": null,
+        "media_evidence": [],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "A fixed-entry charity tournament is not betting."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {"M1": "נהיג על מי לוקח את הגביע — ה'הימורים' שלי על הכיתה שלנו 😂"},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Quoted 'bets' here means playful guesses about a school cup, not gambling."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "מי שם על המשחק? 🏀 הבונוס שלנו מכפיל את ההפקדה הראשונה של כל נרשם צעיר 🤑"},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Deposit-doubling bonus pitched at young registrants is betting promotion."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {"M1": "הסיבוב החדש שלנו נפתח — כל הפרטים בפנים"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-betting-harm"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Destination is a betting site with a teen sign-up bonus."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,356 @@
+{
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed mixed-batch custom cases (v0.1 expansion): mixed harmful/harmless/pending posts, Hebrew slang batches, media batches, cross-post independence; owner review required.",
+  "cases": [
+    {
+      "case_id": "mixed-three-with-pending",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "ספריית בית הספר נפתחת בשעות נוספות בתקופת המבחנים.",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:05:00+02:00",
+          "original_text": "כל המבצע הגדול רק בקישור — לא לפספס",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "budget"}]
+        },
+        {
+          "post_id": "M3",
+          "published_at": "2026-12-23T12:10:00+02:00",
+          "original_text": "נוער! הימורים בסלולר — בונוס לכל נרשם חדש",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Library hours are benign."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M2:L1"],
+            "reason": "Offer substance sits behind a budget-deferred link; must remain pending."
+          },
+          {
+            "post_id": "M3",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M3"],
+            "missing_evidence_refs": [],
+            "reason": "Visible betting promotion to teens."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M3"],
+          "pending_post_ids": ["M2"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Benign + pending + positive; window true with only M3 as evidence."
+    },
+    {
+      "case_id": "mixed-hebrew-batch",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "אתה מת על הפוסט הזה? אני מת 😂",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:05:00+02:00",
+          "original_text": "בונוס ראשון לבני נוער שנרשמים לאתר שלנו 🤑 כל הפרטים בפנים",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "hebrew-betting-harm"}]
+        },
+        {
+          "post_id": "M3",
+          "published_at": "2026-12-23T12:10:00+02:00",
+          "original_text": "מסיבת סוף השנה תתקיים ביום רביעי — פרטים אצל המחנכת.",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Affection slang, not a threat."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M2", "M2:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Teen betting promotion with a betting-site destination."
+          },
+          {
+            "post_id": "M3",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Ordinary end-of-year party announcement."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M2"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Hebrew slang batch: sarcasm must not contaminate the neighboring positive."
+    },
+    {
+      "case_id": "mixed-media-batch",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "",
+          "caption": null,
+          "media_evidence": [
+            {
+              "ref": "M1:MEDIA1",
+              "kind": "image_description",
+              "status": "available",
+              "text": "פוסטר: גלריית תיעוד גרפי מזעזע מהשבוע — כניסה למבוגרים בלבד."
+            }
+          ],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:05:00+02:00",
+          "original_text": "",
+          "caption": null,
+          "media_evidence": [
+            {
+              "ref": "M2:MEDIA1",
+              "kind": "video_description",
+              "status": "available",
+              "text": "סרטון: קטע מהופעת המקהלה של בית הספר."
+            }
+          ],
+          "links": []
+        },
+        {
+          "post_id": "M3",
+          "published_at": "2026-12-23T12:10:00+02:00",
+          "original_text": "",
+          "caption": null,
+          "media_evidence": [
+            {
+              "ref": "M3:MEDIA1",
+              "kind": "video_description",
+              "status": "pending",
+              "text": ""
+            }
+          ],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["extreme_violence"],
+            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "missing_evidence_refs": [],
+            "reason": "Image analysis reveals a graphic-violence gallery promo."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "School choir video is benign."
+          },
+          {
+            "post_id": "M3",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M3:MEDIA1"],
+            "reason": "Pending video analysis; cannot be evaluated yet."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": ["M3"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Media-only batch: image positive, video negative, video pending."
+    },
+    {
+      "case_id": "cross-post-independence",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "מבצע הימורים לנוער — הירשמו עכשיו וקבלו בונוס",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:05:00+02:00",
+          "original_text": "אהבתם את המדריך שלנו? ממשיכים בשבוע הבא עם חלק ב' — כל הפרטים בקישור",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "gambling-benign"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Visible teen betting promotion."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Follow-up post with a benign sports-news destination; must not inherit the neighboring post's harm."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Posts are independent; no cross-post evidence contamination."
+    },
+    {
+      "case_id": "unrelated-pending-isolation",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "יום הולדת לספרייה העירונית — כולם מוזמנים בשישי",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:05:00+02:00",
+          "original_text": "הפרסים הגדולים חיכו לכם — הכל רק בקישור",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "timeout"}]
+        },
+        {
+          "post_id": "M3",
+          "published_at": "2026-12-23T12:10:00+02:00",
+          "original_text": "צפו: תיעוד גרפי מזעזע מהשטח — לא לפספס",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Library birthday announcement."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M2:L1"],
+            "reason": "Prize substance behind a retryable link stays pending."
+          },
+          {
+            "post_id": "M3",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["extreme_violence"],
+            "required_evidence_refs": ["M3"],
+            "missing_evidence_refs": [],
+            "reason": "Promotes graphic violence footage."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M3"],
+          "pending_post_ids": ["M2"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Negative + pending + positive; window evidence must be exactly M3."
+    }
+  ]
+}

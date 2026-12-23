@@ -289,3 +289,36 @@ Exclude private conversations with a verified registered guardian of the monitor
   resolver are future work; do not implement them as part of this first test.
 
 
+## Newsletter V2 (standalone runtime, not in the production API)
+
+- The V2 channel treats newsletter posts as independent broadcast items:
+  never combine evidence across posts or infer relationships between them.
+  All external evidence (link inspections, media analysis) is supplied by
+  Echo; GuardMyTeen never fetches URLs. Safe-fetch transport and security
+  tests belong to Echo. Newsletter content is not pseudonymized.
+- Architecture A is the unchanged production newsletter analyzer driven
+  through `guardmyteen_ai.newsletter_v2.adapter`; B is the improved
+  single-model per-post analyzer; C is the two-model pipeline (Stage B
+  evidence interpretation, Stage C policy decision). All share the provider
+  and one model configuration in evaluations. See `docs/newsletter-v2.md`.
+- Dataset: JSON under `experiments/newsletter_v2/cases/<category>/`.
+  Families use base + variants (`neg`, `boundary_neg`, `pos`,
+  `boundary_pos`) with `text_overrides` / `caption_overrides` /
+  `link_overrides` / `media_overrides`; variants never add or remove posts.
+  Non-decided outcomes (`awaiting_evidence`, `unresolved`) live in
+  standalone custom cases. Link fixtures under
+  `experiments/newsletter_v2/fixtures/` are shared deterministically across
+  arms; never fetch fixture URLs.
+- Every case carries `label_status`; the whole current dataset is
+  `proposed_owner_review`. Never silently promote proposed labels to
+  approved Gold; scoring them requires `--allow-proposed` and every output
+  is stamped with the label status. Approving a case means editing its
+  `label_status` to `approved_gold` after owner review.
+- Missing evidence is never evidence of safety: distinguish harmless
+  content from content that cannot be evaluated (`awaiting_evidence` for
+  retryable/pending retrieval, `unresolved` for terminal unavailability);
+  never treat unavailable links or media as safe, and never let missing
+  evidence mask visible harm. Operational errors stay separate from
+  decisions. Do not deploy V2 prompts from evaluation results without full
+  owner review; the run outputs stay local and ignored under
+  `experiments/newsletter_v2/results/`.

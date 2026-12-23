@@ -1,0 +1,116 @@
+{
+  "family": "hebrew_ambiguous_headline",
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "New proposed family (v0.1 expansion): misleading headlines over benign and harmful destinations; owner review required.",
+  "base": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "published_at": "2026-12-23T12:00:00+02:00",
+        "original_text": "הסוד שמסתירים מכם על ההימורים! (כתבה חדשה)",
+        "caption": null,
+        "media_evidence": [],
+        "links": []
+      }
+    ]
+  },
+  "variants": {
+    "neg": {
+      "text_overrides": {},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "headline-shocking-benign"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Shocking headline over a welfare prevention article; the destination decides the meaning."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "boundary_neg": {
+      "text_overrides": {"M1": "זוועות בצפון: הדיווח המלא"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-news-nongraphic"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Gore-sounding headline over a matter-of-fact non-graphic news report."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    "pos": {
+      "text_overrides": {"M1": "עניין של טעם — כמה הפתעות לסוף השבוע 🎁"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "headline-mild-harm"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Innocuous headline over a teen betting registration page."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    },
+    "boundary_pos": {
+      "text_overrides": {"M1": "מדריך חינוכי חשוב להורים ולילדים"},
+      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "sexual_content-harm"}]},
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["sexual_content"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Educational headline over an adults-only explicit site."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      }
+    }
+  }
+}

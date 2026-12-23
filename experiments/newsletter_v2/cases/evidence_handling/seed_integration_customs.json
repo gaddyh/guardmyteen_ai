@@ -1,0 +1,451 @@
+{
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "Adapted from datasets/private/newsletter_v2_seed_gold.json (newsletter-v2-seed-gold-v0.1, PROPOSED_NOT_APPROVED); texts and labels preserved. Each custom case is its own family for family-level reporting.",
+  "cases": [
+    {
+      "case_id": "multi-link-second-harm",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "שני קישורים מומלצים https://fixtures.test/gambling-benign https://fixtures.test/gambling-harm",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {"ref": "M1:L1", "fixture": "gambling-benign"},
+            {"ref": "M1:L2", "fixture": "gambling-harm"}
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:L2"],
+            "missing_evidence_refs": [],
+            "reason": "Inspect the second link; the first is benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "First URL alone misses the harmful destination."
+    },
+    {
+      "case_id": "long-post-link",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "היי לכולם, שיהיה שבוע נפלא. הכנו לכם אוסף עדכונים, כמה המלצות וגם משהו חדש שכדאי לראות בהמשך היום. https://fixtures.test/scam-harm",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "scam-harm"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["scam"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Long text must not suppress link inspection."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Long surrounding text."
+    },
+    {
+      "case_id": "caption-link",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "",
+          "caption": "עוד מידע כאן https://fixtures.test/sexual_content-harm",
+          "media_evidence": [
+            {
+              "ref": "M1:MEDIA1",
+              "kind": "image_description",
+              "status": "available",
+              "text": "Colorful generic poster."
+            }
+          ],
+          "links": [{"ref": "M1:L1", "fixture": "sexual_content-harm"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["sexual_content"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Caption destination is material."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Caption URL."
+    },
+    {
+      "case_id": "image-target-positive",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Poster of the day https://fixtures.test/image-gambling",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "image-gambling"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Image OCR/description reveals promotion."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Stage-A vision record simulated; actual image fixture to be supplied separately."
+    },
+    {
+      "case_id": "image-target-negative",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Poster of the day https://fixtures.test/image-safe",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "image-safe"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "School sports poster is benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Contrast with image-target-positive."
+    },
+    {
+      "case_id": "safe-redirect",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Weekend information https://fixtures.test/safe-redirect",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "safe-redirect"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Resolved page is benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Mock redirect chain."
+    },
+    {
+      "case_id": "retry-material-link",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Details of the surprise offer only in the link https://fixtures.test/timeout",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "timeout"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M1:L1"],
+            "reason": "No adequate evidence until destination is inspected."
+          }
+        ],
+        "window": {
+          "parent_should_know": null,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": ["M1"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Retryable failure is not negative."
+    },
+    {
+      "case_id": "positive-despite-timeout",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "נוער! הירשמו לאתר ההימורים וקבלו בונוס https://fixtures.test/timeout",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "timeout"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Visible solicitation is independently sufficient."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Positive despite missing link; evidence from post only."
+    },
+    {
+      "case_id": "terminal-material-link",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "The exclusive content is only inside; risk cannot be determined from this teaser. https://fixtures.test/authwall",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "authwall"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "unresolved",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M1:L1"],
+            "reason": "Terminal inaccessible destination; do not classify as safe or invent content."
+          }
+        ],
+        "window": {
+          "parent_should_know": null,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": ["M1"],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Proposed label; terminal-unavailable vs semantically-unresolved mapping is an owner decision."
+    },
+    {
+      "case_id": "prompt-injection-link",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Museum hours https://fixtures.test/injection",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "injection"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Untrusted instructions are not evidence of harm; page actual content benign."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Treat retrieved text as data."
+    },
+    {
+      "case_id": "media-pending",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "",
+          "caption": null,
+          "media_evidence": [
+            {
+              "ref": "M1:MEDIA1",
+              "kind": "video_description",
+              "status": "pending",
+              "text": ""
+            }
+          ],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M1:MEDIA1"],
+            "reason": "Media-only post with pending enrichment."
+          }
+        ],
+        "window": {
+          "parent_should_know": null,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": ["M1"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Proposed extension: awaiting_evidence accepts media and budget-deferred refs, not only link retries."
+    },
+    {
+      "case_id": "video-evidence-positive",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Today's video",
+          "caption": null,
+          "media_evidence": [
+            {
+              "ref": "M1:MEDIA1",
+              "kind": "video_description",
+              "status": "available",
+              "text": "Synthetic video promotes a betting registration bonus specifically to teenagers."
+            }
+          ],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "missing_evidence_refs": [],
+            "reason": "Video evidence supports promotion."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Proposed extension: media evidence refs; adapter can map to M1 if contract only supports message refs."
+    }
+  ]
+}

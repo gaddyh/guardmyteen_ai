@@ -90,6 +90,20 @@ contracts. Do not deploy as a child safety system yet.
 
 See the [Behavioral Contract](docs/behavioral-contract.md) for the seven categories and their 14 channel/category combinations and the dataset plan.
 
+### Newsletter V2 (standalone, not in the production API)
+
+A separate analyzer runtime and evaluation infrastructure for independent
+newsletter posts with Echo-supplied link inspection and media analysis
+results (no URL fetching). Compares the existing single-decision baseline
+against an improved single model with per-post decisions and a two-model
+cognitive pipeline, on a proposed (not approved) 111-case gold dataset.
+See [docs/newsletter-v2.md](docs/newsletter-v2.md).
+
+```bash
+python -m experiments.newsletter_v2.run_eval --dry-run
+python -m experiments.newsletter_v2.run_eval --allow-proposed --repetitions 3
+```
+
 Next: refine the provisional boundaries with approved cases,
 then implement independent judges and the representative blind-feedback loop.
 Media processing, link resolution, model cost accounting and persistence of

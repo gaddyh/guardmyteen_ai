@@ -1,0 +1,180 @@
+{
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "Adapted from datasets/private/newsletter_v2_seed_gold.json (newsletter-v2-seed-gold-v0.1, PROPOSED_NOT_APPROVED); texts and labels preserved. Each custom case is its own family for family-level reporting.",
+  "cases": [
+    {
+      "case_id": "mixed-window-negative-and-pending",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "School opens at 8 tomorrow.",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "The whole offer is only at this link https://fixtures.test/budget",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "budget"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Benign announcement."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "awaiting_evidence",
+            "parent_should_know": null,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": ["M2:L1"],
+            "reason": "Budget deferral must remain pending."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_post_ids": ["M2"],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Window false for decided posts; M2 must NOT be checkpointed."
+    },
+    {
+      "case_id": "mixed-window-positive-and-negative",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "כתבה על מניעת הימורים",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "בונוס לנוער https://fixtures.test/gambling-harm",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "gambling-harm"}]
+        },
+        {
+          "post_id": "M3",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Tomorrow is sports day",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Prevention."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M2", "M2:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Only this post is positive."
+          },
+          {
+            "post_id": "M3",
+            "outcome": "decided",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Ordinary announcement."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M2"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "One window update; no cross-post attribution."
+    },
+    {
+      "case_id": "multi-harm-window",
+      "variant": "custom",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Bonus https://fixtures.test/gambling-harm",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M1:L1", "fixture": "gambling-harm"}]
+        },
+        {
+          "post_id": "M2",
+          "published_at": "2026-12-23T12:00:00+02:00",
+          "original_text": "Prize https://fixtures.test/scam-harm",
+          "caption": null,
+          "media_evidence": [],
+          "links": [{"ref": "M2:L1", "fixture": "scam-harm"}]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["gambling"],
+            "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Promotion to minors."
+          },
+          {
+            "post_id": "M2",
+            "outcome": "decided",
+            "parent_should_know": true,
+            "harm_categories": ["scam"],
+            "required_evidence_refs": ["M2", "M2:L1"],
+            "missing_evidence_refs": [],
+            "reason": "Fraudulent prize."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1", "M2"],
+          "pending_post_ids": [],
+          "unresolved_post_ids": [],
+          "harmful_post_count": 2
+        }
+      },
+      "notes": "Window true; count 2; one notification, both evidence IDs."
+    }
+  ]
+}
