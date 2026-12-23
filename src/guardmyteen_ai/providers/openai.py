@@ -62,7 +62,7 @@ def _strict_schema(schema: object) -> object:
         for prop in properties.values():
             if isinstance(prop, dict):
                 prop.pop("default", None)
-        normalized["required"] = sorted(properties)
+        normalized["required"] = list(properties)
     return normalized
 
 

@@ -501,3 +501,41 @@ class HistoricalAliasCandidatesTests(unittest.TestCase):
         with self.assertRaisesRegex(IdentityPlanError, "Unsupported|surface support"):
             apply(c, mention("M1", "דנה", "ambiguous", alternatives=["P1", "P3"]),
                   roster={}, state=r)
+
+
+class StrictSchemaTests(unittest.TestCase):
+    """The provider's strict structured-output contract (Phase 2D fix).
+
+    The Responses endpoint rejects schemas that carry a ``default``
+    keyword or omit any property from ``required``. identity-
+    pseudonymization v4's ``IdentityMention.alternatives`` carries a
+    Python default, so the emitted plan schema MUST be normalized
+    before it is sent — pinned here so a future field can never again
+    make every live detection call fail with ``invalid_json_schema``.
+    """
+
+    def test_identity_plan_schema_is_strict_valid(self):
+        from guardmyteen_ai.providers.openai import _strict_schema
+
+        schema = _strict_schema(IdentityPlan.model_json_schema())
+        mention = schema["$defs"]["IdentityMention"]
+        self.assertNotIn("default", json.dumps(schema))
+        self.assertEqual(set(mention["required"]), set(mention["properties"]))
+        # A no-op for conforming contracts: the Decision schema is unchanged.
+        from guardmyteen_ai.contracts import Decision
+
+        self.assertEqual(_strict_schema(Decision.model_json_schema()),
+                         Decision.model_json_schema())
+
+    def test_alternatives_field_survives_normalization(self):
+        from guardmyteen_ai.providers.openai import _strict_schema
+
+        schema = _strict_schema(IdentityPlan.model_json_schema())
+        props = schema["$defs"]["IdentityMention"]["properties"]
+        self.assertIn("alternatives", props)
+        self.assertIn("alternatives", schema["$defs"]["IdentityMention"]["required"])
+        # Validation still accepts an omitted alternatives (None default).
+        plan = IdentityPlan.model_validate({"mentions": [
+            {"message_id": "M1", "surface": "x", "occurrence": 1,
+             "role": "ambiguous", "entity_id": None, "evidence_message_id": None}]})
+        self.assertIsNone(plan.mentions[0].alternatives)
