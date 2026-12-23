@@ -67,11 +67,20 @@ def _validate_envelope(conversation, max_messages, max_chars):
         raise ValueError("Expected canonical conversation, not raw WAHA batch")
     context = conversation["context"]
     if not isinstance(context, dict) or set(context) - {
-            "chat_type", "chat_name", "monitored_child_name", "local_datetime", "is_saved_contact"}:
+            "chat_type", "chat_name", "monitored_child_name", "monitored_child_aliases",
+            "local_datetime", "is_saved_contact"}:
         raise ValueError("Unsupported context")
     child = context.get("monitored_child_name")
     if not isinstance(child, str) or not child.strip() or len(child) > 128:
         raise ValueError("Missing monitored child")
+    aliases = context.get("monitored_child_aliases")
+    if aliases is not None:
+        # Optional trusted corroborating evidence for the monitored
+        # child's nicknames: bounded, name-shaped strings only.
+        if (not isinstance(aliases, list) or len(aliases) > 16 or
+                any(not isinstance(a, str) or not a.strip() or len(a) > 128
+                    or a == child for a in aliases)):
+            raise ValueError("Invalid monitored child aliases")
     if context.get("chat_type") not in ("private", "group", "newsletter"):
         raise ValueError("Unsupported chat type")
     for field_name in ("chat_name", "local_datetime"):

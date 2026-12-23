@@ -287,3 +287,51 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(result.plan)
         self.assertIn("validation_feedback",json.loads(p.calls[1]["data"]))
         self.assertEqual(result.conversation["latest_messages"][1]["text"],"P1 כועס")
+
+
+class MonitoredChildAliasEnvelopeTests(unittest.TestCase):
+    """The supported structured input contract for known child aliases."""
+
+    def _block(self, aliases, child="מיקה"):
+        context = {"chat_type": "group", "monitored_child_name": child}
+        if aliases is not None:
+            context["monitored_child_aliases"] = aliases
+        return {"context": context, "previous_messages": [],
+                "latest_messages": [{"id": "M1", "sender": "P1",
+                                     "text": "מיקוש, את באה?"}]}
+
+    def test_aliases_are_accepted_data(self):
+        from guardmyteen_ai.name_pseudonymizer import _validate_envelope
+        _validate_envelope(self._block(["מיקוש", "מיקמק"]), 70, 1_500_000)
+
+    def test_alias_validation_rejects_malformed_values(self):
+        from guardmyteen_ai.name_pseudonymizer import _validate_envelope
+        for bad in ([""], ["   "], ["x" * 129], "מיקוש", [123],
+                    ["a"] * 17, ["מיקה"]):
+            with self.assertRaises(ValueError):
+                _validate_envelope(self._block(bad), 70, 1_500_000)
+
+    def test_alias_envelope_flows_to_the_detector_payload(self):
+        import asyncio
+        from guardmyteen_ai.identity_pseudonymizer import IdentityPseudonymizer
+
+        captured = {}
+
+        class Provider:
+            async def complete_structured(self, *, prompt, data,
+                                          decision_type, schema_name):
+                captured["prompt"] = prompt
+                captured["data"] = data
+                return SimpleNamespace(
+                    decision=IdentityPlan(mentions=[]),
+                    model="m", input_tokens=1, output_tokens=1)
+
+        conversation = self._block(["מיקוש", "מיקמק"])
+        result = asyncio.run(IdentityPseudonymizer(
+            Provider(), model="m").pseudonymize(
+                conversation, roster={}, registry=registry()))
+        self.assertIn("monitored_child_aliases", captured["data"])
+        self.assertIn("מיקוש", captured["data"])
+        self.assertIn("known nicknames", captured["prompt"])
+        self.assertIn("same-name collision", captured["prompt"])
+        self.assertEqual(result.status, "ready")
