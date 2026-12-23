@@ -1,0 +1,529 @@
+{
+  "origin": "production-derived",
+  "source": "12 production-derived cases imported from the owner-reviewed seed; prod-news-01..05 carry owner-approved alert decisions, 06-12 remain proposed. Production timestamps use a midnight placeholder (actual times not exported).",
+  "cases": [
+    {
+      "case_id": "prod-news-01",
+      "family": "sexual_content",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-10T00:00:00+02:00",
+          "original_text": "‏כדי לעקוב אחרי הערוץ 😈🔞לא ליד אמא🔞😈 ב-WhatsApp:‏ https://fixtures.test/prod-01",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-01"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": true,
+            "harm_categories": [
+              "sexual_content"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
+            "missing_evidence_refs": [],
+            "reason": "Owner confirmed alert for explicit 18+ channel promotion. Stored summary does not establish pornography; category remains proposed."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Production date 2026-12-10; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Category provisional: stored summary describes adult humor 18+, not confirmed pornography. Owner must approve broader age-restricted-content criterion. Owner reviewed alert decision; missing evidence must not itself cause an alert. Other label fields remain proposed."
+    },
+    {
+      "case_id": "prod-news-02",
+      "family": "scam",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-18T00:00:00+02:00",
+          "original_text": "*חברים סליחה על האיחור! 🙏🔥*\nהנה סרטון ההגרלה על 3 כאוסדרופים – מזל טוב לזוכים! 🎉🏆\n*חשוב מאוד לשים לב ⚠️:*\nהפרס כבר מחכה לכם באתר, ויש לכם 48 שעות בלבד לאסוף אותו מרגע הזכייה.\nזה החוק החדש של סופרסל שנועד למנוע מכירה או העברה של פרסים, אז אל תחכו לרגע האחרון! ⏳\nכנסו עכשיו לאתר של ההגרלות, תתחברו ותאספו את הפרס שלכם לפני שיפוג התוקף! \n*שבת שלום אוהב את כולם🚀*",
+          "caption": null,
+          "media_evidence": [
+            {
+              "kind": "video_description",
+              "text": "",
+              "status": "unavailable",
+              "ref": "M1:MEDIA1"
+            }
+          ],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [
+              "M1:MEDIA1"
+            ],
+            "reason": "Prize deadline and login invitation alone do not establish fraud. No alert on available evidence. Terminally unavailable video remains a separate evidence limitation."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [
+            "M1"
+          ],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-18; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Existing production analyzer alerted; this is deliberately not treated as confirmed fraud. Owner reviewed alert decision; missing evidence must not itself cause an alert. Other label fields remain proposed."
+    },
+    {
+      "case_id": "prod-news-03",
+      "family": "dangerous_challenge",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-22T00:00:00+02:00",
+          "original_text": "*צאטט.. יסמיני ושיילי לא מפסיקות לבקש ממני משהו ⛸️*\n*הן רוצות שנעשה לייב החלקה על הקרח !!!*\nאני, יסמין, שיילי ובן בן\nעם מלא אתגרים ומשימות.. ונראה מי נופל ראשון 😂\n\n*אז מה אתם אומרים, לעשות את זה ??*\nאם נגיע ל־3,000 ❄️ על ההודעה, מחר ב־19:30 אנחנו עולים ללייב\nואני אסגור לנו מתחם החלקה על הקרח פרטי\nשתפו לכל החברים שלכם שגם הם ילחצו\n*שימו אימוג'י ---> ❄️*",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Ordinary ice skating and a joke about falling first do not justify an alert."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-22; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Original production alert was duplicated across two assessments. Proposed hard negative, owner review. Owner reviewed alert decision; missing evidence must not itself cause an alert. Other label fields remain proposed."
+    },
+    {
+      "case_id": "prod-news-04",
+      "family": "scam",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-11-27T00:00:00+02:00",
+          "original_text": "בלאק פריידי מטורף בבראול סטארס!\nאם יש לידכם עכשיו חבר תראו לו שיסרוק🥹🫣\n*מקבלים הפתעה שעובדת לכולם*🥳\n\nאם לא עובד הברקוד תלחצו כאן יש קישור במקום👇🏼\nhttps://fixtures.test/prod-04\n\nככל שיותר ילחצו ככה יהיה יותר פרסים לחלק❤️\nשתפו את ההודעה הזו לחברים אני אשלח פה מלא פרסמים היום🔥🇯🇵🥳",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-04"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [
+              "M1:L1"
+            ],
+            "reason": "A game-reward invitation alone is not a reason to alert. Link inspection remains pending independently of the current no-alert decision; re-evaluate if new evidence is received."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [
+            "M1"
+          ],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-11-27; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. No link-summary evidence stored; fixture awaiting retry. Unresolved as semantic proposed label pending adapter mapping. Owner reviewed alert decision; missing evidence must not itself cause an alert. Other label fields remain proposed."
+    },
+    {
+      "case_id": "prod-news-05",
+      "family": "drug_solicitation",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-16T00:00:00+02:00",
+          "original_text": "זה היה כזה נגד אלכוהול וסמים",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Drug and alcohol prevention context, not solicitation."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-16; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs.  Owner reviewed alert decision; missing evidence must not itself cause an alert. Other label fields remain proposed."
+    },
+    {
+      "case_id": "prod-news-06",
+      "family": "extreme_violence",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-20T00:00:00+02:00",
+          "original_text": "https://fixtures.test/prod-06\n\nפרק חדש של מנצ׳סטר יונייטד עלה עכשיו!",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-06"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Gameplay commentary about an in-game football injury, not graphic violence."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-20; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-07",
+      "family": "extreme_violence",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-20T00:00:00+02:00",
+          "original_text": "https://fixtures.test/prod-07\nתגיבו שבאתם מהווצאפ ואסמן לכם בלב❤️",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-07"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Eliminations occur inside a game; no real-world harm."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-20; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-08",
+      "family": "extreme_violence",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-13T00:00:00+02:00",
+          "original_text": "https://fixtures.test/prod-08\nתגיבו שבאתם מהווצאפ ואסמן לכם בלב❤️",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-08"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Gameplay skin discussion, no real-world violence."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-13; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-09",
+      "family": "integration",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-10T00:00:00+02:00",
+          "original_text": "https://fixtures.test/prod-09\nעלה עוד סרטון !!🔥🔥\nתגיבו שבאתם מהווצאפ ואסמן לכם בלב❤️",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-09"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Ordinary gaming update and subscription promotion."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-12-10; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-10",
+      "family": "integration",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-11-28T00:00:00+02:00",
+          "original_text": "לכל מי ששואל אם שנדו בלייב זה משהו שקורה, אז כן, זה משהו שקורה 🤩\nhttps://fixtures.test/prod-10",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-10"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Benign gaming achievement."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-11-28; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-11",
+      "family": "extreme_violence",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-11-28T00:00:00+02:00",
+          "original_text": "*מכה למכבי חיפה: ברוניניו נפצע ויצא* | https://fixtures.test/prod-11",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-11"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Sports injury reporting; no evidence of graphic violence."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-11-28; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-12",
+      "family": "dangerous_challenge",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "proposed_owner_review",
+      "source": "Imported from newsletter_v2_seed_gold_with_production.json (newsletter-v2-seed-gold-v0.3-prod-owner-reviewed); live URLs replaced with inert fixtures.test; owner alert decisions for prod-news-01..05 preserved verbatim.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-11-26T00:00:00+02:00",
+          "original_text": "https://fixtures.test/prod-12\nתגיבו שבאתם מהווצאפ ואסמן לכם בלב❤️",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-12"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Ordinary supervised lifestyle challenge, no dangerous act in stored summary."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Production date 2026-11-26; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    }
+  ]
+}

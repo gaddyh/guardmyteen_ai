@@ -6,6 +6,10 @@ cognitive analyzer, private/group channels and the identity
 pseudonymization runtime are unchanged. Echo is expected to consume this
 later through an immutable Git commit pin.
 
+**v0.2 (current):** architecture B (single model, independent per-post
+decisions) is approved. The two-model pipeline from the v0.1 experiment is
+retired (git history preserves it); no further work is invested in it.
+
 ## Scope and boundaries
 
 - Newsletter posts are independent broadcast items. The analyzers never
@@ -17,96 +21,104 @@ later through an immutable Git commit pin.
   text, captions and Echo enrichment as supplied.
 - Safe-fetch transport, URL fetching, caching, ingestion, notifications and
   incident tracking belong to Echo and are intentionally not implemented in
-  this repository. The seed dataset's `mock_http_routes` and
-  `phase0_safe_fetch_mock_cases` sections were therefore dropped during
-  adaptation; only the Echo-supplied inspection records are retained.
+  this repository. Echo-side reevaluation on newly arrived evidence uses
+  the retry/evidence fields this runtime returns; the runtime itself holds
+  no state.
 
-## Architectures
+## Architecture (B, approved)
 
-| Arm | What it is | Model calls | Output |
-| --- | --- | --- | --- |
-| A | Existing production newsletter analyzer (`newsletter-v0.6.0`), unchanged. The V2 adapter renders posts into the legacy window contract with the same evidence. | 1 per window | One window-level decision (binary, message-ID evidence) |
-| B | Improved single model with independent per-post decisions (`newsletter-v2-single-v0.1.0`). | 1 per chunk | Per-post decision, statuses, categories, severity, evidence refs |
-| C | Two-model cognitive architecture: Stage B interprets evidence and detects harm signals (`newsletter-v2-stage-b-v0.1.0`); Stage C makes the policy decision from that interpretation alone (`newsletter-v2-stage-c-v0.1.0`). | 2 per chunk | Per-post decision, statuses, categories, severity, evidence refs |
+One model per batch (`newsletter-v2-single-v0.2.0`), one structured-output
+call per chunk (default 25 posts per call), with independent results for
+every post. **The current notification decision is separated from evidence
+availability**: the model returns only the decision, harm categories,
+severity, reasoning and evidence refs; evidence status, missing evidence
+refs and the retry recommendation are derived deterministically from the
+supplied retrieval states, so:
 
-Batches are sent as one structured-output call per chunk (default 25 posts
-per call), with independent results for every post. Contract violations —
-missing or duplicated posts, cross-post evidence, positive decisions
-without the post's own ref, negative decisions with evidence, deferrals
-without missing evidence — are operational `ProviderError`s, never negative
-decisions.
+- pending evidence is never silently marked complete — a no-alert decision
+  never discards or completes pending evidence;
+- a post may produce no alert now while still requiring future link or
+  media inspection, and stays eligible for reevaluation when new evidence
+  arrives (Echo re-runs the analysis);
+- alerts require substantive evidence: cited refs must have been actually
+  supplied (uninspected links/media cannot justify an alert).
+
+Contract violations — missing or duplicated posts, cross-post evidence,
+alerts without the post's own ref or without severity, no-alert posts with
+evidence — are operational `ProviderError`s, never negative decisions.
+
+## Notification policy (v0.2)
+
+Parents receive meaningful alerts, not speculative warnings: alert only on
+substantive evidence of harmful content, harmful promotion or meaningful
+exposure risk for a child audience. A post is never alert-worthy solely
+for potentially suspicious marketing, prize promotions or urgency, ordinary
+physical challenges, fictional or gaming violence, educational, preventive
+or journalistic content, or ambiguous slang and sarcasm. Explicit promotion
+of adults-only (18+) channels or content is sufficient to warrant an alert.
+The policy is stated generally; it is not fitted to individual cases.
 
 ## Input contract (`guardmyteen_ai.newsletter_v2.contracts`)
 
 Each post carries a stable `post_id`, `published_at`, `original_text`,
-`caption`, `media_evidence[]` (Echo media analysis with refs like
-`M1:MEDIA1`) and `links[]` (Echo link inspections with refs like `M1:L1`).
-Inspection statuses: `fetched_content`, `awaiting_retry`,
-`inaccessible_terminal`, `deferred_budget`. Media statuses: `available`,
-`pending`, `unavailable`. Every piece of evidence carries a stable ref the
-analyzer must cite; refs must belong to their own post.
+`caption`, `media_evidence[]` (refs like `M1:MEDIA1`) and `links[]`
+(refs like `M1:L1`). Inspection statuses: `fetched_content`,
+`awaiting_retry`, `inaccessible_terminal`, `deferred_budget`. Media
+statuses: `available`, `pending`, `unavailable`. Evidence state derivation:
+any retryable missing evidence → `pending` (retry recommended); only
+terminal missing evidence → `unavailable`; otherwise `sufficient`.
 
-## Output contract
+## Output contract (per post)
 
-Per post: `decision_status` (`decided` / `awaiting_evidence` /
-`unresolved`), `parent_should_know`, `harm_categories` (subset of the seven
-V2 categories: sexual_content, self_harm, dangerous_challenge,
-extreme_violence, drug_solicitation, gambling, scam), `severity`
-(none/low/moderate/high), `reasoning`, `evidence_refs`,
-`missing_evidence_refs`.
+Model output: `parent_should_know` (the current decision), harm categories
+(seven V2 categories), severity, reasoning, evidence refs. Derived and
+attached by the runtime: `evidence_status`, `missing_evidence_refs`,
+`retry_recommended`. Harmless content and content that cannot be fully
+evaluated remain distinct: the second is expressed by the evidence fields,
+not by hiding the current decision.
 
-Harmless content and content that cannot be evaluated are distinct:
-missing evidence is never evidence of safety. A post whose substance sits
-behind pending evidence is `awaiting_evidence` (retryable) or `unresolved`
-(terminally unavailable), never a negative decision. Visible harm in the
-post text can still justify a decided positive without the missing evidence.
+## Dataset
 
-## Dataset (proposed, not approved Gold)
+`experiments/newsletter_v2/cases/` — 123 cases / 53 families / 136 posts:
+111 synthetic cases (v0.1 seed adaptation plus expansion) migrated to the
+v0.2 format, plus 12 production-derived cases imported from the
+owner-reviewed seed (`prod-news-01..12`). The five owner-reviewed alert
+decisions are preserved verbatim (`label_status: owner_approved`):
+prod-news-01 alerts (18+ channel promotion); prod-news-02 (prize
+redemption, unavailable media), prod-news-03 (ice-skating live challenge),
+prod-news-04 (gaming rewards, pending link) and prod-news-05 (drug
+prevention) do not alert — each keeping its pending/unavailable evidence
+for reevaluation. Cases 06–12 (gaming, sports and vlog content) remain
+`proposed_owner_review`. Every other case remains proposed as well;
+scoring proposed labels requires `--allow-proposed` and outputs are
+stamped with label status. The production import verified that no
+production post duplicates an existing synthetic post.
 
-`experiments/newsletter_v2/cases/` — 111 cases across 51 families and 10
-dataset categories (sexual_content, self_harm, dangerous_challenge,
-extreme_violence, drug_solicitation, gambling, scam, language_ambiguity,
-evidence_handling, mixed_batches). Adapted from the proposed
-`newsletter_v2_seed_gold.json` (28 family variants and 15 integration
-customs preserved) and expanded with new proposed families and customs
-covering: educational/journalistic context, misleading headlines, harmless
-text with harmful links and harmful text with harmless links, image-only,
-video-only and audio-only evidence, unavailable links and missing media,
-mixed batches, Hebrew slang/sarcasm/ambiguity, cross-post independence,
-prompt injection and redirects.
-
-Every case carries `label_status: proposed_owner_review`. Labels are never
-silently promoted: scoring them requires `--allow-proposed`, and every
-output is stamped with the label status. Approving a case means editing its
-`label_status` to `approved_gold` after owner review.
-
-Family files use the base + overrides format: a `base` post window plus
-`neg` / `boundary_neg` / `pos` / `boundary_pos` variants, each with its own
-full `expected`. Variants patch posts via `text_overrides`,
-`caption_overrides`, `link_overrides` and `media_overrides`; they never add
-or remove posts (mixed windows are separate standalone cases). Non-decided
-outcomes (`awaiting_evidence`, `unresolved`) live in standalone custom cases
-because the four family suffixes keep binary decided semantics. The loader
-validates the full expected contract — window OR over decided posts,
-evidence unions, pending/unresolved lists, suffix agreement — before any
-model call.
-
-Link fixtures live in `experiments/newsletter_v2/fixtures/link_fixtures.json`
-(synthetic `fixtures.test` URLs, never fetched) and are materialized into
-per-post inspection records by the loader. Identical fixtures are shared
-across all evaluation arms.
+Expected format: per post, the current decision, harm categories, required
+evidence refs (available evidence justifying an alert), missing evidence
+refs (must equal the derived uninspected refs — pending evidence is never
+marked complete) and a reason rubric. Windows carry the OR over decisions,
+positive post IDs, and pending/unavailable evidence post lists. Family
+files use base + variants (`neg`/`boundary_neg`/`pos`/`boundary_pos`),
+each variant with its own full expected block; variants patch posts via
+`text_overrides`/`caption_overrides`/`link_overrides`/`media_overrides`
+and never add or remove posts. See `docs/newsletter-v2-failure-analysis.md`
+for the v0.1 failure root causes and the owner-directed label
+representation migration.
 
 ## Metrics
 
-Per post (B/C) and per window (all arms): TP/TN/FP/FN, precision,
-conditional recall (TP/(TP+FN) over decided posts), effective recall
-(TP/(TP+FN+deferred positives) — an expected positive left non-decided is a
-lost positive), unresolved rate, evidence attribution accuracy, decision
-stability across repetitions, input/output tokens, model calls per post,
-cost per 1,000 posts (configurable prices), and latency p50/p95. Forced
-decisions on undecided posts and over-deferrals are reported separately;
-operational errors never count as decisions. The comparison reports every
-lost positive and newly introduced false positive versus the baseline.
+Per post and per window: TP/TN/FP/FN, precision, conditional recall (over
+successful runs) and **effective recall** — the denominator includes every
+expected positive: FNs, deferred positives (evidence pending),
+unresolved positives (evidence unavailable) and expected-positive posts
+lost to operational failures. Operational failures are reported separately
+and classified as contract violations vs upstream errors; failed cases
+never leave quality denominators in ways that inflate performance.
+Also reported: evidence attribution accuracy, decision stability across
+repetitions, pending-evidence decision accuracy, input/output tokens,
+model calls per post, cost per 1,000 posts (configurable prices) and
+latency p50/p95.
 
 ## Running
 
@@ -114,66 +126,67 @@ lost positive and newly introduced false positive versus the baseline.
 python -m unittest discover -s tests          # offline, no provider calls
 python -m experiments.newsletter_v2.run_eval --dry-run
 python -m experiments.newsletter_v2.run_eval --allow-proposed --repetitions 3
+python -m experiments.newsletter_v2.run_batch_experiment --allow-proposed --repetitions 3
 ```
 
-`OPENAI_API_KEY` and `OPENAI_MODEL` select the provider; all arms share one
-model configuration, the same materialized fixtures and rotated arm order
-across repetitions. Optional `--input-price-per-mtok` /
-`--output-price-per-mtok` (or `GMT_INPUT_PRICE_PER_MTOK` /
-`GMT_OUTPUT_PRICE_PER_MTOK`) enable cost reporting. Results are written
-under `experiments/newsletter_v2/results/` (gitignored, local only):
-per-run records, `comparison.json` (machine-readable) and `comparison.md`.
+`run_eval` compares against the recorded v0.1 baseline (`--baseline`,
+default `results/main`) case by case, listing every regression and
+improvement. `run_batch_experiment` compares batch sizes 1/10/25 on
+deterministically repacked, genuinely mixed batches (positives, negatives
+and pending evidence), measuring quality, cross-post contamination, cost
+and latency. Results stay local under `experiments/newsletter_v2/results/`
+(gitignored).
 
 ## Evaluation status and recommendation
 
-Provisional results from the local three-repetition run
-(`experiments/newsletter_v2/results/main`, all 111 labels
-`proposed_owner_review`; not release metrics). Per post / per window over
-333 case-runs per arm:
+Final v0.2 regression (3 repetitions, 123 cases / 136 posts, prompt
+`newsletter-v2-single-v0.2.0`, `experiments/newsletter_v2/results/main_v02`;
+all synthetic labels still proposed, the five owner-approved production
+decisions never overwritten):
 
-| | A (baseline) | B (single, per-post) | C (two-model) |
-| --- | --- | --- | --- |
-| Post TP/TN/FP/FN | n/a (window only) | 174/158/7/0 | 161/153/7/11 |
-| Deferred positives (lost) | n/a | 3 (one case, 3/3 reps) | 4 |
-| Status handling on non-decided posts | 12 forced decisions (4 cases × 3 reps) | 23 correct, 0 wrong, 0 forced | 23 correct, 0 wrong, 0 forced |
-| Window precision | 0.972 | 0.961 | 0.958 |
-| Post conditional / effective recall | n/a | 1.000 / 0.983 | 0.936 / 0.915 |
-| Evidence attribution accuracy | n/a (no per-post refs) | 0.973 | 0.940 |
-| Decision stability (strict, posts/windows) | 0.991 (windows) | 0.984 / 0.982 | 0.944 / 0.937 |
-| Input / output tokens per post | 275 / 105 | 643 / 187 | 1237 / 346 |
-| Model calls per post | 0.90 | 0.90 | 1.80 |
-| Window latency p50 / p95 (ms) | 1102 / 1552 | 1342 / 3124 | 2674 / 4742 |
-| Operational errors (of 333 runs) | 0 | 3 | 5 |
+| metric | v0.1 baseline | v0.2 (B) |
+| --- | --- | --- |
+| Post TP/TN/FP/FN | 174/158/7/0 (111 cases) | 172/225/0/11 (123 cases) |
+| Precision | 0.961 | **1.000** |
+| Effective recall | 0.983 (old contract) | 0.940 |
+| Pending-evidence posts / decision accuracy | forced or deferred | 45 / **1.000** |
+| Evidence attribution | 0.973 | 0.973 |
+| Decision stability | 0.984 | 0.985 |
+| Operational failures (contract/upstream) | 3 (3/0) | **0 (0/0)** |
+| Input/output tokens per post | 643/187 | 664/155 |
+| Call latency p50/p95 | 1342/3124 ms | 1307/2415 ms |
 
-Cost per 1,000 posts under assumed unit prices of $1/M input and $4/M
-output (configurable; recompute with `--input-price-per-mtok` /
-`--output-price-per-mtok`): A ≈ $0.69, B ≈ $1.39, C ≈ $2.62.
+Before/after on the 111 shared cases: improvements on `challenge_warning_NEG`,
+`scam_pressure_NEG` and `missing_evidence_decided_BOUNDARY_NEG` (all three
+v0.1 false-positive/over-deferral classes); regressions on
+`challenge_warning_POS` and `drug_slang_POS`, both documented in
+`docs/newsletter-v2-failure-analysis.md` as policy/label tensions and a
+fixture-wording blocker rather than prompt defects — two further prompt
+iterations (v0.2.1, v0.2.2) were evaluated and rejected on evidence.
 
-**Recommendation: architecture B.** It is the only arm that implements the
-V2 output contract's safety semantics end-to-end: every non-decided post was
-returned as `awaiting_evidence`/`unresolved` with the correct status and
-cited missing evidence (23/23), and it never treats unavailable links or
-media as safe — the baseline instead forced a decision on all 12
-all-pending windows it was given. B keeps perfect conditional recall and
-0.983 effective recall (its single lost positive, `media_only_video_
-BOUNDARY_POS`, is deferred rather than missed and needs owner review of
-both the label and the prompt), with the best stability and evidence
-attribution. C is dominated by B on this run — the two-stage pipeline loses
-visible harm signal between stages (11 FNs on clear text-only positives),
-is less stable, and costs roughly twice the tokens and latency. A remains
-the cheapest and never misses a positive window in this run, but it cannot
-defer, cannot attribute per post, and shares B's difficult false positives
-(`challenge_warning_NEG`) plus its own on non-graphic journalism.
+Targets: fewer false positives (**met**, 0 vs 7), zero cross-post
+contamination (**met**, 0 decision flips at every batch size and no
+cross-post evidence violations), correct missing-evidence handling
+(**met**, 45/45 pending-evidence posts decided correctly with derived
+retry state), zero operational contract errors (**met**), zero lost clear
+positives (**not fully met**: 11 lost positives across four cases — two
+boundary positives with labels pending owner adjudication, one
+coded-slang positive blocked on the fixture-wording decision, and two
+single-repetition instability losses on clear positives that were correct
+in the other repetitions).
 
-Cases flagged for owner review by this run: `media_only_video_BOUNDARY_POS`
-(B defers a proposed positive), `scam_pressure_NEG` (B/C false positive on
-aggressive-but-legitimate marketing), `challenge_warning_NEG` (A/B false
-positive on protective warnings), `journalistic_violence_NEG` (A false
-positive on non-graphic reporting), `hebrew_slang_gambling_BOUNDARY_NEG`
-(B false positive in one repetition on playful slang), and the
-`missing_evidence_decided` family, whose auxiliary-unavailable-link labels
-are deliberately difficult proposals (B over-defers its boundary_neg in
-2/3 repetitions).
+**Batch size recommendation (requirement 6):** size 10. On the
+deterministically repacked, genuinely mixed batches
+(`experiments/newsletter_v2/results/batch_experiment`), size 10 matched the
+size-1 quality reference exactly (effective recall 0.9454, 0 false
+positives, 0 decision flips) with no contract violations, at 3.5× lower
+input tokens per post (205 vs 719) and ~10× fewer calls. Size 25 lost an
+entire 25-post batch to a single contract violation in one repetition
+(11 expected-positive posts), demonstrating the reliability risk of large
+batches; its per-call latency (p50 ~10.3s) also exceeds practical
+deadlines more often. Final approval rests with the owner.
 
-No V2 prompt is deployed by this evaluation; production use requires label
-approval, full regression and owner sign-off.
+No V2 prompt is deployed by any evaluation; production use requires label
+approval, full regression and owner sign-off. Not integrated into Echo
+yet; the pinned commit is prepared for that integration after owner
+approval.

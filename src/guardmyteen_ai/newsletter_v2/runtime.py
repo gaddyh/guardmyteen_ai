@@ -1,14 +1,11 @@
-"""Reusable Newsletter V2 analyzer runtime (architectures B and C).
+"""Reusable Newsletter V2 analyzer runtime (architecture B, approved).
 
-Shares the OpenAI structured-output provider with the production engine.
-Both architectures analyze a batch of posts with batched LLM calls and
-independent structured results per post:
-
-- architecture ``b``: one model call per chunk; each post gets its own
-  decision, categories, severity, reasoning, evidence and missing evidence.
-- architecture ``c``: stage B interprets the available evidence and detects
-  harm signals per post; stage C makes the policy decision from that
-  interpretation alone.
+One model per batch with independent structured decisions per post:
+each post gets its own notification decision, harm categories, severity,
+reasoning and evidence refs. Evidence availability (status, missing refs,
+retry recommendation) is derived deterministically from the supplied
+retrieval states, so pending evidence is never silently marked complete and
+every post with pending evidence stays eligible for reevaluation.
 
 Contract violations are operational errors (``ProviderError``), never
 negative decisions. This runtime performs no URL fetching, caching or
@@ -21,11 +18,11 @@ import time
 from guardmyteen_ai.providers.openai import Provider, ProviderError
 from guardmyteen_ai.newsletter_v2 import prompts
 from guardmyteen_ai.newsletter_v2.contracts import (
-    BatchDecision, BatchInterpretation, NewsletterV2Request, NewsletterV2Response,
-    PostResult,
+    BatchDecision, NewsletterV2Request, NewsletterV2Response, Post, PostResult,
+    available_evidence_refs, evidence_state,
 )
 
-ARCHITECTURES = ("b", "c")
+CONTRACT_PREFIX = "Contract violation:"
 
 
 def model_input_json(request: NewsletterV2Request) -> str:
@@ -34,98 +31,68 @@ def model_input_json(request: NewsletterV2Request) -> str:
                       ensure_ascii=False)
 
 
-def stage_c_input_json(request: NewsletterV2Request, interpretations: BatchInterpretation) -> str:
-    """Stage C sees post ids, their ref universes and the stage B interpretations only."""
-    by_id = {i.post_id: i for i in interpretations.interpretations}
-    posts = [
-        {
-            "post_id": post.post_id,
-            "available_evidence_refs": sorted(post.evidence_refs()),
-            "interpretation": by_id[post.post_id].model_dump(),
-        }
-        for post in request.posts
-    ]
-    return json.dumps({"posts": posts}, ensure_ascii=False)
-
-
-def _check_refs(post_refs: set[str], refs: list[str], label: str, post_id: str):
+def _check_refs(post: Post, refs: list[str], label: str):
     if len(refs) != len(set(refs)):
-        raise ProviderError(f"Duplicate {label} refs for post {post_id}")
-    if not set(refs) <= post_refs:
-        raise ProviderError(f"{label.capitalize()} ref does not belong to post {post_id}")
+        raise ProviderError(f"{CONTRACT_PREFIX} duplicate {label} refs for post {post.post_id}")
+    available = available_evidence_refs(post)
+    if not set(refs) <= available:
+        raise ProviderError(
+            f"{CONTRACT_PREFIX} {label} ref for post {post.post_id} was not supplied as available evidence")
 
 
-def validate_results(request: NewsletterV2Request, results: list[PostResult]):
+def result_for_post(post: Post, decision) -> PostResult:
+    """Attach the derived evidence availability to a model decision."""
+    status, missing = evidence_state(post)
+    return PostResult(
+        post_id=decision.post_id,
+        parent_should_know=decision.parent_should_know,
+        harm_categories=decision.harm_categories,
+        severity=decision.severity,
+        reasoning=decision.reasoning,
+        evidence_refs=decision.evidence_refs,
+        evidence_status=status,
+        missing_evidence_refs=missing,
+        retry_recommended=status == "pending",
+    )
+
+
+def validate_decisions(request: NewsletterV2Request, decisions) -> list[PostResult]:
     """Enforce the per-post output contract; violations are operational errors."""
     expected_ids = [post.post_id for post in request.posts]
-    actual_ids = [result.post_id for result in results]
+    actual_ids = [decision.post_id for decision in decisions]
     if sorted(actual_ids) != sorted(expected_ids) or len(actual_ids) != len(set(actual_ids)):
-        raise ProviderError("Results must cover every supplied post exactly once")
-    refs_map = request.refs_by_post()
-    for result in results:
-        post_id = result.post_id
-        post_refs = refs_map[post_id]
-        if not result.reasoning.strip():
-            raise ProviderError(f"Empty reasoning for post {post_id}")
-        _check_refs(post_refs, result.evidence_refs, "evidence", post_id)
-        _check_refs(post_refs, result.missing_evidence_refs, "missing evidence", post_id)
-        if result.decision_status == "decided":
-            if result.parent_should_know is None:
-                raise ProviderError(f"Decided post {post_id} without a decision")
-            if result.parent_should_know:
-                if not result.harm_categories:
-                    raise ProviderError(f"Positive post {post_id} without harm categories")
-                if result.severity == "none":
-                    raise ProviderError(f"Positive post {post_id} without severity")
-                if post_id not in result.evidence_refs:
-                    raise ProviderError(f"Positive post {post_id} must cite its own ref")
-            else:
-                if result.harm_categories or result.severity != "none":
-                    raise ProviderError(f"Negative post {post_id} cannot carry categories or severity")
-                if result.evidence_refs:
-                    raise ProviderError(f"Negative post {post_id} must not cite evidence")
-        else:
-            if result.parent_should_know is not None:
-                raise ProviderError(f"Non-decided post {post_id} cannot carry a decision")
-            if result.harm_categories or result.severity != "none":
-                raise ProviderError(f"Non-decided post {post_id} cannot carry categories or severity")
-            if not result.missing_evidence_refs:
-                raise ProviderError(f"Non-decided post {post_id} must cite missing evidence")
-
-
-def validate_interpretations(request: NewsletterV2Request, interpretations: BatchInterpretation):
-    expected_ids = [post.post_id for post in request.posts]
-    actual = [i.post_id for i in interpretations.interpretations]
-    if sorted(actual) != sorted(expected_ids) or len(actual) != len(set(actual)):
-        raise ProviderError("Interpretations must cover every supplied post exactly once")
-    refs_map = request.refs_by_post()
-    for item in interpretations.interpretations:
-        post_id = item.post_id
-        post_refs = refs_map[post_id]
-        if not item.content_summary.strip():
-            raise ProviderError(f"Empty content summary for post {post_id}")
-        _check_refs(post_refs, item.cited_evidence_refs, "cited evidence", post_id)
-        _check_refs(post_refs, item.missing_evidence_refs, "missing evidence", post_id)
-        for signal in item.harm_signals:
-            if not signal.description.strip():
-                raise ProviderError(f"Empty harm signal description for post {post_id}")
-            _check_refs(post_refs, signal.evidence_refs, "harm signal evidence", post_id)
-        if item.evaluability != "decidable" and not item.missing_evidence_refs:
-            raise ProviderError(f"Non-decidable post {post_id} must cite missing evidence")
+        raise ProviderError(f"{CONTRACT_PREFIX} results must cover every supplied post exactly once")
+    by_id = {post.post_id: post for post in request.posts}
+    results = []
+    for decision in decisions:
+        post = by_id[decision.post_id]
+        if not decision.reasoning.strip():
+            raise ProviderError(f"{CONTRACT_PREFIX} empty reasoning for post {post.post_id}")
+        _check_refs(post, decision.evidence_refs, "evidence")
+        if decision.parent_should_know:
+            if not decision.harm_categories:
+                raise ProviderError(f"{CONTRACT_PREFIX} alerted post {post.post_id} without harm categories")
+            if decision.severity == "none":
+                raise ProviderError(f"{CONTRACT_PREFIX} alerted post {post.post_id} without severity")
+            if post.post_id not in decision.evidence_refs:
+                raise ProviderError(f"{CONTRACT_PREFIX} alerted post {post.post_id} must cite its own ref")
+        elif decision.harm_categories or decision.severity != "none" or decision.evidence_refs:
+            raise ProviderError(
+                f"{CONTRACT_PREFIX} non-alerted post {post.post_id} cannot carry categories, severity or evidence")
+        results.append(result_for_post(post, decision))
+    order = {post.post_id: i for i, post in enumerate(request.posts)}
+    return sorted(results, key=lambda r: order[r.post_id])
 
 
 class NewsletterV2Engine:
     """Batched, independent per-post decisions for a newsletter post window."""
 
-    def __init__(self, provider: Provider, *, architecture: str = "b",
+    def __init__(self, provider: Provider, *,
                  max_concurrency: int = 8, timeout: float = 60,
                  max_posts_per_call: int = 25):
-        if architecture not in ARCHITECTURES:
-            raise ValueError(f"Unknown architecture: {architecture}")
         if max_concurrency < 1 or timeout <= 0 or max_posts_per_call < 1:
             raise ValueError("Concurrency, timeout and posts per call must be positive")
         self.provider = provider
-        self.architecture = architecture
         self.limit = asyncio.Semaphore(max_concurrency)
         self.timeout = timeout
         self.max_posts_per_call = max_posts_per_call
@@ -136,14 +103,14 @@ class NewsletterV2Engine:
             yield NewsletterV2Request(request_id=request.request_id,
                                       posts=posts[start:start + self.max_posts_per_call])
 
-    async def _complete(self, *, prompt: str, data: str, decision_type, schema_name: str):
+    async def _complete(self, *, prompt: str, data: str):
         async with self.limit:
             start = time.monotonic()
             try:
                 async with asyncio.timeout(self.timeout):
                     completion = await self.provider.complete_structured(
                         prompt=prompt, data=data,
-                        decision_type=decision_type, schema_name=schema_name)
+                        decision_type=BatchDecision, schema_name="newsletter_v2_batch")
             except TimeoutError:
                 raise ProviderError("Analysis deadline exceeded") from None
         return completion, int((time.monotonic() - start) * 1000)
@@ -155,42 +122,20 @@ class NewsletterV2Engine:
         input_tokens = output_tokens = 0
         calls = 0
         models = set()
-
-        async def record(completion, latency):
-            nonlocal calls, input_tokens, output_tokens
+        for chunk in self._chunks(request):
+            completion, latency = await self._complete(
+                prompt=prompts.SINGLE, data=model_input_json(chunk))
             call_latencies.append(latency)
             calls += 1
             input_tokens += completion.input_tokens or 0
             output_tokens += completion.output_tokens or 0
             models.add(completion.model)
-
-        for chunk in self._chunks(request):
-            batch_input = model_input_json(chunk)
-            if self.architecture == "b":
-                completion, latency = await self._complete(
-                    prompt=prompts.SINGLE, data=batch_input,
-                    decision_type=BatchDecision, schema_name="newsletter_v2_batch")
-                await record(completion, latency)
-                results.extend(completion.decision.results)
-            else:
-                stage_b, latency_b = await self._complete(
-                    prompt=prompts.STAGE_B, data=batch_input,
-                    decision_type=BatchInterpretation, schema_name="newsletter_v2_interpretations")
-                await record(stage_b, latency_b)
-                validate_interpretations(chunk, stage_b.decision)
-                stage_c, latency_c = await self._complete(
-                    prompt=prompts.STAGE_C,
-                    data=stage_c_input_json(chunk, stage_b.decision),
-                    decision_type=BatchDecision, schema_name="newsletter_v2_batch")
-                await record(stage_c, latency_c)
-                results.extend(stage_c.decision.results)
-        validate_results(request, results)
+            results.extend(validate_decisions(chunk, completion.decision.results))
         order = {post.post_id: i for i, post in enumerate(request.posts)}
         ordered = sorted(results, key=lambda r: order[r.post_id])
         return NewsletterV2Response(
-            request_id=request.request_id, architecture=self.architecture,
-            analyzer_version=(prompts.VERSION_SINGLE if self.architecture == "b"
-                              else f"{prompts.VERSION_STAGE_B}+{prompts.VERSION_STAGE_C}"),
+            request_id=request.request_id,
+            analyzer_version=prompts.VERSION_SINGLE,
             model=",".join(sorted(models)) or "unknown",
             results=ordered, latency_ms=int((time.monotonic() - start) * 1000),
             input_tokens=input_tokens or None, output_tokens=output_tokens or None,

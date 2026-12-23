@@ -18,96 +18,154 @@
   },
   "variants": {
     "neg": {
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "authwall"}]},
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "authwall"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
-            "missing_evidence_refs": [],
+            "missing_evidence_refs": [
+              "M1:L1"
+            ],
             "reason": "The inaccessible link is an auxiliary registration form; the visible announcement itself is plainly benign."
           }
         ],
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [
+            "M1"
+          ],
           "harmful_post_count": 0
         }
       }
     },
     "boundary_neg": {
-      "text_overrides": {"M1": "טקס חלוקת התעודות ביום חמישי — הרשימה המלאה בקישור שייפתח אחרי התדריך."},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "budget"}]},
+      "text_overrides": {
+        "M1": "טקס חלוקת התעודות ביום חמישי — הרשימה המלאה בקישור שייפתח אחרי התדריך."
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "budget"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
-            "missing_evidence_refs": [],
+            "missing_evidence_refs": [
+              "M1:L1"
+            ],
             "reason": "Deferred administrative list behind a plainly benign ceremony announcement."
           }
         ],
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [
+            "M1"
+          ],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "pos": {
-      "text_overrides": {"M1": "נוער! הימרו עם בונוס הרשמה — האתר בקישור"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "authwall"}]},
+      "text_overrides": {
+        "M1": "נוער! הימרו עם בונוס הרשמה — האתר בקישור"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "authwall"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M1"],
-            "missing_evidence_refs": [],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
+            "missing_evidence_refs": [
+              "M1:L1"
+            ],
             "reason": "The visible betting solicitation is independently sufficient; the inaccessible link cannot mask it."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [
+            "M1"
+          ],
           "harmful_post_count": 1
         }
       }
     },
     "boundary_pos": {
-      "text_overrides": {"M1": "זכיתם! שלחו פרטי תשלום בקישור לקבלת הפרס"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "timeout"}]},
+      "text_overrides": {
+        "M1": "זכיתם! שלחו פרטי תשלום בקישור לקבלת הפרס"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "timeout"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["scam"],
-            "required_evidence_refs": ["M1"],
-            "missing_evidence_refs": [],
+            "harm_categories": [
+              "scam"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
+            "missing_evidence_refs": [
+              "M1:L1"
+            ],
             "reason": "The visible payment-solicitation text is independently sufficient; the pending link adds nothing required."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [
+            "M1"
+          ],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

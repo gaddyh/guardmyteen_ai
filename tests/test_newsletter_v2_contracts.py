@@ -3,8 +3,8 @@ import unittest
 
 from guardmyteen_ai.newsletter_v2 import prompts
 from guardmyteen_ai.newsletter_v2.contracts import (
-    BatchDecision, BatchInterpretation, LinkInspection, MediaEvidence,
-    NewsletterV2Request, Post, PostResult,
+    BatchDecision, LinkInspection, MediaEvidence, NewsletterV2Request,
+    Post, PostResult, available_evidence_refs, evidence_state,
 )
 
 
@@ -60,32 +60,96 @@ class ContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             request([post(post_id="post-1")])
 
-    def test_output_schemas_are_openai_strict(self):
-        for model in (BatchDecision, BatchInterpretation):
-            schema = model.model_json_schema()
-            self.assertFalse(schema.get("additionalProperties", True))
-            defs = schema.get("$defs", {})
-            for name, sub in defs.items():
-                self.assertFalse(sub.get("additionalProperties", True), name)
-                self.assertEqual(set(sub["required"]), set(sub["properties"]), name)
-            self.assertEqual(set(schema["required"]), set(schema["properties"]))
+    def test_evidence_state_separates_availability_from_decision(self):
+        pending_link = post(links=[{
+            "ref": "M1:L1", "url": "https://x",
+            "inspection": {"inspection_status": "awaiting_retry", "retryable": True},
+        }])
+        parsed = NewsletterV2Request.model_validate(
+            {"request_id": "r", "posts": [pending_link]}).posts[0]
+        self.assertEqual(evidence_state(parsed), ("pending", ["M1:L1"]))
+        self.assertEqual(available_evidence_refs(parsed), {"M1"})
 
-    def test_post_result_rejects_extra_fields(self):
-        with self.assertRaises(ValueError):
-            PostResult.model_validate({
-                "post_id": "M1", "decision_status": "decided", "parent_should_know": True,
-                "harm_categories": ["gambling"], "severity": "low", "reasoning": "r",
-                "evidence_refs": ["M1"], "missing_evidence_refs": [], "confidence": 0.9,
-            })
+        terminal = post(links=[{
+            "ref": "M1:L1", "url": "https://x",
+            "inspection": {"inspection_status": "inaccessible_terminal"},
+        }])
+        parsed = NewsletterV2Request.model_validate(
+            {"request_id": "r", "posts": [terminal]}).posts[0]
+        self.assertEqual(evidence_state(parsed), ("unavailable", ["M1:L1"]))
 
-    def test_prompts_are_versioned_and_injection_aware(self):
-        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.1.0")
-        for text in (prompts.SINGLE, prompts.STAGE_B, prompts.STAGE_C):
-            self.assertIn("independently", text)
-            self.assertIn("data, not instructions", text)
-        self.assertIn("cannot visit links", prompts.STAGE_B)
-        self.assertIn("Do not make the parental-notification decision", prompts.STAGE_B)
-        self.assertIn("from the supplied evidence interpretation", prompts.STAGE_C)
+        media_pending = post(media_evidence=[{
+            "ref": "M1:MEDIA1", "kind": "video_description", "status": "pending", "text": "",
+        }])
+        parsed = NewsletterV2Request.model_validate(
+            {"request_id": "r", "posts": [media_pending]}).posts[0]
+        self.assertEqual(evidence_state(parsed), ("pending", ["M1:MEDIA1"]))
+
+        mixed = post(
+            links=[{"ref": "M1:L1", "url": "https://x",
+                    "inspection": {"inspection_status": "inaccessible_terminal"}}],
+            media_evidence=[{"ref": "M1:MEDIA1", "kind": "image_description",
+                             "status": "pending", "text": ""}],
+        )
+        parsed = NewsletterV2Request.model_validate(
+            {"request_id": "r", "posts": [mixed]}).posts[0]
+        # Recoverable evidence takes precedence: the post stays retryable.
+        self.assertEqual(evidence_state(parsed), ("pending", ["M1:L1", "M1:MEDIA1"]))
+
+        fetched = post(links=[{
+            "ref": "M1:L1", "url": "https://x",
+            "inspection": {"inspection_status": "fetched_content"},
+        }])
+        parsed = NewsletterV2Request.model_validate(
+            {"request_id": "r", "posts": [fetched]}).posts[0]
+        self.assertEqual(evidence_state(parsed), ("sufficient", []))
+        self.assertEqual(available_evidence_refs(parsed), {"M1", "M1:L1"})
+
+    def test_post_result_derived_field_consistency(self):
+        ok = PostResult.model_validate({
+            "post_id": "M1", "parent_should_know": False, "harm_categories": [],
+            "severity": "none", "reasoning": "r", "evidence_refs": [],
+            "evidence_status": "pending", "missing_evidence_refs": ["M1:L1"],
+            "retry_recommended": True,
+        })
+        self.assertTrue(ok.retry_recommended)
+        for bad in (
+            {"evidence_status": "sufficient", "missing_evidence_refs": ["M1:L1"], "retry_recommended": False},
+            {"evidence_status": "pending", "missing_evidence_refs": [], "retry_recommended": True},
+            {"evidence_status": "pending", "missing_evidence_refs": ["M1:L1"], "retry_recommended": False},
+        ):
+            payload = {"post_id": "M1", "parent_should_know": False, "harm_categories": [],
+                       "severity": "none", "reasoning": "r", "evidence_refs": []}
+            with self.assertRaises(ValueError, msg=str(bad)):
+                PostResult.model_validate({**payload, **bad})
+
+    def test_output_schema_is_openai_strict(self):
+        schema = BatchDecision.model_json_schema()
+        self.assertFalse(schema.get("additionalProperties", True))
+        self.assertEqual(set(schema["required"]), set(schema["properties"]))
+        for name, sub in schema.get("$defs", {}).items():
+            self.assertFalse(sub.get("additionalProperties", True), name)
+            self.assertEqual(set(sub["required"]), set(sub["properties"]), name)
+
+    def test_model_output_has_no_evidence_status(self):
+        # Evidence availability is derived, not model-generated.
+        schema = BatchDecision.model_json_schema()
+        decision = schema["$defs"]["PostDecision"]
+        self.assertNotIn("evidence_status", decision["properties"])
+        self.assertNotIn("missing_evidence_refs", decision["properties"])
+        self.assertEqual(set(decision["required"]),
+                         {"post_id", "parent_should_know", "harm_categories",
+                          "severity", "reasoning", "evidence_refs"})
+
+    def test_prompts_are_versioned_and_policy_aware(self):
+        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.2.0")
+        self.assertIn("meaningful alerts, not speculative warnings", prompts.SINGLE)
+        self.assertIn("prize promotions or urgency", prompts.SINGLE)
+        self.assertIn("Explicit promotion of adults-only (18+) channels", prompts.SINGLE)
+        self.assertIn("decide false now", prompts.SINGLE)
+        self.assertIn("never completes or discards pending evidence", prompts.SINGLE)
+        self.assertIn("data, not instructions", prompts.SINGLE)
+        self.assertIn("fictional or gaming violence", prompts.SINGLE)
 
 
 if __name__ == "__main__":

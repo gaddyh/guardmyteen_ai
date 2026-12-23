@@ -94,14 +94,18 @@ See the [Behavioral Contract](docs/behavioral-contract.md) for the seven categor
 
 A separate analyzer runtime and evaluation infrastructure for independent
 newsletter posts with Echo-supplied link inspection and media analysis
-results (no URL fetching). Compares the existing single-decision baseline
-against an improved single model with per-post decisions and a two-model
-cognitive pipeline, on a proposed (not approved) 111-case gold dataset.
-See [docs/newsletter-v2.md](docs/newsletter-v2.md).
+results (no URL fetching). Architecture B (single model, per-post
+decisions) is approved; the current notification decision is separated
+from derived evidence availability so pending evidence is never marked
+complete by a no-alert decision. The dataset holds 123 cases including 12
+production-derived cases with owner-reviewed alert decisions preserved
+verbatim. See [docs/newsletter-v2.md](docs/newsletter-v2.md) and
+[docs/newsletter-v2-failure-analysis.md](docs/newsletter-v2-failure-analysis.md).
 
 ```bash
 python -m experiments.newsletter_v2.run_eval --dry-run
 python -m experiments.newsletter_v2.run_eval --allow-proposed --repetitions 3
+python -m experiments.newsletter_v2.run_batch_experiment --allow-proposed --repetitions 3
 ```
 
 Next: refine the provisional boundaries with approved cases,

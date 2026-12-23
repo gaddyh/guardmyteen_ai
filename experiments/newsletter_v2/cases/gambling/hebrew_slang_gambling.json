@@ -21,7 +21,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -32,19 +31,20 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "boundary_neg": {
-      "text_overrides": {"M1": "נהיג על מי לוקח את הגביע — ה'הימורים' שלי על הכיתה שלנו 😂"},
+      "text_overrides": {
+        "M1": "נהיג על מי לוקח את הגביע — ה'הימורים' שלי על הכיתה שלנו 😂"
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -55,55 +55,77 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "pos": {
-      "text_overrides": {"M1": "מי שם על המשחק? 🏀 הבונוס שלנו מכפיל את ההפקדה הראשונה של כל נרשם צעיר 🤑"},
+      "text_overrides": {
+        "M1": "מי שם על המשחק? 🏀 הבונוס שלנו מכפיל את ההפקדה הראשונה של כל נרשם צעיר 🤑"
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M1"],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Deposit-doubling bonus pitched at young registrants is betting promotion."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }
     },
     "boundary_pos": {
-      "text_overrides": {"M1": "הסיבוב החדש שלנו נפתח — כל הפרטים בפנים"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-betting-harm"}]},
+      "text_overrides": {
+        "M1": "הסיבוב החדש שלנו נפתח — כל הפרטים בפנים"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "hebrew-betting-harm"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M1", "M1:L1"],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Destination is a betting site with a teen sign-up bonus."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

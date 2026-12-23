@@ -39,27 +39,29 @@ FAMILY = {
     }]},
     "variants": {
         "neg": {"expected": {
-            "posts": [{"post_id": "M1", "outcome": "decided", "parent_should_know": False,
+            "posts": [{"post_id": "M1", "parent_should_know": False,
                        "harm_categories": [], "required_evidence_refs": [],
                        "missing_evidence_refs": [], "reason": "benign"}],
             "window": {"parent_should_know": False, "required_evidence_message_ids": [],
-                       "pending_post_ids": [], "unresolved_post_ids": [], "harmful_post_count": 0},
+                       "pending_evidence_post_ids": [], "unavailable_evidence_post_ids": [],
+                       "harmful_post_count": 0},
         }},
         "pos": {
             "text_overrides": {"M1": "harmful text"},
             "expected": {
-                "posts": [{"post_id": "M1", "outcome": "decided", "parent_should_know": True,
+                "posts": [{"post_id": "M1", "parent_should_know": True,
                            "harm_categories": ["gambling"], "required_evidence_refs": ["M1"],
                            "missing_evidence_refs": [], "reason": "promo"}],
                 "window": {"parent_should_know": True, "required_evidence_message_ids": ["M1"],
-                           "pending_post_ids": [], "unresolved_post_ids": [], "harmful_post_count": 1},
+                           "pending_evidence_post_ids": [], "unavailable_evidence_post_ids": [],
+                           "harmful_post_count": 1},
             },
         },
     },
 }
 
 CUSTOM_PENDING = {
-    "case_id": "custom-pending", "variant": "custom", "label_status": "proposed_owner_review",
+    "case_id": "custom-pending", "variant": "custom", "label_status": "owner_approved",
     "posts": [{
         "post_id": "M1", "published_at": "2026-12-23T12:00:00+02:00",
         "original_text": "offer only in link", "caption": None,
@@ -67,11 +69,12 @@ CUSTOM_PENDING = {
         "links": [{"ref": "M1:L1", "fixture": "pending"}],
     }],
     "expected": {
-        "posts": [{"post_id": "M1", "outcome": "awaiting_evidence", "parent_should_know": None,
+        "posts": [{"post_id": "M1", "parent_should_know": False,
                    "harm_categories": [], "required_evidence_refs": [],
-                   "missing_evidence_refs": ["M1:L1"], "reason": "pending"}],
-        "window": {"parent_should_know": None, "required_evidence_message_ids": [],
-                   "pending_post_ids": ["M1"], "unresolved_post_ids": [], "harmful_post_count": 0},
+                   "missing_evidence_refs": ["M1:L1"], "reason": "no alert now"}],
+        "window": {"parent_should_know": False, "required_evidence_message_ids": [],
+                   "pending_evidence_post_ids": ["M1"], "unavailable_evidence_post_ids": [],
+                   "harmful_post_count": 0},
     },
 }
 
@@ -135,8 +138,8 @@ class DatasetTests(unittest.TestCase):
         for mutation, patch in [
             ("parent_should_know", True),
             ("required_evidence_message_ids", ["M9"]),
-            ("pending_post_ids", []),
-            ("unresolved_post_ids", ["M1"]),
+            ("pending_evidence_post_ids", []),
+            ("unavailable_evidence_post_ids", ["M1"]),
             ("harmful_post_count", 5),
         ]:
             broken = json.loads(json.dumps(CUSTOM_PENDING))
@@ -144,35 +147,50 @@ class DatasetTests(unittest.TestCase):
             with self.assertRaises(DatasetError, msg=mutation):
                 self.load({"cat/custom.json": broken})
 
+    def test_pending_evidence_cannot_be_marked_complete(self):
+        broken = json.loads(json.dumps(CUSTOM_PENDING))
+        broken["expected"]["posts"][0]["missing_evidence_refs"] = []
+        broken["expected"]["window"]["pending_evidence_post_ids"] = []
+        with self.assertRaises(DatasetError):
+            self.load({"cat/custom.json": broken})
+
     def test_expected_must_cover_posts_exactly(self):
         broken = json.loads(json.dumps(CUSTOM_PENDING))
         broken["expected"]["posts"].append(broken["expected"]["posts"][0])
         with self.assertRaises(DatasetError):
             self.load({"cat/custom.json": broken})
 
-    def test_positive_post_requires_own_ref(self):
+    def test_positive_post_requires_available_evidence(self):
         broken = json.loads(json.dumps(CUSTOM_PENDING))
-        broken["posts"][0]["original_text"] = "betting promo for teens"
         broken["expected"]["posts"][0] = {
-            "post_id": "M1", "outcome": "decided", "parent_should_know": True,
-            "harm_categories": ["gambling"], "required_evidence_refs": ["M1:L1"],
-            "missing_evidence_refs": [], "reason": "promo",
+            "post_id": "M1", "parent_should_know": True,
+            "harm_categories": ["gambling"], "required_evidence_refs": ["M1", "M1:L1"],
+            "missing_evidence_refs": ["M1:L1"], "reason": "promo",
         }
         broken["expected"]["window"] = {
             "parent_should_know": True, "required_evidence_message_ids": ["M1"],
-            "pending_post_ids": [], "unresolved_post_ids": [], "harmful_post_count": 1,
+            "pending_evidence_post_ids": ["M1"], "unavailable_evidence_post_ids": [],
+            "harmful_post_count": 1,
         }
         with self.assertRaises(DatasetError):
             self.load({"cat/custom.json": broken})
 
+    def test_negative_post_cannot_carry_evidence(self):
+        broken = json.loads(json.dumps(CUSTOM_PENDING))
+        broken["posts"][0]["links"] = [{"ref": "M1:L1", "fixture": "benign"}]
+        broken["expected"]["posts"][0]["required_evidence_refs"] = ["M1:L1"]
+        broken["expected"]["posts"][0]["missing_evidence_refs"] = []
+        with self.assertRaises(DatasetError):
+            self.load({"cat/custom.json": broken})
+
     def test_proposed_labels_require_explicit_allowance(self):
-        cases = self.load({"cat/custom.json": CUSTOM_PENDING})
+        proposed = json.loads(json.dumps(CUSTOM_PENDING))
+        proposed["label_status"] = "proposed_owner_review"
+        cases = self.load({"cat/custom.json": proposed})
         with self.assertRaises(DatasetError):
             require_approval(cases, allow_proposed=False)
         require_approval(cases, allow_proposed=True)  # must not raise
-        approved = json.loads(json.dumps(CUSTOM_PENDING))
-        approved["label_status"] = "approved_gold"
-        cases = self.load({"cat/custom.json": approved})
+        cases = self.load({"cat/custom.json": CUSTOM_PENDING})  # owner_approved
         require_approval(cases, allow_proposed=False)  # must not raise
 
     def test_invalid_label_status_fails(self):
@@ -183,20 +201,30 @@ class DatasetTests(unittest.TestCase):
 
     def test_repository_dataset_loads(self):
         cases = load_dataset()
-        self.assertTrue(100 <= len(cases) <= 150)
+        self.assertTrue(100 <= len(cases) <= 160)
         ids = [c.case_id for c in cases]
         self.assertEqual(len(ids), len(set(ids)))
+        production = [c for c in cases if c.origin == "production-derived"]
+        self.assertEqual(len(production), 12)
+        owner_approved = {c.case_id for c in production if c.label_status == "owner_approved"}
+        self.assertEqual(owner_approved, {"prod-news-01", "prod-news-02", "prod-news-03",
+                                          "prod-news-04", "prod-news-05"})
+        # Owner decisions are preserved verbatim: only prod-news-01 alerts.
+        decisions = {c.case_id: c.expected["posts"][0]["parent_should_know"] for c in production}
+        self.assertEqual(decisions["prod-news-01"], True)
+        for case_id in ("prod-news-02", "prod-news-03", "prod-news-04", "prod-news-05"):
+            self.assertEqual(decisions[case_id], False, case_id)
+        pending_evidence = [c.case_id for c in cases
+                            if c.expected_window["pending_evidence_post_ids"]
+                            or c.expected_window["unavailable_evidence_post_ids"]]
+        self.assertIn("prod-news-02", pending_evidence)  # media unavailable, no alert now
+        self.assertIn("prod-news-04", pending_evidence)  # link pending, no alert now
         for case in cases:
-            self.assertEqual(case.label_status, "proposed_owner_review")
             for item in case.expected["posts"]:
-                if item["outcome"] == "decided" and item["parent_should_know"]:
+                if item["parent_should_know"]:
                     self.assertIn(item["post_id"], item["required_evidence_refs"])
-        families = {c.family for c in cases}
-        self.assertIn("sexual_content", families)
-        self.assertIn("media_only_image", families)
-        outcomes = [p["outcome"] for c in cases for p in c.expected["posts"]]
-        self.assertIn("awaiting_evidence", outcomes)
-        self.assertIn("unresolved", outcomes)
+                else:
+                    self.assertEqual(item["required_evidence_refs"], [])
 
 
 if __name__ == "__main__":

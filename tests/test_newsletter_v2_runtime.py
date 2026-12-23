@@ -4,11 +4,10 @@ import unittest
 
 from guardmyteen_ai.newsletter_v2 import prompts
 from guardmyteen_ai.newsletter_v2.contracts import (
-    BatchDecision, BatchInterpretation, NewsletterV2Request, PostResult,
+    BatchDecision, NewsletterV2Request, PostDecision,
 )
 from guardmyteen_ai.newsletter_v2.runtime import (
-    NewsletterV2Engine, model_input_json, stage_c_input_json,
-    validate_interpretations, validate_results,
+    CONTRACT_PREFIX, NewsletterV2Engine, model_input_json, validate_decisions,
 )
 from guardmyteen_ai.providers.openai import Completion, ProviderError
 
@@ -31,13 +30,12 @@ def two_post_request():
     ]})
 
 
-def result(post_id, *, status="decided", psk=False, categories=None, severity="none",
-           refs=None, missing=None, reasoning="why"):
-    return PostResult.model_validate({
-        "post_id": post_id, "decision_status": status, "parent_should_know": psk,
+def decision(post_id, *, psk=False, categories=None, severity="none",
+             refs=None, reasoning="why"):
+    return PostDecision.model_validate({
+        "post_id": post_id, "parent_should_know": psk,
         "harm_categories": categories or [], "severity": severity,
         "reasoning": reasoning, "evidence_refs": refs or [],
-        "missing_evidence_refs": missing or [],
     })
 
 
@@ -50,71 +48,47 @@ class StubProvider:
 
     async def complete_structured(self, *, prompt, data, decision_type, schema_name):
         self.calls.append({"prompt": prompt, "data": data, "schema": schema_name})
-        decision = self.decisions[min(len(self.calls) - 1, len(self.decisions) - 1)]
-        return Completion(decision, "test-model", 11, 7)
+        index = min(len(self.calls) - 1, len(self.decisions) - 1)
+        return Completion(self.decisions[index], "test-model", 11, 7)
 
     async def complete(self, *, prompt, data):
         raise NotImplementedError
 
 
-def interpretation_payload(post_ids=("M1", "M2")):
-    return BatchInterpretation.model_validate({"interpretations": [
-        {
-            "post_id": pid, "content_summary": f"summary {pid}", "harm_signals": [],
-            "evaluability": "decidable", "cited_evidence_refs": [pid],
-            "missing_evidence_refs": [],
-        } for pid in post_ids
-    ]})
-
-
 class RuntimeTests(unittest.IsolatedAsyncioTestCase):
-    async def test_architecture_b_happy_path(self):
+    async def test_happy_path_attaches_derived_evidence_state(self):
         provider = StubProvider([BatchDecision(results=[
-            result("M1"), result("M2", psk=True, categories=["gambling"],
-                                 severity="low", refs=["M2", "M2:L1"]),
+            decision("M1"),
+            decision("M2", psk=True, categories=["gambling"], severity="low",
+                     refs=["M2"]),
         ])])
-        engine = NewsletterV2Engine(provider, architecture="b")
+        engine = NewsletterV2Engine(provider)
         response = await engine.analyze(two_post_request())
-        self.assertEqual(response.model_calls, 1)
         self.assertEqual(response.analyzer_version, prompts.VERSION_SINGLE)
+        self.assertEqual(response.model_calls, 1)
         self.assertEqual([r.post_id for r in response.results], ["M1", "M2"])
-        self.assertEqual(provider.calls[0]["schema"], "newsletter_v2_batch")
+        first, second = response.results
+        self.assertEqual((first.parent_should_know, first.evidence_status), (False, "sufficient"))
+        self.assertEqual(second.parent_should_know, True)
+        # The pending link stays pending even though the post alerts on its text;
+        # the alert cites only the supplied (visible) evidence.
+        self.assertEqual(second.evidence_status, "pending")
+        self.assertEqual(second.missing_evidence_refs, ["M2:L1"])
+        self.assertTrue(second.retry_recommended)
         self.assertNotIn("request_id", json.loads(provider.calls[0]["data"]))
-        self.assertEqual(response.input_tokens, 11)
 
-    async def test_architecture_c_two_stage_pipeline(self):
-        provider = StubProvider([
-            interpretation_payload(),
-            BatchDecision(results=[
-                result("M1"),
-                result("M2", status="awaiting_evidence", psk=None, missing=["M2:L1"]),
-            ]),
-        ])
-        engine = NewsletterV2Engine(provider, architecture="c")
-        response = await engine.analyze(two_post_request())
-        self.assertEqual(response.model_calls, 2)
-        self.assertIn(prompts.VERSION_STAGE_B, response.analyzer_version)
-        prompts_used = [call["prompt"] for call in provider.calls]
-        self.assertEqual(prompts_used, [prompts.STAGE_B, prompts.STAGE_C])
-        stage_c_data = json.loads(provider.calls[1]["data"])
-        self.assertEqual(stage_c_data["posts"][1]["available_evidence_refs"], ["M2", "M2:L1"])
-        self.assertEqual(stage_c_data["posts"][1]["interpretation"]["post_id"], "M2")
-        self.assertNotIn("original_text", json.dumps(stage_c_data))
-        self.assertEqual(response.results[1].decision_status, "awaiting_evidence")
-
-    async def test_architecture_b_chunking(self):
+    async def test_chunking(self):
         class ChunkEchoProvider(StubProvider):
             async def complete_structured(self, *, prompt, data, decision_type, schema_name):
                 self.calls.append({"prompt": prompt, "data": data, "schema": schema_name})
                 batch = json.loads(data)
-                decision = BatchDecision(results=[
-                    result(p["post_id"]) for p in batch["posts"]])
-                return Completion(decision, "test-model", 11, 7)
+                return Completion(BatchDecision(results=[
+                    decision(p["post_id"]) for p in batch["posts"]]), "test-model", 11, 7)
 
         posts = [post(f"M{i+1}", f"p{i+1}") for i in range(3)]
         request = NewsletterV2Request.model_validate({"request_id": "r1", "posts": posts})
         provider = ChunkEchoProvider([])
-        engine = NewsletterV2Engine(provider, architecture="b", max_posts_per_call=2)
+        engine = NewsletterV2Engine(provider, max_posts_per_call=2)
         response = await engine.analyze(request)
         self.assertEqual(response.model_calls, 2)
         self.assertEqual([p["post_id"] for p in json.loads(provider.calls[0]["data"])["posts"]],
@@ -123,60 +97,75 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_contract_violations_are_operational_errors(self):
         violations = [
-            BatchDecision(results=[result("M1")]),  # missing post
-            BatchDecision(results=[result("M1"), result("M1")]),  # duplicate post
-            BatchDecision(results=[result("M1"), result("M2", psk=True,
-                                                        categories=["scam"], severity="low")]),  # positive without post ref
-            BatchDecision(results=[result("M1"), result("M2", psk=False, refs=["M2"])]),  # negative with evidence
-            BatchDecision(results=[result("M1"), result("M2", status="awaiting_evidence")]),  # deferral without missing refs
-            BatchDecision(results=[result("M1"), result("M2", status="awaiting_evidence",
-                                                       psk=True, missing=["M2:L1"])]),  # deferral with decision
-            BatchDecision(results=[result("M1"), result("M2", psk=True, categories=["gambling"],
+            BatchDecision(results=[decision("M1")]),  # missing post
+            BatchDecision(results=[decision("M1"), decision("M1")]),  # duplicate post
+            BatchDecision(results=[decision("M1"), decision("M2", psk=True,
+                                                        categories=["scam"], severity="low")]),  # alert without own ref
+            BatchDecision(results=[decision("M1"), decision("M2", psk=False, refs=["M2"])]),  # no-alert with evidence
+            BatchDecision(results=[decision("M1"), decision("M2", psk=True, categories=["gambling"],
                                                         severity="low", refs=["M1"])]),  # cross-post evidence
-            BatchDecision(results=[result("M1"), result("M2", psk=False, refs=["M2", "M2"])]),  # duplicate refs
-            BatchDecision(results=[result("M1"), result("M2", psk=True, categories=["gambling"],
-                                                        severity="none", refs=["M2"])]),  # positive without severity
-            BatchDecision(results=[result("M1"), result("M2", psk=False, categories=["scam"])]),  # negative with categories
+            BatchDecision(results=[decision("M1"), decision("M2", psk=True, categories=["gambling"],
+                                                        severity="low", refs=["M2", "M2"])]),  # duplicate refs
+            BatchDecision(results=[decision("M1"), decision("M2", psk=True, categories=["gambling"],
+                                                        severity="none", refs=["M2"])]),  # alert without severity
+            BatchDecision(results=[decision("M1"), decision("M2", psk=False, categories=["scam"])]),  # no-alert with categories
+            BatchDecision(results=[decision("M1"), decision("M2", psk=True, categories=["gambling"],
+                                                        severity="low", refs=["M2", "M2:L1"])]),  # citing pending evidence
         ]
-        for decision in violations:
-            engine = NewsletterV2Engine(StubProvider([decision]), architecture="b")
-            with self.assertRaises(ProviderError, msg=str(decision)):
+        for batch in violations:
+            engine = NewsletterV2Engine(StubProvider([batch]))
+            with self.assertRaises(ProviderError, msg=str(batch)) as raised:
                 await engine.analyze(two_post_request())
+            self.assertTrue(str(raised.exception).startswith(CONTRACT_PREFIX))
 
-    async def test_stage_b_violation_blocks_stage_c(self):
-        bad = BatchInterpretation.model_validate({"interpretations": [
-            {"post_id": "M1", "content_summary": "s", "harm_signals": [], "evaluability": "decidable",
-             "cited_evidence_refs": ["M1"], "missing_evidence_refs": []},
+    async def test_citing_pending_media_evidence_fails(self):
+        request = NewsletterV2Request.model_validate({"request_id": "r1", "posts": [
+            post("M1", "", media=[{
+                "ref": "M1:MEDIA1", "kind": "video_description",
+                "status": "pending", "text": "",
+            }]),
         ]})
-        provider = StubProvider([bad])
-        engine = NewsletterV2Engine(provider, architecture="c")
+        provider = StubProvider([BatchDecision(results=[
+            decision("M1", psk=True, categories=["gambling"], severity="low",
+                     refs=["M1", "M1:MEDIA1"]),
+        ])])
+        engine = NewsletterV2Engine(provider)
         with self.assertRaises(ProviderError):
-            await engine.analyze(two_post_request())
-        self.assertEqual(len(provider.calls), 1)  # stage C never runs
+            await engine.analyze(request)
 
-    async def test_unknown_architecture_rejected(self):
+    async def test_available_media_evidence_can_be_cited(self):
+        request = NewsletterV2Request.model_validate({"request_id": "r1", "posts": [
+            post("M1", "video of the day", media=[{
+                "ref": "M1:MEDIA1", "kind": "video_description",
+                "status": "available",
+                "text": "Synthetic video promotes betting to teenagers.",
+            }]),
+        ]})
+        provider = StubProvider([BatchDecision(results=[
+            decision("M1", psk=True, categories=["gambling"], severity="moderate",
+                     refs=["M1", "M1:MEDIA1"]),
+        ])])
+        engine = NewsletterV2Engine(provider)
+        response = await engine.analyze(request)
+        self.assertTrue(response.results[0].parent_should_know)
+        self.assertEqual(response.results[0].evidence_status, "sufficient")
+
+    async def test_invalid_settings_rejected(self):
         with self.assertRaises(ValueError):
-            NewsletterV2Engine(StubProvider([]), architecture="a")
+            NewsletterV2Engine(StubProvider([]), max_posts_per_call=0)
 
 
 class ValidationUnitTests(unittest.TestCase):
-    def test_validate_interpretations_missing_refs(self):
+    def test_validate_decisions_orders_by_request(self):
         request = two_post_request()
-        payload = BatchInterpretation.model_validate({"interpretations": [
-            {"post_id": "M1", "content_summary": "s", "harm_signals": [], "evaluability": "decidable",
-             "cited_evidence_refs": ["M1"], "missing_evidence_refs": []},
-            {"post_id": "M2", "content_summary": "s", "harm_signals": [], "evaluability": "unresolved",
-             "cited_evidence_refs": ["M2"], "missing_evidence_refs": []},
-        ]})
-        with self.assertRaises(ProviderError):
-            validate_interpretations(request, payload)
+        results = validate_decisions(
+            request, [decision("M2"), decision("M1")])
+        self.assertEqual([r.post_id for r in results], ["M1", "M2"])
 
-    def test_model_input_and_stage_c_helpers(self):
-        request = two_post_request()
-        parsed = json.loads(model_input_json(request))
-        self.assertEqual(parsed["posts"][1]["links"][0]["inspection"]["inspection_status"], "awaiting_retry")
-        stage_c = json.loads(stage_c_input_json(request, interpretation_payload()))
-        self.assertEqual([p["post_id"] for p in stage_c["posts"]], ["M1", "M2"])
+    def test_model_input_envelope(self):
+        parsed = json.loads(model_input_json(two_post_request()))
+        self.assertEqual(parsed["posts"][1]["links"][0]["inspection"]["inspection_status"],
+                         "awaiting_retry")
 
 
 if __name__ == "__main__":

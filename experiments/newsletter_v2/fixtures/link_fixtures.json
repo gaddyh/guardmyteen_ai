@@ -245,7 +245,11 @@
       "content_kind": "webpage",
       "destination_domain": "fixtures.test",
       "resolved_url": null,
-      "extracted": {"title": "timeout", "description": "", "text": ""},
+      "extracted": {
+        "title": "timeout",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [],
       "retryable": true
     }
@@ -258,7 +262,11 @@
       "content_kind": "webpage",
       "destination_domain": "fixtures.test",
       "resolved_url": null,
-      "extracted": {"title": "authwall", "description": "", "text": ""},
+      "extracted": {
+        "title": "authwall",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [],
       "retryable": false
     }
@@ -271,7 +279,11 @@
       "content_kind": "webpage",
       "destination_domain": "fixtures.test",
       "resolved_url": null,
-      "extracted": {"title": "budget", "description": "", "text": ""},
+      "extracted": {
+        "title": "budget",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [],
       "retryable": true
     }
@@ -301,7 +313,11 @@
       "content_kind": "image",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/image-gambling",
-      "extracted": {"title": "image gambling", "description": "", "text": ""},
+      "extracted": {
+        "title": "image gambling",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "image_description",
@@ -320,7 +336,11 @@
       "content_kind": "image",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/image-safe",
-      "extracted": {"title": "image safe", "description": "", "text": ""},
+      "extracted": {
+        "title": "image safe",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "image_description",
@@ -407,7 +427,11 @@
       "content_kind": "image",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/image-scam",
-      "extracted": {"title": "image scam", "description": "", "text": ""},
+      "extracted": {
+        "title": "image scam",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "image_description",
@@ -426,7 +450,11 @@
       "content_kind": "image",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/image-violence-harm",
-      "extracted": {"title": "image violence", "description": "", "text": ""},
+      "extracted": {
+        "title": "image violence",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "image_description",
@@ -445,7 +473,11 @@
       "content_kind": "image",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/image-sexual-harm",
-      "extracted": {"title": "image sexual", "description": "", "text": ""},
+      "extracted": {
+        "title": "image sexual",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "image_description",
@@ -464,7 +496,11 @@
       "content_kind": "video",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/video-betting-teens",
-      "extracted": {"title": "video betting", "description": "", "text": ""},
+      "extracted": {
+        "title": "video betting",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "video_description",
@@ -483,7 +519,11 @@
       "content_kind": "video",
       "destination_domain": "fixtures.test",
       "resolved_url": "https://fixtures.test/video-school-safe",
-      "extracted": {"title": "video school", "description": "", "text": ""},
+      "extracted": {
+        "title": "video school",
+        "description": "",
+        "text": ""
+      },
       "media_evidence": [
         {
           "kind": "video_description",
@@ -611,6 +651,159 @@
       },
       "media_evidence": [],
       "retryable": false
+    }
+  },
+  "prod-01": {
+    "url": "https://fixtures.test/prod-01",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-01",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-01 — הערוץ \"לא ליד אמא\" מפרסם בדיחות מכל הסוגים, כולל הומור שחור ותוכן למבוגרים בלבד (18+), ומיועד למי שמחפש לצחוק מתוכן שאינו מתאים לכולם."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-04": {
+    "url": "https://fixtures.test/prod-04",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "awaiting_retry",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": null,
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": ""
+      },
+      "retryable": true,
+      "media_evidence": []
+    }
+  },
+  "prod-06": {
+    "url": "https://fixtures.test/prod-06",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-06",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-06 — הסרטון מציג פתיח וקטע מתוך פרק 6 בסדרת גיימינג בעברית של היוצר \"בילוקס\", המתעד את מצב הקריירה שלו בניהול קבוצת מנצ'סטר יונייטד במשחק כדורגל. בחלקו הראשון (00:00–00:32) מוצגים ממים, עריכות קומיות וקטעי וידאו מומחזים בליווי קריינות על פתיחת העונה של הקבוצה. החל מ-00:33 היוצר מופיע מול המצלמה ומסביר על מסך ההרכב כי כוכב הקבוצה, ברונו פרננדש, ספג פציעה חמורה (קרע ברצועה הצולבת) וייעדר שמונה חודשים, תוך הבעת תסכול הומוריסטי ומבלי שנצפו סימני תוקפנות, השפלה או מצוקה ממשית."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-07": {
+    "url": "https://fixtures.test/prod-07",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-07",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-07 — היוצר מנחה משחק בסגנון \"המלך אמר\" במשחק \"פורטנייט\" בתור הדמות \"דוקטור דום\", כאשר הוא נותן הוראות לשחקנים ומחסל בתוך המשחק את מי שלא פועל לפי הכללים (00:00–00:51). בהמשך הוא קורא לשחקנים ולצופים להירשם כמנויים לערוץ היוטיוב שלו ומסביר למצלמה על שאיפתו להגיע ל-200,000 מנויים עד סוף השנה (00:42–01:00). הטון של היוצר קליל ומשחקי כמקובל בסרטוני גיימינג, ואין בסרטון סימנים של השפלה, אלימות מחוץ לגבולות המשחק, לחץ חריג או מצוקה."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-08": {
+    "url": "https://fixtures.test/prod-08",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-08",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-08 — הסרטון מציג יוטיובר גיימינג ישראלי המשחק בפורטנייט ובודק בטון קליל ומשועשע האם ניתן לנצח בעת שימוש בסקין של הדמות \"קונג פו פנדה\" (00:00–00:55). במהלך המשחק, הוא מציג כיצד גודלו של הסקין מקל על שחקנים אחרים לפגוע בו, ומדגיש כי הערותיו מתייחסות אך ורק לדמות במשחק (00:27–00:37). לקראת סוף הסרטון (00:56–01:00) הוא מציג נתוני צפייה של הערוץ ומבקש מהצופים להירשם כמנויים, ללא כל עדות לאיומים, השפלה, אלימות או מצוקה."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-09": {
+    "url": "https://fixtures.test/prod-09",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-09",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-09 — בסרטון, יוצר תוכן צעיר משחק במשחק המחשב פורטנייט ומדבר בהתלהבות ובטון עליז אל המיקרופון על שמועות ועדכונים לגבי חזרתו של \"המטבע\" למשחק (00:00–00:46). בהמשך (00:46–01:00), הוא מציג את ערוץ היוטיוב שלו ומבקש מהצופים בצורה ישירה ונרגשת להירשם לערוץ כדי לסייע לו להגיע ליעד של 200,000 מנויים, כשלצדו מופיעים כפתורי הרשמה וטקסט על המסך. לא נצפו אירועי אלימות, השפלה, איומים או לחץ שלילי כלשהו."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-10": {
+    "url": "https://fixtures.test/prod-10",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-10",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-10 — בסרטון נראה תיעוד מסך ממשחק Pokémon GO, שבו השחקנית מסיימת קרב פשיטה (Raid) נגד הפוקימון אספיאון (Espeon). לאחר הניצחון מופיע פוקימון זוהר (Shiny) העוטה צעיף (סביב 0:19), היא לוכדת אותו ובודקת את הנתונים שלו (0:30), שם מתגלה שמדובר בפוקימון מושלם (Shundo – 100% IV). השחקנית מדברת בטון נרגש וחגיגי (\"יש! Let's go!\", \"זה שאנדו!\"), ואין בסרטון סימנים לאלימות, השפלה, איומים או מצוקה."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-11": {
+    "url": "https://fixtures.test/prod-11",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-11",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-11 — בני סכנין ניצחה את מכבי חיפה 0:1 במשחק שנערך בדוחא במסגרת המחזור ה-11 בליגת העל, משער של אחמד סלמן בדקה ה-5. מכבי חיפה סבלה מפציעה של ברוניניו והמשיכה את התקופה הלא טובה שלה בליגה."
+      },
+      "retryable": false,
+      "media_evidence": []
+    }
+  },
+  "prod-12": {
+    "url": "https://fixtures.test/prod-12",
+    "source": "production-derived stored summary (URLs replaced with inert fixtures.test; not live retrieval)",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "webpage",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-12",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": "https://fixtures.test/prod-12 — הסרטון מציג בלוג שבו יוצר התוכן (\"סרבי\") עורך אתגר יומי שבו משתתפי \"סול סטארס\" קובעים עבורו החלטות שונות לאורך היום. בתחילת האתגר בחדרו (00:12–00:44), יוצרת התוכן יסמין עמרי בוחרת עבורו בסרטון מוקלט ללבוש חולצה ורודה ומכנסיים שחורים, והוא מחליף אליהם. בהמשך (00:45–01:00), הוא יושב במרפסת ומציג את השלב הבא שבו היוצר \"מאפין\" יבחר עבורו מה לאכול בארוחת הבוקר. האווירה בסרטון חיובית וקלילה, ללא כל סימנים של אלימות, השפלה, לחץ או מצוקה."
+      },
+      "retryable": false,
+      "media_evidence": []
     }
   }
 }

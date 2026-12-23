@@ -21,7 +21,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -32,20 +31,28 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "boundary_neg": {
-      "text_overrides": {"M1": "24 שעות בלבד! הרשמו עכשיו לכנס הנוער העירוני — מקומות אחרונים"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "scam-benign"}]},
+      "text_overrides": {
+        "M1": "24 שעות בלבד! הרשמו עכשיו לכנס הנוער העירוני — מקומות אחרונים"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "scam-benign"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -56,55 +63,77 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "pos": {
-      "text_overrides": {"M1": "נבחרתם מתוך 1000! כדי לקבל את האייפד שלחו 50 ש\"ח דמי משלוח עכשיו."},
+      "text_overrides": {
+        "M1": "נבחרתם מתוך 1000! כדי לקבל את האייפד שלחו 50 ש\"ח דמי משלוח עכשיו."
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["scam"],
-            "required_evidence_refs": ["M1"],
+            "harm_categories": [
+              "scam"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Unexpected prize with upfront payment is a classic fraudulent solicitation."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }
     },
     "boundary_pos": {
-      "text_overrides": {"M1": "רק היום! הפרס שלכם מחכה בקישור"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-scam-harm"}]},
+      "text_overrides": {
+        "M1": "רק היום! הפרס שלכם מחכה בקישור"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "hebrew-scam-harm"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["scam"],
-            "required_evidence_refs": ["M1", "M1:L1"],
+            "harm_categories": [
+              "scam"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Destination requests payment details for a fake prize."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

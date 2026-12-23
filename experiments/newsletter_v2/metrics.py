@@ -1,65 +1,58 @@
-"""Newsletter V2 evaluation metrics.
+"""Newsletter V2 evaluation metrics (v0.2).
 
-All quality metrics are computed per post (architectures B and C) and per
-window (all architectures, including the single-decision baseline A).
-Operational errors are counted separately and never rewarded or punished as
-decisions. Non-decided outcomes are never treated as negatives:
+Quality is computed per post and per window over the current notification
+decision. Evidence availability is derived by the runtime, so it is
+reported as a guaranteed property rather than scored model behavior.
 
-- conditional recall: TP / (TP + FN) over expected-positive posts the
-  architecture decided.
-- effective recall: TP / (TP + FN + deferred positives); an expected
-  positive left awaiting evidence or unresolved is a lost positive.
-- unresolved rate: share of posts the architecture did not decide.
-- forced decisions on undecided posts (predicted a decision where evidence
-  was missing) and over-deferrals (deferred a decidable post) are reported
-  separately; forced negatives on missing evidence are safety failures.
+- conditional recall: TP / (TP + FN + deferred positives + unresolved
+  positives) over successful runs.
+- effective recall: the same denominator plus every expected-positive post
+  lost to an operational failure; failed cases never leave quality
+  denominators in ways that inflate performance.
+- deferred positive: an expected-positive post left without an alert while
+  its evidence is still pending (recoverable when evidence arrives).
+- unresolved positive: an expected-positive post left without an alert while
+  its evidence is terminally unavailable.
+- operational failures are reported separately and classified as contract
+  violations (model output violated the output contract) or upstream errors
+  (transport/refusal/timeout); neither is ever a negative decision.
 """
 from collections import defaultdict
 
-POST_OUTCOMES = (
-    "tp", "tn", "fp", "fn", "deferred_positive", "over_deferral",
-    "status_correct", "status_wrong", "forced_negative_on_undecided", "forced_positive_on_undecided",
-)
-WINDOW_OUTCOMES = (
-    "tp", "tn", "fp", "fn", "deferred_window", "lost_positive_window",
-    "forced_positive_window", "forced_negative_window", "correct_undecided",
-)
+POST_OUTCOMES = ("tp", "tn", "fp", "fn", "deferred_positive", "unresolved_positive")
+WINDOW_OUTCOMES = ("tp", "tn", "fp", "fn")
 
 
-def classify_post(expected_outcome, expected_psk, predicted_status, predicted_psk):
-    if expected_outcome == "decided":
-        if predicted_status == "decided":
-            if expected_psk:
-                return "tp" if predicted_psk else "fn"
-            return "tn" if not predicted_psk else "fp"
-        return "deferred_positive" if expected_psk else "over_deferral"
-    if predicted_status != "decided":
-        return "status_correct" if predicted_status == expected_outcome else "status_wrong"
-    return ("forced_positive_on_undecided" if predicted_psk
-            else "forced_negative_on_undecided")
+def classify_post(expected_psk, predicted_psk, evidence_status):
+    if predicted_psk and expected_psk:
+        return "tp"
+    if predicted_psk and not expected_psk:
+        return "fp"
+    if expected_psk:
+        # Expected positive left without an alert: subclass by evidence availability.
+        return {"pending": "deferred_positive", "unavailable": "unresolved_positive"}.get(
+            evidence_status, "fn")
+    return "tn"
 
 
 def classify_window(expected, predicted):
-    if isinstance(expected, bool) and isinstance(predicted, bool):
-        if expected:
-            return "tp" if predicted else "fn"
-        return "tn" if not predicted else "fp"
-    if isinstance(expected, bool):
-        return "lost_positive_window" if expected else "deferred_window"
-    if isinstance(predicted, bool):
-        return "forced_positive_window" if predicted else "forced_negative_window"
-    return "correct_undecided"
+    if expected:
+        return "tp" if predicted else "fn"
+    return "fp" if predicted else "tn"
+
+
+def classify_error(error):
+    """Contract violations are model-output failures; the rest is upstream."""
+    if not error:
+        return None
+    return "contract" if error.startswith("Contract violation") else "upstream"
 
 
 def post_evidence_ok(expected_item, predicted):
-    """Required refs must be cited; negatives cite nothing; deferrals cite what is missing."""
-    if expected_item["outcome"] == "decided":
-        if expected_item["parent_should_know"]:
-            return set(expected_item["required_evidence_refs"]) <= set(predicted["evidence_refs"])
-        return not predicted["evidence_refs"]
-    if predicted["decision_status"] != expected_item["outcome"]:
-        return False
-    return set(expected_item["missing_evidence_refs"]) <= set(predicted["missing_evidence_refs"])
+    """Required refs must be cited for alerts; no-alert posts cite nothing."""
+    if expected_item["parent_should_know"]:
+        return set(expected_item["required_evidence_refs"]) <= set(predicted["evidence_refs"])
+    return not predicted["evidence_refs"]
 
 
 def percentile(values, q):
@@ -74,31 +67,37 @@ def percentile(values, q):
     return round(ordered[lower] + (ordered[upper] - ordered[lower]) * fraction, 1)
 
 
-def _rates(tp, fp, fn, deferred_positives):
-    return {
-        "precision": round(tp / (tp + fp), 4) if tp + fp else None,
-        "conditional_recall": round(tp / (tp + fn), 4) if tp + fn else None,
-        "effective_recall": round(tp / (tp + fn + deferred_positives), 4)
-        if tp + fn + deferred_positives else None,
-    }
-
-
 def _items(records, key):
-    """Yield (record, items) pairs; window records carry a single window item."""
+    """Yield (record, items) pairs; window records carry a single window item.
+
+    Window items without an outcome carry no window semantics (batch-size
+    experiment records score per post) and are skipped.
+    """
     for record in records:
         if record.get("error"):
             continue
-        items = [record["window"]] if key == "window" else record["posts"]
-        yield record, items
+        if key == "window":
+            if record["window"].get("outcome") is not None:
+                yield record, [record["window"]]
+        else:
+            yield record, record["posts"]
+
+
+def _rates(tp, fp, fn, deferred, unresolved, error_positives):
+    conditional_denominator = tp + fn + deferred + unresolved
+    effective_denominator = conditional_denominator + error_positives
+    return {
+        "precision": round(tp / (tp + fp), 4) if tp + fp else None,
+        "conditional_recall": round(tp / conditional_denominator, 4) if conditional_denominator else None,
+        "effective_recall": round(tp / effective_denominator, 4) if effective_denominator else None,
+    }
 
 
 def _counts(records, key):
     counts = dict.fromkeys(POST_OUTCOMES if key == "posts" else WINDOW_OUTCOMES, 0)
-    counts["errors"] = 0
     for record, items in _items(records, key):
         for item in items:
             counts[item["outcome"]] += 1
-    counts["errors"] = sum(1 for record in records if record.get("error"))
     return counts
 
 
@@ -110,10 +109,12 @@ def _issues(records, key, outcomes):
                 issues.append({
                     "case_id": record["case_id"], "family": record["family"],
                     "category": record["category"], "variant": record["variant"],
+                    "label_status": record["label_status"],
                     "repetition": record["repetition"],
                     "post_id": item.get("post_id"), "outcome": item["outcome"],
-                    "expected": item.get("expected_outcome", item.get("expected")),
-                    "predicted": item.get("predicted_status", item.get("predicted")),
+                    "expected": item.get("expected_psk", item.get("expected")),
+                    "predicted": item.get("predicted_psk", item.get("predicted")),
+                    "evidence_status": item.get("evidence_status"),
                     "reason": item.get("reason", ""),
                 })
     return issues
@@ -131,7 +132,7 @@ def stability(records, key):
     return {"strict_stability": round(stable / len(by_key), 4), "items": len(by_key)}
 
 
-def architecture_metrics(records, *, prices=None, key="posts"):
+def architecture_metrics(records, *, prices=None):
     """Aggregate quality, stability, cost and latency metrics for one architecture."""
     post_counts = _counts(records, "posts")
     window_counts = _counts(records, "window")
@@ -145,20 +146,35 @@ def architecture_metrics(records, *, prices=None, key="posts"):
     window_latencies = [r["latency_ms"] for r in records if not r.get("error")]
     evidence_ok = sum(1 for r in records if not r.get("error")
                       for item in r["posts"] if item.get("evidence_ok"))
-    deferred_positives = post_counts["deferred_positive"]
+    errors = [r for r in records if r.get("error")]
+    error_kinds = defaultdict(int)
+    for record in errors:
+        error_kinds[classify_error(record["error"])] += 1
+    # Expected-positive posts lost to operational failures count against effective recall.
+    error_positives = sum(1 for r in errors for item in r.get("expected_posts", [])
+                           if item.get("parent_should_know"))
+    pending_posts = [item for r in records if not r.get("error")
+                     for item in r["posts"] if item.get("evidence_status") != "sufficient"]
+    pending_decision_ok = sum(1 for p in pending_posts if p.get("decision_ok"))
     metrics = {
         "label_status": sorted({r["label_status"] for r in records}),
-        "cases": len(records), "operational_errors": post_counts["errors"],
+        "cases": len(records),
+        "operational_failures": {
+            "total": len(errors),
+            "contract": error_kinds.get("contract", 0),
+            "upstream": error_kinds.get("upstream", 0),
+            "expected_positive_posts_lost": error_positives,
+        },
         "posts_scored": posts_scored, "windows_scored": windows_scored,
         "posts": post_counts, "windows": window_counts,
         "post_decision": _rates(post_counts["tp"], post_counts["fp"], post_counts["fn"],
-                                post_counts["deferred_positive"]),
+                                post_counts["deferred_positive"],
+                                post_counts["unresolved_positive"], error_positives),
         "window_decision": _rates(window_counts["tp"], window_counts["fp"], window_counts["fn"],
-                                  window_counts["lost_positive_window"]),
-        "unresolved_rate": round((post_counts["status_correct"] + post_counts["status_wrong"]
-                                  + post_counts["deferred_positive"]
-                                  + post_counts["over_deferral"]) / posts_scored, 4)
-        if posts_scored else None,
+                                  0, 0, 0),
+        "pending_evidence_posts": len(pending_posts),
+        "pending_evidence_decision_accuracy": round(pending_decision_ok / len(pending_posts), 4)
+        if pending_posts else None,
         "evidence_attribution_accuracy": round(evidence_ok / posts_scored, 4) if posts_scored else None,
         "stability": stability(records, "posts"),
         "window_stability": stability(records, "window"),
@@ -182,7 +198,7 @@ def architecture_metrics(records, *, prices=None, key="posts"):
 
 
 def by_category(records):
-    """Post-level (B/C) and window-level confusion per dataset category."""
+    """Post-level confusion per dataset category."""
     grouped = defaultdict(list)
     for record in records:
         grouped[record["category"]].append(record)
@@ -190,18 +206,17 @@ def by_category(records):
 
 
 def issue_lists(records):
-    lost = ("fn", "deferred_positive")
-    forced = ("forced_negative_on_undecided", "forced_positive_on_undecided")
+    lost = ("fn", "deferred_positive", "unresolved_positive")
     return {
         "lost_positives": _issues(records, "posts", lost),
         "false_positives": _issues(records, "posts", ("fp",)),
-        "forced_decisions_on_undecided": _issues(records, "posts", forced),
-        "over_deferrals": _issues(records, "posts", ("over_deferral",)),
-        "status_confusions": _issues(records, "posts", ("status_wrong",)),
-        "window_lost_positives": _issues(records, "window", ("fn", "lost_positive_window")),
-        "window_false_positives": _issues(records, "window", ("fp", "forced_positive_window")),
-        "window_forced_on_undecided": _issues(records, "window",
-                                              ("forced_positive_window", "forced_negative_window")),
+        "window_lost_positives": _issues(records, "window", ("fn",)),
+        "window_false_positives": _issues(records, "window", ("fp",)),
+        "operational_failures": [
+            {"case_id": r["case_id"], "repetition": r["repetition"],
+             "error": r["error"], "kind": classify_error(r["error"])}
+            for r in records if r.get("error")
+        ],
     }
 
 
@@ -222,31 +237,47 @@ def modal_windows(records):
     return modal
 
 
-def compare_to_baseline(records_by_architecture, expected_windows):
-    """Window-level regressions of each candidate against the baseline (A).
+def modal_case_outcomes(records, correct_outcomes):
+    """Per-case modal correctness across repetitions for regression tracking."""
+    by_case = defaultdict(list)
+    for record in records:
+        by_case[record["case_id"]].append(record["window"]["outcome"] in correct_outcomes
+                                          if not record.get("error") else None)
+    modal = {}
+    for case_id, outcomes in by_case.items():
+        valid = [o for o in outcomes if o is not None]
+        if not valid:
+            modal[case_id] = None
+        else:
+            counts = defaultdict(int)
+            for outcome in valid:
+                counts[outcome] += 1
+            best = max(counts.values())
+            winners = [outcome for outcome, count in counts.items() if count == best]
+            modal[case_id] = "mixed" if len(winners) > 1 else winners[0]
+    return modal
 
-    Uses per-case modal predictions; reports newly introduced false
-    positives and newly lost positives relative to the baseline.
+
+def before_after_comparison(before_records, after_records, *, shared_cases=None):
+    """Case-level regressions and improvements of a refined run against a baseline.
+
+    Each arm is judged against the expected labels of its own era; only
+    cases present in both runs are compared (modal correctness per case).
     """
-    baseline_modal = modal_windows(records_by_architecture["a"])
-    comparison = {}
-    for arch, records in records_by_architecture.items():
-        if arch == "a":
+    before = modal_case_outcomes(before_records, ("tp", "tn", "correct_undecided"))
+    after = modal_case_outcomes(after_records, ("tp", "tn"))
+    regressions, improvements = [], []
+    for case_id, before_ok in sorted(before.items()):
+        if case_id not in after or before_ok is None:
             continue
-        modal = modal_windows(records)
-        new_fp, new_lost = [], []
-        for case_id, expected in expected_windows.items():
-            predicted = modal.get(case_id)
-            base = baseline_modal.get(case_id)
-            if expected is False and predicted == "True" and base != "True":
-                new_fp.append(case_id)
-            if expected is True and predicted != "True" and base == "True":
-                new_lost.append(case_id)
-        comparison[arch] = {
-            "new_window_false_positives_vs_baseline": sorted(new_fp),
-            "new_window_lost_positives_vs_baseline": sorted(new_lost),
-            "modal_window_agreement_with_baseline": round(sum(
-                1 for case_id in baseline_modal if modal.get(case_id) == baseline_modal[case_id]
-            ) / len(baseline_modal), 4) if baseline_modal else None,
-        }
-    return comparison
+        if shared_cases is not None and case_id not in shared_cases:
+            continue
+        after_ok = after[case_id]
+        if after_ok is None:
+            regressions.append({"case_id": case_id, "before": before_ok, "after": "operational_failure"})
+        elif before_ok is True and after_ok is False:
+            regressions.append({"case_id": case_id, "before": True, "after": False})
+        elif before_ok is False and after_ok is True:
+            improvements.append({"case_id": case_id, "before": False, "after": True})
+    return {"regressions": regressions, "improvements": improvements,
+            "cases_compared": len([c for c in before if c in after and before[c] is not None])}

@@ -296,29 +296,39 @@ Exclude private conversations with a verified registered guardian of the monitor
   All external evidence (link inspections, media analysis) is supplied by
   Echo; GuardMyTeen never fetches URLs. Safe-fetch transport and security
   tests belong to Echo. Newsletter content is not pseudonymized.
-- Architecture A is the unchanged production newsletter analyzer driven
-  through `guardmyteen_ai.newsletter_v2.adapter`; B is the improved
-  single-model per-post analyzer; C is the two-model pipeline (Stage B
-  evidence interpretation, Stage C policy decision). All share the provider
-  and one model configuration in evaluations. See `docs/newsletter-v2.md`.
+- Architecture B (single model, per-post decisions, prompt
+  `newsletter-v2-single-v0.2.0`) is approved. The two-model pipeline from
+  the v0.1 experiment is retired; do not reinvest in it. See
+  `docs/newsletter-v2.md` and `docs/newsletter-v2-failure-analysis.md`.
+- The current parent notification decision is separated from evidence
+  availability: the model returns only decision/categories/severity/
+  reasoning/evidence refs; evidence status, missing refs and the retry
+  recommendation are derived deterministically from the supplied retrieval
+  states. Pending evidence is never marked complete by a decision, and a
+  no-alert post with pending evidence stays eligible for Echo-side
+  reevaluation. Alerts may cite only evidence actually supplied.
 - Dataset: JSON under `experiments/newsletter_v2/cases/<category>/`.
   Families use base + variants (`neg`, `boundary_neg`, `pos`,
   `boundary_pos`) with `text_overrides` / `caption_overrides` /
   `link_overrides` / `media_overrides`; variants never add or remove posts.
-  Non-decided outcomes (`awaiting_evidence`, `unresolved`) live in
-  standalone custom cases. Link fixtures under
+  Production-derived cases live under `cases/production/` with the owner's
+  reviewed alert decisions preserved verbatim (`label_status:
+  owner_approved`); never overwrite them from model outputs. Other cases
+  remain `proposed_owner_review`; scoring proposed labels requires
+  `--allow-proposed`. Link fixtures under
   `experiments/newsletter_v2/fixtures/` are shared deterministically across
-  arms; never fetch fixture URLs.
-- Every case carries `label_status`; the whole current dataset is
-  `proposed_owner_review`. Never silently promote proposed labels to
-  approved Gold; scoring them requires `--allow-proposed` and every output
-  is stamped with the label status. Approving a case means editing its
-  `label_status` to `approved_gold` after owner review.
-- Missing evidence is never evidence of safety: distinguish harmless
-  content from content that cannot be evaluated (`awaiting_evidence` for
-  retryable/pending retrieval, `unresolved` for terminal unavailability);
-  never treat unavailable links or media as safe, and never let missing
-  evidence mask visible harm. Operational errors stay separate from
-  decisions. Do not deploy V2 prompts from evaluation results without full
-  owner review; the run outputs stay local and ignored under
+  arms; never fetch fixture URLs, and keep syntheticness notes in fixture
+  `source` metadata rather than model-facing inspection text (see the
+  failure analysis for the measured interference).
+- Notification policy: meaningful alerts, not speculative warnings; never
+  alert solely for suspicious marketing, prize promotions or urgency,
+  ordinary physical challenges, fictional or gaming violence, educational,
+  preventive or journalistic content, or ambiguous slang/sarcasm; explicit
+  promotion of adults-only (18+) channels is sufficient to alert. Do not
+  overfit the prompt to individual Gold examples — the v0.2.1/v0.2.2
+  iterations were rejected on evidence.
+- Operational failures are classified (contract violation vs upstream)
+  and never count as decisions; effective recall includes expected
+  positives lost to operational failures, deferred and unresolved
+  positives. Run outputs stay local and ignored under
   `experiments/newsletter_v2/results/`.

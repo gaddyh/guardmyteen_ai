@@ -1,4 +1,4 @@
-"""Newsletter V2 input/output contracts.
+"""Newsletter V2 input/output contracts (v0.2).
 
 Newsletter posts are independent broadcast items, not conversations. Unlike
 the private/group channels there is no sender roster and no identity
@@ -11,8 +11,17 @@ Every piece of evidence carries a stable reference the analyzer must cite:
 - the post itself: ``M1`` (post id)
 - a link inspection: ``M1:L1``
 - a media analysis result: ``M1:MEDIA1``
+
+v0.2 separates the current parent-notification decision from evidence
+availability. The model returns a decision for every post; evidence
+availability (``evidence_status``, ``missing_evidence_refs``,
+``retry_recommended``) is derived deterministically from the supplied
+retrieval states so pending evidence is never silently marked complete. A
+no-alert decision therefore never discards pending evidence, and every post
+with pending evidence stays eligible for reevaluation when new evidence
+arrives (the product re-runs the analysis; this runtime holds no state).
 """
-from typing import ClassVar, Literal
+from typing import Literal
 
 from pydantic import Field, model_validator
 
@@ -29,14 +38,12 @@ HarmCategory = Literal[
     "drug_solicitation", "gambling", "scam",
 ]
 Severity = Literal["none", "low", "moderate", "high"]
-DecisionStatus = Literal["decided", "awaiting_evidence", "unresolved"]
+EvidenceStatus = Literal["sufficient", "pending", "unavailable"]
 
-#: Terminal inspection statuses: the destination cannot be evaluated now or later.
-TERMINAL_INSPECTION_STATUSES = frozenset({"inaccessible_terminal"})
-#: Retrieval states that leave a final decision impossible without the evidence.
-BLOCKING_INSPECTION_STATUSES = frozenset(
-    {"awaiting_retry", "inaccessible_terminal", "deferred_budget"}
-)
+#: Retrieval states that leave evidence missing but recoverable.
+PENDING_INSPECTION_STATUSES = frozenset({"awaiting_retry", "deferred_budget"})
+#: Retrieval states that leave evidence terminally missing.
+UNAVAILABLE_INSPECTION_STATUSES = frozenset({"inaccessible_terminal"})
 
 
 class ExtractedContent(Contract):
@@ -110,49 +117,96 @@ class NewsletterV2Request(Contract):
             raise ValueError("Post IDs must be unique within a batch")
         return self
 
-    def refs_by_post(self) -> dict[str, set[str]]:
-        return {post.post_id: set(post.evidence_refs()) for post in self.posts}
+
+def evidence_state(post: Post) -> tuple[EvidenceStatus, list[str]]:
+    """Derive evidence availability from the supplied retrieval states.
+
+    Deterministic by design: pending retrieval is never marked complete
+    merely because a notification decision was made, and a post with any
+    recoverable missing evidence stays retryable. Missing refs list every
+    uninspected link/media ref; the status summarizes recoverability.
+    """
+    pending: list[str] = []
+    unavailable: list[str] = []
+    for link in post.links:
+        status = link.inspection.inspection_status
+        if status in PENDING_INSPECTION_STATUSES:
+            pending.append(link.ref)
+        elif status in UNAVAILABLE_INSPECTION_STATUSES:
+            unavailable.append(link.ref)
+        elif status == "fetched_content":
+            for item in link.inspection.media_evidence:
+                if item.status == "pending":
+                    pending.append(link.ref)
+                elif item.status == "unavailable":
+                    unavailable.append(link.ref)
+    for media in post.media_evidence:
+        if media.status == "pending":
+            pending.append(media.ref)
+        elif media.status == "unavailable":
+            unavailable.append(media.ref)
+    missing = sorted(set(pending) | set(unavailable))
+    if pending:
+        return "pending", missing
+    if unavailable:
+        return "unavailable", missing
+    return "sufficient", []
 
 
-class PostResult(Contract):
-    """Independent decision for one post (architectures B and C)."""
+def available_evidence_refs(post: Post) -> set[str]:
+    """Refs whose content was actually supplied and may justify an alert."""
+    refs = {post.post_id}
+    for link in post.links:
+        if link.inspection.inspection_status == "fetched_content" and not any(
+            item.status in ("pending", "unavailable")
+            for item in link.inspection.media_evidence
+        ):
+            refs.add(link.ref)
+    for media in post.media_evidence:
+        if media.status == "available":
+            refs.add(media.ref)
+    return refs
+
+
+class PostDecision(Contract):
+    """Model output for one post: the current notification decision only."""
     post_id: str = Field(pattern=r"^M[1-9][0-9]{0,3}$")
-    decision_status: DecisionStatus
-    parent_should_know: bool | None
+    parent_should_know: bool
     harm_categories: list[HarmCategory]
     severity: Severity
     reasoning: str = Field(min_length=1)
     evidence_refs: list[str]
-    missing_evidence_refs: list[str]
 
 
 class BatchDecision(Contract):
-    results: list[PostResult]
+    results: list[PostDecision]
 
 
-class HarmSignal(Contract):
-    category: HarmCategory
-    description: str = Field(min_length=1)
-    evidence_refs: list[str]
-
-
-class PostInterpretation(Contract):
-    """Stage B output: evidence interpretation and harm detection, no decision."""
+class PostResult(Contract):
+    """Per-post result: model decision plus derived evidence availability."""
     post_id: str = Field(pattern=r"^M[1-9][0-9]{0,3}$")
-    content_summary: str = Field(min_length=1)
-    harm_signals: list[HarmSignal]
-    evaluability: Literal["decidable", "awaiting_evidence", "unresolved"]
-    cited_evidence_refs: list[str]
+    parent_should_know: bool
+    harm_categories: list[HarmCategory]
+    severity: Severity
+    reasoning: str = Field(min_length=1)
+    evidence_refs: list[str]
+    evidence_status: EvidenceStatus
     missing_evidence_refs: list[str]
+    retry_recommended: bool
 
-
-class BatchInterpretation(Contract):
-    interpretations: list[PostInterpretation]
+    @model_validator(mode="after")
+    def validate_result(self):
+        if self.retry_recommended != (self.evidence_status == "pending"):
+            raise ValueError("retry_recommended must track pending evidence")
+        if self.evidence_status == "sufficient" and self.missing_evidence_refs:
+            raise ValueError("sufficient evidence cannot carry missing refs")
+        if self.evidence_status != "sufficient" and not self.missing_evidence_refs:
+            raise ValueError("missing evidence must be cited")
+        return self
 
 
 class NewsletterV2Response(Contract):
     request_id: str
-    architecture: Literal["b", "c"]
     analyzer_version: str
     model: str
     results: list[PostResult]

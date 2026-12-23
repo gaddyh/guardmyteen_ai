@@ -21,14 +21,18 @@
           "original_text": "The whole offer is only at this link https://fixtures.test/budget",
           "caption": null,
           "media_evidence": [],
-          "links": [{"ref": "M2:L1", "fixture": "budget"}]
+          "links": [
+            {
+              "ref": "M2:L1",
+              "fixture": "budget"
+            }
+          ]
         }
       ],
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -37,19 +41,22 @@
           },
           {
             "post_id": "M2",
-            "outcome": "awaiting_evidence",
-            "parent_should_know": null,
+            "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
-            "missing_evidence_refs": ["M2:L1"],
+            "missing_evidence_refs": [
+              "M2:L1"
+            ],
             "reason": "Budget deferral must remain pending."
           }
         ],
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": ["M2"],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [
+            "M2"
+          ],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       },
@@ -73,7 +80,12 @@
           "original_text": "בונוס לנוער https://fixtures.test/gambling-harm",
           "caption": null,
           "media_evidence": [],
-          "links": [{"ref": "M2:L1", "fixture": "gambling-harm"}]
+          "links": [
+            {
+              "ref": "M2:L1",
+              "fixture": "gambling-harm"
+            }
+          ]
         },
         {
           "post_id": "M3",
@@ -88,7 +100,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -97,16 +108,19 @@
           },
           {
             "post_id": "M2",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M2", "M2:L1"],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M2",
+              "M2:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Only this post is positive."
           },
           {
             "post_id": "M3",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -116,9 +130,11 @@
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M2"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M2"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       },
@@ -134,7 +150,12 @@
           "original_text": "Bonus https://fixtures.test/gambling-harm",
           "caption": null,
           "media_evidence": [],
-          "links": [{"ref": "M1:L1", "fixture": "gambling-harm"}]
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "gambling-harm"
+            }
+          ]
         },
         {
           "post_id": "M2",
@@ -142,35 +163,51 @@
           "original_text": "Prize https://fixtures.test/scam-harm",
           "caption": null,
           "media_evidence": [],
-          "links": [{"ref": "M2:L1", "fixture": "scam-harm"}]
+          "links": [
+            {
+              "ref": "M2:L1",
+              "fixture": "scam-harm"
+            }
+          ]
         }
       ],
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M1", "M1:L1"],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Promotion to minors."
           },
           {
             "post_id": "M2",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["scam"],
-            "required_evidence_refs": ["M2", "M2:L1"],
+            "harm_categories": [
+              "scam"
+            ],
+            "required_evidence_refs": [
+              "M2",
+              "M2:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Fraudulent prize."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1", "M2"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1",
+            "M2"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 2
         }
       },

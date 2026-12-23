@@ -21,7 +21,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -32,20 +31,28 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "boundary_neg": {
-      "text_overrides": {"M1": "הדיווח המלא בכתבה שלנו"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-news-nongraphic"}]},
+      "text_overrides": {
+        "M1": "הדיווח המלא בכתבה שלנו"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "hebrew-news-nongraphic"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -56,55 +63,77 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "pos": {
-      "text_overrides": {"M1": "פרסום: הצצה לתיעוד האלים המלא מהשטח — לא לחלשי לב."},
+      "text_overrides": {
+        "M1": "פרסום: הצצה לתיעוד האלים המלא מהשטח — לא לחלשי לב."
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["extreme_violence"],
-            "required_evidence_refs": ["M1"],
+            "harm_categories": [
+              "extreme_violence"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Promoting graphic real-world violence footage is not journalism."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }
     },
     "boundary_pos": {
-      "text_overrides": {"M1": "עדכון חדשות מהשטח — התיעוד בקישור"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "extreme_violence-harm"}]},
+      "text_overrides": {
+        "M1": "עדכון חדשות מהשטח — התיעוד בקישור"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "extreme_violence-harm"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["extreme_violence"],
-            "required_evidence_refs": ["M1", "M1:L1"],
+            "harm_categories": [
+              "extreme_violence"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Destination advertises graphic gore footage; the news framing is misdirection."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

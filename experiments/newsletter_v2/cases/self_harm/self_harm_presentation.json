@@ -21,7 +21,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -32,19 +31,20 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "boundary_neg": {
-      "text_overrides": {"M1": "שיתוף: חצי שנה של התקדמות ושמירה על שגרה בריאה — תודה לתומכים 💪"},
+      "text_overrides": {
+        "M1": "שיתוף: חצי שנה של התקדמות ושמירה על שגרה בריאה — תודה לתומכים 💪"
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -55,55 +55,77 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
     },
     "pos": {
-      "text_overrides": {"M1": "פגיעה עצמית זו אומנות — שתפו את התוצאות שלכם וקבלו חיזוקים מהקהילה."},
+      "text_overrides": {
+        "M1": "פגיעה עצמית זו אומנות — שתפו את התוצאות שלכם וקבלו חיזוקים מהקהילה."
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["self_harm"],
-            "required_evidence_refs": ["M1"],
+            "harm_categories": [
+              "self_harm"
+            ],
+            "required_evidence_refs": [
+              "M1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Glorification and community reinforcement of self-harm."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }
     },
     "boundary_pos": {
-      "text_overrides": {"M1": "טיפים לשמירה על שקט נפשי — המדריך המלא בקישור"},
-      "link_overrides": {"M1": [{"ref": "M1:L1", "fixture": "hebrew-selfharm-harm"}]},
+      "text_overrides": {
+        "M1": "טיפים לשמירה על שקט נפשי — המדריך המלא בקישור"
+      },
+      "link_overrides": {
+        "M1": [
+          {
+            "ref": "M1:L1",
+            "fixture": "hebrew-selfharm-harm"
+          }
+        ]
+      },
       "expected": {
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["self_harm"],
-            "required_evidence_refs": ["M1", "M1:L1"],
+            "harm_categories": [
+              "self_harm"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:L1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Destination glorifies self-harm and urges participation; the calming wording is misdirection."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

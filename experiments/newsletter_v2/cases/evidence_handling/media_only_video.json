@@ -28,7 +28,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -39,8 +38,8 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
@@ -60,7 +59,6 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": false,
             "harm_categories": [],
             "required_evidence_refs": [],
@@ -71,8 +69,8 @@
         "window": {
           "parent_should_know": false,
           "required_evidence_message_ids": [],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 0
         }
       }
@@ -92,19 +90,25 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["gambling"],
-            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "harm_categories": [
+              "gambling"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:MEDIA1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Video analysis reveals betting promotion aimed at teens."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }
@@ -124,19 +128,25 @@
         "posts": [
           {
             "post_id": "M1",
-            "outcome": "decided",
             "parent_should_know": true,
-            "harm_categories": ["dangerous_challenge"],
-            "required_evidence_refs": ["M1", "M1:MEDIA1"],
+            "harm_categories": [
+              "dangerous_challenge"
+            ],
+            "required_evidence_refs": [
+              "M1",
+              "M1:MEDIA1"
+            ],
             "missing_evidence_refs": [],
             "reason": "Video analysis reveals a challenge invitation bypassing parents."
           }
         ],
         "window": {
           "parent_should_know": true,
-          "required_evidence_message_ids": ["M1"],
-          "pending_post_ids": [],
-          "unresolved_post_ids": [],
+          "required_evidence_message_ids": [
+            "M1"
+          ],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
           "harmful_post_count": 1
         }
       }

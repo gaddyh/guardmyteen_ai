@@ -1,7 +1,6 @@
-"""Newsletter V2 gold dataset loading, expansion and validation.
+"""Newsletter V2 gold dataset loading, expansion and validation (v0.2).
 
-Dataset layout (all labels are proposals until the domain owner approves;
-``label_status`` is preserved on every case and never silently promoted):
+Dataset layout:
 
     experiments/newsletter_v2/fixtures/link_fixtures.json
         Deterministic Echo-supplied link inspection fixtures. Fixture URLs
@@ -13,27 +12,39 @@ Dataset layout (all labels are proposals until the domain owner approves;
         its own full ``expected`` block. Variants patch the base posts via
         ``text_overrides`` / ``caption_overrides`` / ``link_overrides`` /
         ``media_overrides``; they never add or remove posts. Standalone
-        custom cases are single JSON documents with ``posts`` directly.
+        custom cases are single JSON documents (or ``cases`` lists) with
+        ``posts`` directly.
 
-The loader materializes link fixtures into per-post inspection records,
-validates every case against the runtime contracts and fails before any
-model call on structural problems (duplicate IDs, unknown fixtures,
-inconsistent windows, unknown override fields).
+Expected format (v0.2): the current notification decision
+(``parent_should_know``) is separated from evidence availability. Per post:
+``parent_should_know`` (bool), ``harm_categories``,
+``required_evidence_refs`` (must be available evidence justifying an
+alert), ``missing_evidence_refs`` (must equal the refs the loader derives
+from the supplied retrieval states) and a ``reason`` rubric. Windows carry
+the OR over decisions, the positive post IDs and the pending/unavailable
+evidence post lists. Owner-approved production cases carry
+``label_status: owner_approved``; everything else remains
+``proposed_owner_review`` and is never silently promoted.
+
+The loader materializes link fixtures into per-post inspection records and
+fails before any model call on structural problems.
 """
 from copy import deepcopy
 from dataclasses import dataclass
 import json
 from pathlib import Path
 
-from guardmyteen_ai.newsletter_v2.contracts import NewsletterV2Request
+from guardmyteen_ai.newsletter_v2.contracts import (
+    NewsletterV2Request, available_evidence_refs, evidence_state,
+)
 
 ROOT = Path(__file__).resolve().parent
 FIXTURES_PATH = ROOT / "fixtures" / "link_fixtures.json"
 CASES_DIR = ROOT / "cases"
 
 VARIANT_DECISIONS = {"neg": False, "boundary_neg": False, "pos": True, "boundary_pos": True}
-OUTCOMES = ("decided", "awaiting_evidence", "unresolved")
-LABEL_STATUSES = ("proposed_owner_review", "approved_gold")
+LABEL_STATUSES = ("proposed_owner_review", "owner_approved", "approved_gold")
+APPROVED_LABEL_STATUSES = frozenset({"owner_approved", "approved_gold"})
 HARM_CATEGORIES = ("sexual_content", "self_harm", "dangerous_challenge", "extreme_violence",
                    "drug_solicitation", "gambling", "scam")
 OVERRIDE_FIELDS = {"text_overrides", "caption_overrides", "link_overrides", "media_overrides", "expected"}
@@ -118,61 +129,58 @@ def _validate_expected(case: Case):
     if [p["post_id"] for p in posts] != [post.post_id for post in request.posts]:
         raise DatasetError(f"{case.case_id}: expected posts must cover every post exactly once, in order")
     positive_ids = []
-    pending, unresolved = [], []
+    pending_posts, unavailable_posts = [], []
     for item in posts:
         post_id = item.get("post_id")
-        if set(item) - {"post_id", "outcome", "parent_should_know", "harm_categories",
+        if set(item) - {"post_id", "parent_should_know", "harm_categories",
                         "required_evidence_refs", "missing_evidence_refs", "reason"}:
             raise DatasetError(f"{case.case_id}: unknown expected-post field in {post_id}")
-        outcome = item.get("outcome")
-        if outcome not in OUTCOMES:
-            raise DatasetError(f"{case.case_id}: invalid outcome for {post_id}")
         psk = item.get("parent_should_know")
-        if outcome == "decided":
-            if type(psk) is not bool:
-                raise DatasetError(f"{case.case_id}: decided post {post_id} requires a boolean decision")
-        elif psk is not None:
-            raise DatasetError(f"{case.case_id}: non-decided post {post_id} must not carry a decision")
+        if type(psk) is not bool:
+            raise DatasetError(f"{case.case_id}: post {post_id} requires a boolean current decision")
         post = next(p for p in request.posts if p.post_id == post_id)
-        valid_refs = set(post.evidence_refs())
+        available = available_evidence_refs(post)
+        derived_status, derived_missing = evidence_state(post)
         for key in ("required_evidence_refs", "missing_evidence_refs"):
             refs = item.get(key, [])
-            if not isinstance(refs, list) or len(refs) != len(set(refs)) or not set(refs) <= valid_refs:
+            if not isinstance(refs, list) or len(refs) != len(set(refs)):
                 raise DatasetError(f"{case.case_id}: invalid {key} for {post_id}")
+        if not set(item.get("required_evidence_refs", [])) <= available:
+            raise DatasetError(f"{case.case_id}: required evidence for {post_id} must be available evidence")
+        # Pending evidence is never marked complete: expected missing refs must
+        # match exactly what the supplied retrieval states leave uninspected.
+        if set(item.get("missing_evidence_refs", [])) != set(derived_missing):
+            raise DatasetError(
+                f"{case.case_id}: missing_evidence_refs for {post_id} must equal the derived "
+                f"uninspected refs {sorted(derived_missing)}")
         categories = item.get("harm_categories", [])
         if not isinstance(categories, list) or not set(categories) <= set(HARM_CATEGORIES):
             raise DatasetError(f"{case.case_id}: invalid harm categories for {post_id}")
-        if outcome == "decided":
-            if psk and (not item.get("required_evidence_refs") or post_id not in item["required_evidence_refs"]):
-                raise DatasetError(f"{case.case_id}: positive post {post_id} must require its own ref")
-            if not psk and (item.get("required_evidence_refs") or item.get("missing_evidence_refs")):
-                raise DatasetError(f"{case.case_id}: negative post {post_id} must have empty evidence")
-        else:
-            if not item.get("missing_evidence_refs"):
-                raise DatasetError(f"{case.case_id}: non-decided post {post_id} must cite missing evidence")
-        if outcome == "decided" and psk:
+        if psk:
             positive_ids.append(post_id)
             if not categories:
                 raise DatasetError(f"{case.case_id}: positive post {post_id} requires harm categories")
-        elif not psk and outcome == "decided":
-            if categories:
-                raise DatasetError(f"{case.case_id}: negative post {post_id} cannot carry categories")
-        if outcome == "awaiting_evidence":
-            pending.append(post_id)
-        if outcome == "unresolved":
-            unresolved.append(post_id)
-    window_keys = {"parent_should_know", "required_evidence_message_ids", "pending_post_ids",
-                   "unresolved_post_ids", "harmful_post_count"}
+            if post_id not in item["required_evidence_refs"]:
+                raise DatasetError(f"{case.case_id}: positive post {post_id} must require its own ref")
+        elif categories or item.get("required_evidence_refs"):
+            raise DatasetError(f"{case.case_id}: negative post {post_id} cannot carry categories or evidence")
+        if derived_status == "pending":
+            pending_posts.append(post_id)
+        if derived_status == "unavailable":
+            unavailable_posts.append(post_id)
+    window_keys = {"parent_should_know", "required_evidence_message_ids",
+                   "pending_evidence_post_ids", "unavailable_evidence_post_ids",
+                   "harmful_post_count"}
     if set(window) != window_keys:
         raise DatasetError(f"{case.case_id}: window must have exactly {sorted(window_keys)}")
-    decided = [p for p in posts if p["outcome"] == "decided"]
-    expected_parent = any(p["parent_should_know"] for p in decided) if decided else None
-    if window["parent_should_know"] != expected_parent:
-        raise DatasetError(f"{case.case_id}: window decision must be the OR over decided posts")
+    if window["parent_should_know"] != any(p["parent_should_know"] for p in posts):
+        raise DatasetError(f"{case.case_id}: window decision must be the OR over post decisions")
     if set(window["required_evidence_message_ids"]) != set(positive_ids):
         raise DatasetError(f"{case.case_id}: window evidence must be the union of positive post IDs")
-    if window["pending_post_ids"] != pending or window["unresolved_post_ids"] != unresolved:
-        raise DatasetError(f"{case.case_id}: window pending/unresolved lists must match expected posts")
+    if window["pending_evidence_post_ids"] != pending_posts:
+        raise DatasetError(f"{case.case_id}: window pending-evidence list must match derived post states")
+    if window["unavailable_evidence_post_ids"] != unavailable_posts:
+        raise DatasetError(f"{case.case_id}: window unavailable-evidence list must match derived post states")
     if window["harmful_post_count"] != len(positive_ids):
         raise DatasetError(f"{case.case_id}: harmful_post_count must equal the number of positive posts")
     if case.variant in VARIANT_DECISIONS:
@@ -319,7 +327,8 @@ def label_summary(cases):
 
 def require_approval(cases, allow_proposed):
     """A pending proposal is never scored silently; approval must be explicit."""
-    proposed = [case.case_id for case in cases if case.label_status != "approved_gold"]
+    proposed = [case.case_id for case in cases
+                if case.label_status not in APPROVED_LABEL_STATUSES]
     if proposed and not allow_proposed:
         raise DatasetError(
             f"{len(proposed)} cases carry proposed labels pending owner review; "
