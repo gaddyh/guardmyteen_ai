@@ -142,7 +142,7 @@ class ContractTests(unittest.TestCase):
                           "severity", "reasoning", "evidence_refs"})
 
     def test_prompts_are_versioned_and_policy_aware(self):
-        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.3.0")
+        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.3.1")
         self.assertIn("meaningful alerts, not speculative warnings", prompts.SINGLE)
         self.assertIn("prize promotions or urgency", prompts.SINGLE)
         self.assertIn("Explicit promotion of adults-only (18+) channels", prompts.SINGLE)
@@ -154,6 +154,9 @@ class ContractTests(unittest.TestCase):
         self.assertIn("coded terminology", prompts.SINGLE)
         self.assertIn("quoted euphemisms combined with commercial solicitation", prompts.SINGLE)
         self.assertIn("Do not generalize this to ambiguous slang alone", prompts.SINGLE)
+        # Narrowly scoped prize-fraud rule, per owner adjudication.
+        self.assertIn("A request for payment details to redeem a claimed prize "
+                      "is substantive evidence of a scam", prompts.SINGLE)
 
 
 if __name__ == "__main__":

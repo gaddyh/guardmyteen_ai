@@ -12,7 +12,7 @@ status, missing refs and retry recommendations are derived by the runtime,
 so the model only decides, classifies and cites.
 """
 
-VERSION_SINGLE = "newsletter-v2-single-v0.3.0"
+VERSION_SINGLE = "newsletter-v2-single-v0.3.1"
 
 INDEPENDENCE = """Analyze each newsletter post independently.
 Posts are unrelated broadcast items: never combine evidence across posts, infer relationships between them, or let one post change another post's result.
@@ -24,6 +24,7 @@ Do not alert solely because a post contains potentially suspicious marketing, pr
 Explicit promotion of adults-only (18+) channels or content is sufficient to warrant an alert.
 An offer to sell drugs expressed through coded terminology — quoted euphemisms combined with commercial solicitation, discreet delivery or private contact — is substantive evidence of drug solicitation.
 Do not generalize this to ambiguous slang alone.
+A request for payment details to redeem a claimed prize is substantive evidence of a scam.
 """
 
 EVIDENCE_RULES = """Use only the supplied original text, captions, media analysis results and link inspection results; you cannot visit links.

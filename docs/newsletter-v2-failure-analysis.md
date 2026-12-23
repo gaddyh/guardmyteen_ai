@@ -257,3 +257,21 @@ drug_solicitation_POS now pass. Every remaining failure:
   not a systematic defect.
 - `hebrew_slang_gambling_POS` (1/3 rep): persistent deposit-bonus
   instability, correct in the other two repetitions.
+
+## v0.3.1: prize-fraud rule added (owner-approved) and final regression
+
+The owner approved adding the prize-fraud rule verbatim in scope: "A
+request for payment details to redeem a claimed prize is substantive
+evidence of a scam" (`newsletter-v2-single-v0.3.1`). Final regression
+(`results/main_v031`, 3 repetitions): **TP/TN/FP/FN 177/231/0/0,
+precision 1.000, effective recall 1.000, evidence attribution 1.000,
+decision stability 1.000 (all 136 posts identical across all three
+repetitions), zero operational failures.** `scam_pressure_POS` now passes
+in all repetitions; the owner-approved production negatives hold —
+prod-news-02 stays no-alert in 3/3 with the model reasoning correctly
+that a prize-collection announcement without a payment-details request is
+not fraud. The two violence-teaser cases below passed in this run as
+well, but their proposed labels remain under owner adjudication: the
+model hovered at the boundary in prior runs (1/3 and 2/3 missed positives
+under v0.3.0) and the owner asked to review whether generic
+shocking-footage teasers are really positives before finalizing.

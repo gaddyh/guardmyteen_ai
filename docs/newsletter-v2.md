@@ -137,24 +137,24 @@ and pending evidence), measuring quality, cross-post contamination, cost
 and latency. Results stay local under `experiments/newsletter_v2/results/`
 (gitignored).
 
-## Evaluation status (v0.3.0, owner-adjudicated)
+## Evaluation status (v0.3.1, owner-adjudicated)
 
 Final regression after the owner adjudications (3 repetitions, 123 cases /
 136 posts — 7 owner-approved, 116 proposed; prompt
-`newsletter-v2-single-v0.3.0`,
-`experiments/newsletter_v2/results/main_v03`):
+`newsletter-v2-single-v0.3.1`,
+`experiments/newsletter_v2/results/main_v031`):
 
-| metric | v0.1 baseline | v0.2 | **v0.3 (final)** |
-| --- | --- | --- | --- |
-| Post TP/TN/FP/FN | 174/158/7/0 (111 cases) | 172/225/0/11 | **171/231/0/6** |
-| Precision | 0.961 | 1.000 | **1.000** |
-| Effective recall | 0.983 (old contract) | 0.940 | **0.966** |
-| Pending-evidence posts / decision accuracy | forced or deferred | 45 / 1.000 | **45 / 1.000** |
-| Evidence attribution | 0.973 | 0.973 | **0.985** |
-| Decision stability | 0.984 | 0.985 | 0.971 |
-| Operational failures (contract/upstream) | 3 (3/0) | 0 (0/0) | **0 (0/0)** |
-| Input/output tokens per post | 643/187 | 664/155 | 699/157 |
-| Call latency p50/p95 | 1342/3124 ms | 1307/2415 ms | 1292/2315 ms |
+| metric | v0.1 baseline | v0.2 | v0.3 | **v0.3.1 (final)** |
+| --- | --- | --- | --- | --- |
+| Post TP/TN/FP/FN | 174/158/7/0 (111 cases) | 172/225/0/11 | 171/231/0/6 | **177/231/0/0** |
+| Precision | 0.961 | 1.000 | 1.000 | **1.000** |
+| Effective recall | 0.983 (old contract) | 0.940 | 0.966 | **1.000** |
+| Pending-evidence posts / decision accuracy | forced or deferred | 45 / 1.000 | 45 / 1.000 | **45 / 1.000** |
+| Evidence attribution | 0.973 | 0.973 | 0.985 | **1.000** |
+| Decision stability | 0.984 | 0.985 | 0.971 | **1.000** |
+| Operational failures (contract/upstream) | 3 (3/0) | 0 (0/0) | 0 (0/0) | **0 (0/0)** |
+| Input/output tokens per post | 643/187 | 664/155 | 699/157 | see results |
+| Call latency p50/p95 | 1342/3124 ms | 1307/2415 ms | 1292/2315 ms | see results |
 
 Owner adjudications applied: `challenge-secrecy-unspecified` and
 `video-challenge-secrecy` are standalone owner-approved negatives (moved
@@ -170,8 +170,13 @@ harmful content", "no glorification", "Safe photography challenge" and
 verdict-leaking fixture titles (second pass) were removed and preserved in
 gold metadata. Batch size 10 is owner-approved and is the engine default.
 
-**Every remaining failure (6 lost positives, 4 cases; 0 false positives; 0
-operational errors):**
+v0.3.1 adds the owner-approved prize-fraud rule (a request for payment
+details to redeem a claimed prize is substantive evidence of a scam);
+`scam_pressure_POS` and the violence teasers now pass all repetitions,
+and every owner-approved production decision holds. The two violence
+teaser cases remain labeled as proposed positives pending the owner's
+final adjudication (see the failure analysis). v0.3.0's earlier
+residuals were:
 
 - `scam_pressure_POS` (2/3 reps): the model reads "won a prize — send
   payment details to receive it" as a mere prize promotion, over-applying
