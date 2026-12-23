@@ -6,12 +6,12 @@ import json
 import os
 from pathlib import Path
 
-DEFAULT = Path("datasets/private/production_identity_gold_v2.json")
+DEFAULT = Path("datasets/private/production_identity_gold_v3.json")
 
 
 def load_dataset(path):
     data = json.loads(Path(path).read_text(encoding="utf-8"))
-    assert data["version"] in ("production-identity-gold-v1", "production-identity-gold-v2")
+    assert data["version"] in ("production-identity-gold-v1", "production-identity-gold-v2", "production-identity-gold-v3")
     cases = data["cases"]
     assert data["source"]["case_count"] == len(cases)
     assert len({f["case_id"] for f in cases}) == len(cases)
@@ -32,7 +32,27 @@ def load_dataset(path):
         else:
             assert f["texts"][0].count("P1") == 1
             assert "P1" in f["roster"]
+    pairs = defaultdict(list)
+    for f in cases:
+        if "pair_id" in f:
+            pairs[f["pair_id"]].append(f)
+    assert len(pairs) == data["source"].get("contrast_pair_count", 0)
+    for pair in pairs.values():
+        assert len(pair) == 2 and {f["contrast_side"] for f in pair} == {"person", "nonperson"}
+        assert pair[0]["roster"] == pair[1]["roster"]
+        assert pair[0]["conversation"]["context"] == pair[1]["conversation"]["context"]
     return data
+
+
+def pair_summary(rows):
+    pairs = defaultdict(list)
+    for row in rows:
+        if row.get("pair_id"):
+            pairs[(row["rep"], row["pair_id"])].append(row)
+    return {
+        "pairs": len(pairs),
+        "both_passed": sum(len(pair) == 2 and all(r["passed"] for r in pair) for pair in pairs.values()),
+    }
 
 
 def check_reference_plans(data):
@@ -125,6 +145,9 @@ async def evaluate(data, model, key, concurrency, repeat, output):
                               "passed": False, "status": "error",
                               "error_type": type(exc).__name__}
                     passed = False
+                if "pair_id" in f:
+                    record["pair_id"] = f["pair_id"]
+                    record["contrast_side"] = f["contrast_side"]
                 outcome = "passed" if passed else "failed"
                 for group in ("all", f["category"], f.get("source_kind", "production-derived")):
                     totals[group][outcome] += 1
@@ -138,6 +161,8 @@ async def evaluate(data, model, key, concurrency, repeat, output):
                     print(json.dumps(record, ensure_ascii=False), flush=True)
         await asyncio.gather(*(evaluate_case(rep, f) for rep in range(1, repeat+1) for f in cases))
     summary = {k: dict(v) for k, v in totals.items()}
+    if any(f.get("pair_id") for f in cases):
+        summary["contrast_pairs"] = pair_summary(rows)
     print(json.dumps(summary, ensure_ascii=False, indent=2))
     if output:
         Path(output).parent.mkdir(parents=True, exist_ok=True)
