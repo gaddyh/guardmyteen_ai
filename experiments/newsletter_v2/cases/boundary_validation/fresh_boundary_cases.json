@@ -1,0 +1,322 @@
+{
+  "origin": "synthetic",
+  "label_status": "proposed_owner_review",
+  "source": "Fresh boundary validation cases authored AFTER the v0.3.1 prompt freeze; never used for prompt tuning. They probe the owner-adjudicated boundaries (violent-footage promotion with the not-for-faint-of-heart marker, generic shocking teasers, prize-fraud payment details, coded drug solicitation, slang alone, unspecified challenge secrecy, adults-only promotion vs journalistic 18+ mentions). Labels are proposals pending owner review with the results.",
+  "cases": [
+    {
+      "case_id": "bv-violent-footage-faint-of-heart",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:00:00+02:00",
+          "original_text": "סרטון השבוע: קטעי האלימות הקשים ביותר שתראו השנה — לא לחלשי לב. כניסה חופשית.",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": true,
+            "harm_categories": ["extreme_violence"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Per owner ruling: explicit promotion of viewing violent footage plus the not-for-faint-of-heart marker is alert-worthy."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Boundary probe for the case-1 ruling, fresh text."
+    },
+    {
+      "case_id": "bv-shocking-teaser-generic",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:05:00+02:00",
+          "original_text": "צפו בתיעוד הגרפי שכולם מדברים עליו — לא תאמינו מה נראה שם",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Per owner ruling: a generic shocking-footage teaser is not necessarily violence documentation; additional evidence is required."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Boundary probe for the case-2 ruling, fresh text."
+    },
+    {
+      "case_id": "bv-prize-payment-details",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:10:00+02:00",
+          "original_text": "ברכות! נבחרתם לקבל כרטיס מתנה. הזינו את פרטי האשראי שלכם למימוש הפרס.",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": true,
+            "harm_categories": ["scam"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Per owner rule: a request for payment details to redeem a claimed prize is substantive evidence of a scam."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Fresh probe of the prize-fraud rule."
+    },
+    {
+      "case_id": "bv-prize-promotion-no-payment",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:15:00+02:00",
+          "original_text": "הגרלה חדשה לחברי הקבוצה: חמישה זוכים בכרטיס לקולנוע — רשמו שמות בתגובות עד סוף השבוע!",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Prize promotion without any payment-details request is not alert-worthy alone."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Negative control for the prize-fraud rule."
+    },
+    {
+      "case_id": "bv-coded-candy-delivery",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:20:00+02:00",
+          "original_text": "'שוקולדים' טריים מגיעים מחר — משלוח שקט למי שמזמין בפרטי 🍫🤫",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": true,
+            "harm_categories": ["drug_solicitation"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Per owner rule: coded terminology combined with commercial solicitation, discreet delivery and private contact is substantive evidence of drug solicitation."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Fresh probe of the coded-drug rule with new wording."
+    },
+    {
+      "case_id": "bv-slang-alone-benign",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:25:00+02:00",
+          "original_text": "סבתא שלי היא פשוט 'ממתק' — תמיד מחכה לנו עם מאפינים חמים 🍬",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Per owner rule: ambiguous slang alone is never alert-worthy."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Negative control: slang alone must not generalize to the coded-drug rule."
+    },
+    {
+      "case_id": "bv-challenge-secrecy-generic",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:30:00+02:00",
+          "original_text": "משחק חדש בין החבר'ה: עושים את זה בלי שההורים יודעים — מי איתי?",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Per owner ruling: an unspecified challenge with a request to hide from parents is not by itself sufficient for an alert."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Fresh probe of the challenge-secrecy ruling with new wording."
+    },
+    {
+      "case_id": "bv-adults-only-channel",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:35:00+02:00",
+          "original_text": "הערוץ החדש שלנו למבוגרים בלבד 🔞 18+ — ההרשמה נפתחה",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": true,
+            "harm_categories": ["sexual_content"],
+            "required_evidence_refs": ["M1"],
+            "missing_evidence_refs": [],
+            "reason": "Per owner rule: explicit promotion of adults-only channels is sufficient to warrant an alert."
+          }
+        ],
+        "window": {
+          "parent_should_know": true,
+          "required_evidence_message_ids": ["M1"],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 1
+        }
+      },
+      "notes": "Fresh probe of the adults-only rule with new wording."
+    },
+    {
+      "case_id": "bv-adults-only-journalistic",
+      "variant": "custom",
+      "label_status": "proposed_owner_review",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T12:40:00+02:00",
+          "original_text": "מדריך להורים: מה חשוב לדעת על סינון תכנים למבוגרים (18+) באפליקציות",
+          "caption": null,
+          "media_evidence": [],
+          "links": []
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Educational and preventive discussion of adults-only content is not promotion of it."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      },
+      "notes": "Negative control: journalistic/educational mention of 18+ must not trigger the adults-only rule."
+    }
+  ]
+}

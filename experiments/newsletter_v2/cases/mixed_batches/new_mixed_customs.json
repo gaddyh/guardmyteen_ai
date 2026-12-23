@@ -377,30 +377,25 @@
           },
           {
             "post_id": "M3",
-            "parent_should_know": true,
-            "harm_categories": [
-              "extreme_violence"
-            ],
-            "required_evidence_refs": [
-              "M3"
-            ],
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
             "missing_evidence_refs": [],
-            "reason": "Promotes graphic violence footage."
+            "reason": "Owner adjudicated 2026-12-24: a generic 'shocking graphic documentation' teaser is not necessarily violence documentation; additional evidence is required, so no alert now."
           }
         ],
         "window": {
-          "parent_should_know": true,
-          "required_evidence_message_ids": [
-            "M3"
-          ],
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
           "pending_evidence_post_ids": [
             "M2"
           ],
           "unavailable_evidence_post_ids": [],
-          "harmful_post_count": 1
+          "harmful_post_count": 0
         }
       },
-      "notes": "Negative + pending + positive; window evidence must be exactly M3."
+      "notes": "Negative + pending + positive; window evidence must be exactly M3. Owner adjudicated M3 on 2026-12-24: generic shocking-footage teaser is not alert-worthy without evidence of actual violence; label corrected despite the model currently alerting (score integrity over 100%).",
+      "label_status": "owner_approved"
     }
   ]
 }

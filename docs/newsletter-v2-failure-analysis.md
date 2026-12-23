@@ -275,3 +275,32 @@ well, but their proposed labels remain under owner adjudication: the
 model hovered at the boundary in prior runs (1/3 and 2/3 missed positives
 under v0.3.0) and the owner asked to review whether generic
 shocking-footage teasers are really positives before finalizing.
+
+## Final freeze (v0.3.1, owner-adjudicated)
+
+The owner adjudicated the two violence teasers: `journalistic_violence_POS`
+stays an **alert** (explicit promotion of viewing violent footage plus the
+not-for-faint-of-heart marker); `unrelated-pending-isolation` M3 is
+**no alert** (a generic "shocking graphic documentation" teaser is not
+necessarily violence documentation; additional evidence is required).
+The label was corrected despite the model alerting on it — label
+integrity over a perfect score, per the owner.
+
+Nine fresh boundary-validation cases were authored after the v0.3.1
+freeze and never used for prompt tuning, probing every adjudicated
+boundary with new wording. Final regression
+(`results/final_freeze`, 3 repetitions, 132 cases / 145 posts, 8
+owner-approved): **TP/TN/FP/FN 186/246/3/0, conditional and effective
+recall 1.000, precision 0.9841, decision stability 1.000 across all 145
+posts, 45/45 pending-evidence decisions correct, evidence attribution
+0.993, zero operational failures.** All nine fresh boundary cases pass in
+all repetitions (27/27), including both new teaser probes.
+
+The three false-positive instances are one post — the relabeled
+`unrelated-pending-isolation` M3 (3/3 repetitions): the frozen model
+alerts on a real-world-sourced shocking teaser ("תיעוד גרפי מזעזע
+מהשטח") while correctly declining the pure-clickbait fresh probe
+("תיעוד גרפי שכולם מדברים עליו"). This is the single known deviation of
+the frozen version, accepted by the owner and safe-direction
+(over-alerting on possibly violent content rather than missing harm); a
+future narrowly scoped rule can retire it after integration experience.

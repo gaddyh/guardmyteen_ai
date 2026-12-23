@@ -210,7 +210,8 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(owner_approved, {"prod-news-01", "prod-news-02", "prod-news-03",
                                           "prod-news-04", "prod-news-05",
                                           "challenge-secrecy-unspecified",
-                                          "video-challenge-secrecy"})
+                                          "video-challenge-secrecy",
+                                          "unrelated-pending-isolation"})
         # Owner adjudicated negatives: unspecified challenge + secrecy is not alert-worthy alone.
         by_case_id = {c.case_id: c for c in cases}
         for case_id in ("challenge-secrecy-unspecified", "video-challenge-secrecy"):
