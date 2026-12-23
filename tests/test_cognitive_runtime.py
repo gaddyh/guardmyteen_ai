@@ -27,11 +27,12 @@ def snapshot():
 
 
 class FakeProvider:
-    def __init__(self, *, severity="high", likelihood="evident", fail=None, draft="כדאי לשוחח ברוגע ולוודא שהיא מרגישה בטוחה."):
+    def __init__(self, *, severity="high", likelihood="evident", fail=None, draft="כדאי לשוחח ברוגע ולוודא שהיא מרגישה בטוחה.", harms=None):
         self.severity=severity
         self.likelihood=likelihood
         self.fail=fail
         self.draft=draft
+        self.harms=harms
         self.calls=[]
     async def complete_structured(self, *, prompt, data, decision_type, schema_name):
         self.calls.append((schema_name,json.loads(data)))
@@ -50,8 +51,10 @@ class FakeProvider:
             result={("reality_status" if schema_name=="reality_axis" else "communication_mode"):
                     (["occurred"] if schema_name=="reality_axis" else ["literal"]),"reason":"Mock","evidence_message_ids":["M2"]}
         elif schema_name=="harm_identification":
-            result={"harms":([{"description":"Synthetic harm","evidence_message_ids":["M2"]}] if self.severity else []),
-                    "reason":"Mock","evidence_message_ids":["M2"]}
+            harms=self.harms
+            if harms is None:
+                harms=[{"description":"Synthetic harm","evidence_message_ids":["M2"]}] if self.severity else []
+            result={"harms":harms,"reason":"Mock","evidence_message_ids":["M2"]}
         elif schema_name in ("severity_focal_harm_assessment","likelihood_focal_harm_assessment"):
             axis="severity" if schema_name.startswith("severity") else "likelihood"
             result={"harm_id":"H1","harm_"+axis:getattr(self,axis),"reason":"Mock","evidence_message_ids":["M2"]}
@@ -129,6 +132,47 @@ class CognitiveRuntimeTests(unittest.IsolatedAsyncioTestCase):
         r=await CognitiveAnalyzer(p,model="mock").analyze("{}")
         self.assertEqual(r.failure_code,"invalid_input")
         self.assertEqual(p.calls,[])
+
+    async def test_context_only_harm_is_filtered_not_fatal(self):
+        """A harm grounded entirely in previous context messages (the
+        previous analysis window's alert) is FILTERED, not fatal: the
+        latest-window harm listed alongside it still drives the
+        decision. The previous all-or-nothing validation invalidated
+        the entire identification output when any single harm cited
+        only context — losing valid latest-window harm signals."""
+        harms=[{"description":"Latest-window harm","evidence_message_ids":["M2"]},
+               {"description":"Previous-window harm","evidence_message_ids":["M1"]}]
+        p=FakeProvider(harms=harms)
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
+        self.assertEqual(r.status,"ready")
+        self.assertEqual(r.policy_decision,"alert")
+        self.assertTrue(r.output.parent_should_know)
+        self.assertEqual(r.output.evidence_message_ids,["M2"])
+        # Only the actionable harm is assessed (one severity + one
+        # likelihood call — never the context-only harm).
+        self.assertEqual([s for s,_ in p.calls if s.startswith("severity")],["severity_focal_harm_assessment"])
+        self.assertEqual([s for s,_ in p.calls if s.startswith("likelihood")],["likelihood_focal_harm_assessment"])
+        identification=r.trace["cognitive"]["units"][0]["identification"]
+        self.assertEqual(len(identification["context_only_harms"]),1)
+        self.assertEqual([h["id"] for h in identification["harms"]],["H1"])
+
+    async def test_all_harms_context_only_is_unresolved(self):
+        """Overall evidence citing the latest window while NO harm is
+        grounded in it is an internally inconsistent output: safe
+        failure (unresolved, human review) — never a negative."""
+        harms=[{"description":"Previous-window harm","evidence_message_ids":["M1"]}]
+        r=await CognitiveAnalyzer(FakeProvider(harms=harms),model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.policy_decision,"unresolved")
+        self.assertIsNone(r.output)
+
+    async def test_duplicate_harm_descriptions_still_invalid(self):
+        """Structural violations remain fatal (all-or-nothing)."""
+        harms=[{"description":"Duplicate harm","evidence_message_ids":["M2"]},
+               {"description":"duplicate harm","evidence_message_ids":["M2"]}]
+        r=await CognitiveAnalyzer(FakeProvider(harms=harms),model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.policy_decision,"unresolved")
 
 
 if __name__=="__main__":

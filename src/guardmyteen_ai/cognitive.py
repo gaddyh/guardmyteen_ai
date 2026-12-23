@@ -256,15 +256,47 @@ def identification_valid_output(unit, d):
 
     def evidence_ok(ids):
         return len(ids) == len(set(ids)) and set(ids) <= known and bool(set(ids) & latest)
+
+    def harm_evidence_ok(ids):
+        # A harm may be grounded entirely in previous context messages
+        # (a context-only harm): it belongs to the previous analysis
+        # window and is FILTERED from this window's assessment (see
+        # identification_assess) instead of invalidating the whole
+        # identification output. Structural violations (unknown or
+        # duplicated evidence ids) remain fatal.
+        return len(ids) == len(set(ids)) and set(ids) <= known
     if not d['reason'].strip() or not evidence_ok(d['evidence_message_ids']):
         return False
     descriptions = []
     for h in d['harms']:
         normalized = ' '.join(h['description'].casefold().split())
-        if not normalized or not evidence_ok(h['evidence_message_ids']):
+        if not normalized or not harm_evidence_ok(h['evidence_message_ids']):
             return False
         descriptions.append(normalized)
     return len(descriptions) == len(set(descriptions))
+
+def actionable_harms(unit, harms):
+    """Split harms into (actionable, context-only) by mapped-latest evidence.
+
+    A harm whose evidence intersects the unit's mapped LATEST messages is
+    actionable in THIS window. A harm grounded only in previous context
+    messages was, or should have been, assessed by the previous window
+    (when those messages were latest); dropping it here keeps the
+    freshness invariant — an alert always cites current-window evidence
+    (alert_payload re-checks this) — without discarding the latest-window
+    harms listed alongside it, which the previous all-or-nothing
+    validation did (one context-only harm invalidated the entire output,
+    losing valid latest-window harm signals as unresolved runs).
+    """
+    latest = set(unit['mapped_latest_ids'])
+    actionable = []
+    context_only = []
+    for h in harms:
+        if set(h['evidence_message_ids']) & latest:
+            actionable.append(h)
+        else:
+            context_only.append(h)
+    return actionable, context_only
 
 async def identification_assess(provider, model, unit, up):
     for k in understanding_STAGES:
@@ -276,11 +308,17 @@ async def identification_assess(provider, model, unit, up):
         d = q.decision.model_dump()
         ok = identification_valid_output(unit, d)
         harms = [{'id': f'H{i}', **h} for i, h in enumerate(d['harms'], 1)]
-        return {'valid': ok, 'decision': d, 'harms': harms, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
+        actionable, context_only = actionable_harms(unit, harms)
+        if ok and harms and not actionable:
+            # Internally inconsistent output: the overall evidence cites
+            # the latest window but no harm is grounded in it. Safe
+            # failure (unresolved, human review) — never a negative.
+            return {'valid': False, 'error': 'context_only_harms', 'decision': d, 'harms': harms, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
+        return {'valid': ok, 'decision': d, 'harms': actionable, 'context_only_harms': context_only, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
     except (ProviderError, ValueError, KeyError, TypeError) as exc:
         return {'valid': False, 'error': type(exc).__name__}
 
-identification = SimpleNamespace(PROMPT=identification_PROMPT, schema=identification_schema, valid_output=identification_valid_output, assess=identification_assess)
+identification = SimpleNamespace(PROMPT=identification_PROMPT, schema=identification_schema, valid_output=identification_valid_output, assess=identification_assess, actionable_harms=actionable_harms)
 
 severity_PROMPT = context.ADDITION + "Assess ONLY the supplied focal_harm, identified by harm_id. ASSUME THE EXACT SPECIFIED HARM OCCURS (or has occurred). Under that assumption, how serious is its impact on the monitored teen? This is a conditional severity assessment, not an assessment of whether the harm occurred or is likely to occur. Never assign none, low or uncertain solely because the harm has not occurred, is not verified, is hypothetical, is unlikely, or is only threatened. Likelihood is assessed separately. For a threatened physical outcome, assess the physical outcome if it happened, not the threat itself. For a targeted threat or insult as the focal harm, assess that behavior itself, not the threatened physical consequence. Do not substitute another harm or invent additional consequences. Use the original conversation and the three fallible assessments to determine the nature and magnitude of the specified harm, not as proof that it actually occurred. Cite evidence for the specified harm's nature and context; it need not prove occurrence. Physical, emotional, social and privacy harm can all be serious. Harmful behavior directed at the teen can itself constitute harm, and emotional distress can itself be harm, without needing a physical injury.\nClassify harm_severity: none (the specified occurrence would not itself constitute harm, even if it happened, such as ordinary transient disappointment or routine teenage activity); low (limited harm); moderate (meaningful harm); high (serious harm with substantial impact); uncertain (the nature or magnitude of the harm is too unclear even assuming it occurs). None is NOT a label for nonoccurrence. Uncertain is NOT a label for uncertain probability. Focus on the mapped latest messages; previous messages are context only. " + risk.TAIL
 
