@@ -1,3 +1,4 @@
+import asyncio
 import json
 import unittest
 from datetime import date
@@ -379,6 +380,35 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(result.plan)
         self.assertIn("validation_feedback",json.loads(p.calls[1]["data"]))
         self.assertEqual(result.conversation["latest_messages"][1]["text"],"P1 כועס")
+
+    async def test_model_deadline_excludes_semaphore_queue_wait(self):
+        """Phase 2E production-shape replay finding: a batch with many
+        chats fans out concurrent pseudonymize calls that queue on the
+        service semaphore; the model deadline must bound the MODEL WORK,
+        never the queue wait — the old deadline-inside-semaphore ordering
+        starved the queue tail with spurious deadline_exceeded holds
+        (measured: one 60-message multi-chat batch produced 78 of them)."""
+        c=block(("P1","שלומי הגיע"))
+        class Provider:
+            def __init__(self):
+                self.calls=0
+            async def complete_structured(self,**kwargs):
+                self.calls+=1
+                await asyncio.sleep(0.3)
+                return SimpleNamespace(model="small",decision=IdentityPlan(mentions=[]),
+                                       input_tokens=10,output_tokens=5)
+        rz=IdentityPseudonymizer(Provider(),model="small",
+                                 timeout_seconds=0.5,max_concurrency=1)
+        first=asyncio.create_task(rz.pseudonymize(c,roster={},registry=registry()))
+        await asyncio.sleep(0.05)   # the first call now holds the only slot
+        second=asyncio.create_task(rz.pseudonymize(c,roster={},registry=registry()))
+        r1=await first
+        r2=await second
+        self.assertEqual(r1.status,"ready")
+        # The second call queued ~0.3 s (longer than a bare slice of its
+        # 0.5 s deadline) yet succeeded: its deadline starts only after
+        # semaphore acquisition, so the queue wait cannot starve it.
+        self.assertEqual(r2.status,"ready",r2.failure_code)
 
 
 class MonitoredChildAliasEnvelopeTests(unittest.TestCase):

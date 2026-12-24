@@ -528,8 +528,16 @@ class IdentityPseudonymizer:
         except (ValueError,TypeError,KeyError):
             return result("unresolved",failure_code="invalid_input")
         try:
-            async with asyncio.timeout(self.timeout):
-                async with self.semaphore:
+            # The model deadline bounds the MODEL WORK (the repair loop),
+            # never the semaphore queue wait: a batch with many chats fans
+            # out concurrent pseudonymize calls that queue on this
+            # semaphore, and a deadline that burns while queued starves
+            # the tail (spurious deadline_exceeded holds - Phase 2E
+            # production-shape replay finding). Queue wait is bounded by
+            # the caller's request lifecycle (the agent timeout) and the
+            # failure-record redelivery path.
+            async with self.semaphore:
+                async with asyncio.timeout(self.timeout):
                     for attempt in range(self.repair_attempts+1):
                         payload={"conversation":conversation,"participant_roster":roster}
                         if feedback is not None:
