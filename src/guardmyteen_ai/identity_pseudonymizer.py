@@ -354,139 +354,280 @@ def _alternatives_token(alternatives):
     return "/".join((["monitored_child"] if child else [])+ps)
 
 
-def apply_identity_plan(conversation,plan: IdentityPlan, *, roster, registry: ChatIdentityRegistry,
-                        historical_alias_candidates=None):
-    """Pure transform; returns candidate, counts, coverage gaps, next registry state.
+#: Plan-level structural failures: the plan as a whole is unusable —
+#: the runtime's repair loop retries them and exhaustion is a
+#: model-unusable outcome (the caller's bounded-retry/fallback path),
+#: never a per-mention name refusal.
+STRUCTURAL_FAILURES = frozenset({
+    "Unknown mention message",
+    "Exact mention occurrence not found",
+    "Overlapping or duplicate mentions",
+})
 
-    Never mutates the supplied registry or conversation. Invalid links are
-    rejected, not silently downgraded. P IDs in sender fields stay unchanged.
-    An ambiguous mention amended with explicit `alternatives` (a deterministic
-    caller decision, never the detector) is replaced by the slash-separated
-    alternative-identity token — preserved uncertainty between known
-    candidates, never a new identity and never a guessed resolution.
+#: Registry integrity failures: fail closed (a caller/seeding bug, not
+#: a name uncertainty) — never a local refusal.
+REGISTRY_INTEGRITY_FAILURES = frozenset({
+    "Entity label collides with a participant",
+})
+
+
+@dataclass(frozen=True)
+class IdentityApplication:
+    """The result of applying one identity plan (partial by design).
+
+    Phase 2E partial-pseudonymization policy: uncertainty about personal
+    names never blocks the conversation. Per-mention validation failures
+    about personal names are LOCAL refusals — the mention is dropped and
+    its name stays verbatim while every validated replacement applies
+    independently. ``refusals`` maps each refusal reason to its count;
+    ``unresolved_positions`` carries every name occurrence left verbatim
+    (coverage gaps, refused mentions and ambiguous mentions without a
+    deterministic alternative token) as ``(message_id, start, end)``.
     """
-    _validate_envelope(conversation,70,1_500_000)
-    child,messages=_messages(conversation)
-    by_alias=_roster_names(roster)
-    participants=set(roster)|{m["sender"] for m in messages.values() if re.fullmatch(r"P[1-9][0-9]{0,3}",m["sender"])}
-    child_words=set(_normalized(child).split())|{_normalized(child)}
-    counts={k:0 for k in ("monitored_child","participant","other_person","ambiguous","not_person","alternatives")}
-    spans={mid:[] for mid in messages}
-    entity_names={}
-    known_names={name for names in roster.values() for name in names}
-    grouped_surfaces={}
+
+    conversation: dict
+    counts: dict
+    unresolved_positions: tuple
+    registry_state: dict
+    refusals: dict
+
+
+def _refuse_entities(entity_names, eids, accepted, spans, messages, unresolved, refusals, counts, reason):
+    """Drop every accepted other_person mention of the given entity ids.
+
+    A shared or conflicting name that cannot establish a durable identity
+    refuses the involved mentions (the names stay verbatim) instead of
+    blocking the plan. The ids are removed from the REAL entity_names map
+    (the caller's dict), so the resolution loops always make progress.
+    """
+    for eid in eids:
+        for m in [m for m in accepted if m.role == "other_person" and m.entity_id == eid]:
+            refusals[reason] = refusals.get(reason, 0) + 1
+            spans[m.message_id].remove(next(r for r in spans[m.message_id] if r[2] is m))
+            unresolved.add((m.message_id, *_locate(messages[m.message_id]["text"], m)))
+            accepted.remove(m)
+            counts["other_person"] -= 1
+        entity_names.pop(eid, None)
+
+
+def apply_identity_plan(conversation, plan: IdentityPlan, *, roster, registry: ChatIdentityRegistry,
+                        historical_alias_candidates=None):
+    """Pure transform; returns an :class:`IdentityApplication` (partial by design).
+
+    Never mutates the supplied registry or conversation. P IDs in sender
+    fields stay unchanged. An ambiguous mention amended with explicit
+    `alternatives` (a deterministic caller decision, never the detector)
+    is replaced by the slash-separated alternative-identity token —
+    preserved uncertainty between known candidates, never a new identity
+    and never a guessed resolution.
+
+    Phase 2E partial-pseudonymization policy: a failed or ambiguous NAME
+    replacement never invalidates otherwise valid replacements and never
+    blocks the conversation. Per-mention validation failures about personal
+    names are LOCAL refusals (the mention is dropped; its name stays
+    verbatim; the refusal is reported per reason). Distinct authoritative
+    identities are never merged by name: a shared name that cannot
+    establish a durable identity refuses the involved mentions. Plan-level
+    structural failures still raise :class:`IdentityPlanError` (the repair
+    loop); registry integrity failures stay fail-closed.
+    """
+    _validate_envelope(conversation, 70, 1_500_000)
+    child, messages = _messages(conversation)
+    by_alias = _roster_names(roster)
+    participants = set(roster) | {m["sender"] for m in messages.values() if re.fullmatch(r"P[1-9][0-9]{0,3}", m["sender"])}
+    child_words = set(_normalized(child).split()) | {_normalized(child)}
+    counts = {k: 0 for k in ("monitored_child", "participant", "other_person", "ambiguous", "not_person", "alternatives")}
+    spans = {mid: [] for mid in messages}
+    entity_names = {}
+    known_names = {name for names in roster.values() for name in names}
+    grouped_surfaces = {}
     for mention in plan.mentions:
-        if mention.role in ("participant","other_person"):
-            grouped_surfaces.setdefault((mention.role,mention.entity_id),set()).add(mention.surface)
-    for i,m in enumerate(plan.mentions):
-        def fail(reason):
-            raise IdentityPlanError(reason,i,m.message_id)
+        if mention.role in ("participant", "other_person"):
+            grouped_surfaces.setdefault((mention.role, mention.entity_id), set()).add(mention.surface)
+    refusals = {}
+    unresolved = set()
+    accepted = []
+    for i, m in enumerate(plan.mentions):
         if m.message_id not in messages:
-            fail("Unknown mention message")
-        msg=messages[m.message_id]
+            raise IdentityPlanError("Unknown mention message", i, m.message_id)
+        msg = messages[m.message_id]
         try:
-            start,end=_locate(msg["text"],m)
+            start, end = _locate(msg["text"], m)
         except ValueError:
-            fail("Exact mention occurrence not found")
-        if m.role in ("participant","other_person"):
+            raise IdentityPlanError("Exact mention occurrence not found", i, m.message_id)
+
+        def refuse(reason, _start=start, _end=end):
+            refusals[reason] = refusals.get(reason, 0) + 1
+            unresolved.add((m.message_id, _start, _end))
+
+        if m.role in ("participant", "other_person"):
             if m.alternatives is not None:
-                fail("Alternatives require an ambiguous mention")
-            surface, prefix_length = _canonical_surface(m,roster,grouped_surfaces)
+                refuse("Alternatives require an ambiguous mention")
+                continue
+            surface, prefix_length = _canonical_surface(m, roster, grouped_surfaces)
             start += prefix_length
-            if _matches_child_variant(m.surface, child_words) or _matches_child_variant(surface, child_words) or _overlaps_child_name(msg["text"],start,end,child):
-                fail("Would replace configured child name")
-            if m.role=="participant":
+            if _matches_child_variant(m.surface, child_words) or _matches_child_variant(surface, child_words) or _overlaps_child_name(msg["text"], start, end, child):
+                refuse("Would replace configured child name")
+                continue
+            if m.role == "participant":
                 if m.entity_id not in participants:
-                    fail("Unknown P participant")
-                matching=_matching_participants(surface,by_alias)
+                    refuse("Unknown P participant")
+                    continue
+                matching = _matching_participants(surface, by_alias)
                 if prefix_length:
-                    matching |= _matching_participants(m.surface,by_alias)
+                    matching |= _matching_participants(m.surface, by_alias)
                 if m.evidence_message_id is None:
-                    if matching!={m.entity_id}:
-                        fail("Participant link lacks unique roster match")
-                elif not _explicit_self_id(messages.get(m.evidence_message_id),m.entity_id,surface):
-                    fail("Participant link lacks explicit sender self-identification")
+                    if matching != {m.entity_id}:
+                        refuse("Participant link lacks unique roster match")
+                        continue
+                elif not _explicit_self_id(messages.get(m.evidence_message_id), m.entity_id, surface):
+                    refuse("Participant link lacks explicit sender self-identification")
+                    continue
             else:
-                if not m.entity_id or not re.fullmatch(r"E[1-9][0-9]*",m.entity_id) or m.evidence_message_id is not None:
-                    fail("Other person requires local E ID and no link evidence")
-                entity_names.setdefault(m.entity_id,set()).add(surface)
+                if not m.entity_id or not re.fullmatch(r"E[1-9][0-9]*", m.entity_id) or m.evidence_message_id is not None:
+                    refuse("Other person requires local E ID and no link evidence")
+                    continue
+                entity_names.setdefault(m.entity_id, set()).add(surface)
             known_names.add(surface)
         else:
             if m.entity_id is not None or m.evidence_message_id is not None:
-                fail("Preserved mention must not have identity ID")
-            if m.role=="ambiguous" and m.alternatives is not None:
+                refuse("Preserved mention must not have identity ID")
+                continue
+            if m.role == "ambiguous" and m.alternatives is not None:
                 historical = historical_alias_candidates or {}
                 historical_labels = {label for labels in historical.values() for label in labels}
-                if (len(m.alternatives)<2 or len(set(m.alternatives))!=len(m.alternatives)
-                        or any(a!="monitored_child" and (not re.fullmatch(r"P[1-9][0-9]{0,3}",a)
+                if (len(m.alternatives) < 2 or len(set(m.alternatives)) != len(m.alternatives)
+                        or any(a != "monitored_child" and (not re.fullmatch(r"P[1-9][0-9]{0,3}", a)
                             or a not in participants and a not in historical_labels) for a in m.alternatives)):
-                    fail("Unsupported alternative identities")
-                if set(m.alternatives)!=_deterministic_alternatives(m.surface,by_alias,child_words,
-                        participants,registry,historical):
-                    fail("Alternative identities lack surface support")
+                    refuse("Unsupported alternative identities")
+                    continue
+                if set(m.alternatives) != _deterministic_alternatives(m.surface, by_alias, child_words,
+                        participants, registry, historical):
+                    refuse("Alternative identities lack surface support")
+                    continue
             elif m.alternatives is not None:
-                fail("Alternatives require an ambiguous mention")
-        if m.role=="ambiguous" and m.alternatives is not None:
-            counts["alternatives"]+=1
+                refuse("Alternatives require an ambiguous mention")
+                continue
+        if m.role == "ambiguous":
+            if m.alternatives is None:
+                # Preserved unresolved ambiguity: the name stays verbatim
+                # by design — a partial outcome, never a block.
+                counts["ambiguous"] += 1
+                unresolved.add((m.message_id, start, end))
+            else:
+                counts["alternatives"] += 1
         else:
-            counts[m.role]+=1
-        spans[m.message_id].append((start,end,m))
-    for mid,entries in spans.items():
-        entries.sort(key=lambda r:(r[0],r[1]))
-        if any(a[1]>b[0] for a,b in zip(entries,entries[1:])):
-            raise IdentityPlanError("Overlapping or duplicate mentions",message_id=mid)
-    # Do not merge distinct same-name people via an alias hash.
-    local_aliases={}
-    for eid,names in entity_names.items():
-        for name in names:
-            n=_normalized(name)
-            prior=local_aliases.setdefault(n,eid)
-            if prior!=eid:
-                raise IdentityPlanError("Distinct entities share a name; cannot establish durable identity")
-    staged=registry.fork()
-    mapped={}
-    try:
-        for eid in sorted(entity_names,key=lambda k:sorted(_normalized(n) for n in entity_names[k])):
-            mapped[eid]=staged.entity_id(entity_names[eid])
-    except ValueError as exc:
-        raise IdentityPlanError("Conflicting previous entity aliases") from None
-    if len(set(mapped.values()))!=len(mapped):
-        raise IdentityPlanError("Distinct entities would collapse to one registry ID")
+            counts[m.role] += 1
+        spans[m.message_id].append((start, end, m))
+        accepted.append(m)
+    for mid, entries in spans.items():
+        entries.sort(key=(lambda r: (r[0], r[1])))
+        if any(a[1] > b[0] for a, b in zip(entries, entries[1:])):
+            raise IdentityPlanError("Overlapping or duplicate mentions", message_id=mid)
+    # Do not merge distinct same-name people via an alias hash: a shared
+    # name that cannot establish a durable identity refuses the involved
+    # mentions (the names stay verbatim) instead of blocking the plan.
+    while True:
+        local_aliases = {}
+        collision = None
+        for eid, names in entity_names.items():
+            for name in names:
+                n = _normalized(name)
+                prior = local_aliases.setdefault(n, eid)
+                if prior != eid:
+                    collision = {prior, eid}
+        if collision is None:
+            break
+        _refuse_entities(entity_names, collision,
+                         accepted, spans, messages, unresolved, refusals, counts,
+                         "Distinct entities share a name; cannot establish durable identity")
+    staged = registry.fork()
+    mapped = {}
+    while entity_names:
+        # mapped is rebuilt per pass: refused entities must not leave
+        # stale entries behind (they would re-trigger the collapse check
+        # forever).
+        mapped = {}
+        conflicting = None
+        for eid in sorted(entity_names, key=lambda k: sorted(_normalized(n) for n in entity_names[k])):
+            try:
+                mapped[eid] = staged.entity_id(entity_names[eid])
+            except ValueError:
+                # A conflicting previous entity alias must not block the
+                # plan: refuse exactly that entity's mentions (the name
+                # stays verbatim) and re-stage the rest.
+                conflicting = eid
+                break
+        if conflicting is not None:
+            _refuse_entities(entity_names, (conflicting,),
+                             accepted, spans, messages, unresolved, refusals, counts,
+                             "Conflicting previous entity aliases")
+            continue
+        if len(set(mapped.values())) != len(mapped):
+            # Distinct entities collapsing to one registry ID: refuse the
+            # later entity's mentions (the names stay verbatim).
+            seen = {}
+            duplicate = None
+            for eid, label in mapped.items():
+                if label in seen:
+                    duplicate = eid
+                    break
+                seen[label] = eid
+            _refuse_entities(entity_names, (duplicate,),
+                             accepted, spans, messages, unresolved, refusals, counts,
+                             "Distinct entities would collapse to one registry ID")
+            continue
+        break
     # Unified-namespace safety: a NEWLY allocated entity label must never
     # collide with a participant identifier. The caller seeds next_p above
     # every existing label (senders and names share one sequence), so a
     # collision means a badly seeded registry — refuse, never guess.
-    preexisting=set(registry.snapshot()["entities"].values())|set(registry.snapshot()["participants"].values())
+    preexisting = set(registry.snapshot()["entities"].values()) | set(registry.snapshot()["participants"].values())
     if any(label in participants and label not in preexisting for label in mapped.values()):
         raise IdentityPlanError("Entity label collides with a participant")
-    # Coverage: include roster aliases even if the detector missed all mentions.
-    # Ordinary homonyms may be annotated not_person; remaining candidates warn.
-    gaps=set()
-    for mid,msg in messages.items():
+    # Coverage: include roster aliases even if the detector missed all
+    # mentions. Ordinary homonyms may be annotated not_person; remaining
+    # candidates join the unresolved-name positions (partial telemetry,
+    # never a block).
+    gaps = set()
+    for mid, msg in messages.items():
         for name in known_names:
-            for match in re.finditer(_candidate_name_pattern(name),msg["text"],re.I):
-                a,b=match.span()
-                if _boundary(msg["text"],a,b) and not any(x<=a and b<=y for x,y,_ in spans[mid]):
-                    gaps.add((mid,a,b))
-    output=deepcopy(conversation)
-    _,copied=_messages(output)
-    for mid,entries in spans.items():
-        text=copied[mid]["text"]
-        for start,end,m in reversed(entries):
-            if m.role=="ambiguous" and m.alternatives is not None:
-                alias=_alternatives_token(m.alternatives)
-            elif m.role in ("participant","other_person"):
-                alias=m.entity_id if m.role=="participant" else mapped[m.entity_id]
+            for match in re.finditer(_candidate_name_pattern(name), msg["text"], re.I):
+                a, b = match.span()
+                if _boundary(msg["text"], a, b) and not any(x <= a and b <= y for x, y, _ in spans[mid]):
+                    gaps.add((mid, a, b))
+    output = deepcopy(conversation)
+    _, copied = _messages(output)
+    for mid, entries in spans.items():
+        text = copied[mid]["text"]
+        for start, end, m in reversed(entries):
+            if m.role == "ambiguous" and m.alternatives is not None:
+                alias = _alternatives_token(m.alternatives)
+            elif m.role in ("participant", "other_person"):
+                alias = m.entity_id if m.role == "participant" else mapped[m.entity_id]
             else:
                 continue
-            separator="־" if start and re.match(r"[א-ת]",text[start-1]) else ""
-            text=text[:start]+separator+alias+text[end:]
-        copied[mid]["text"]=text
-    return output,counts,tuple(sorted(gaps)),staged.snapshot()
+            separator = "־" if start and re.match(r"[א-ת]", text[start - 1]) else ""
+            text = text[:start] + separator + alias + text[end:]
+        copied[mid]["text"] = text
+    return IdentityApplication(
+        conversation=output,
+        counts=counts,
+        unresolved_positions=tuple(sorted(set(gaps) | unresolved)),
+        registry_state=staged.snapshot(),
+        refusals=refusals,
+    )
 
 
 @dataclass(frozen=True)
 class IdentityRun:
+    """One pseudonymization run. ``ready`` covers FULL and PARTIAL
+    applications (Phase 2E policy: name uncertainty never blocks);
+    ``partial`` distinguishes them, ``refusals`` carries the per-reason
+    local-refusal counts and ``unresolved_positions`` every name
+    occurrence left verbatim. ``review_required`` is never emitted
+    (kept in the literal for caller compatibility).
+    """
     status: Literal["ready","review_required","unresolved"]
     conversation: dict | None = field(default=None,repr=False)
     registry_state: dict | None = field(default=None,repr=False)
@@ -497,6 +638,8 @@ class IdentityRun:
     output_tokens: int | None = None
     failure_code: str | None = None
     plan: IdentityPlan | None = field(default=None,repr=False)
+    partial: bool = False
+    refusals: dict = field(default_factory=dict)
 
 
 class IdentityPseudonymizer:
@@ -512,6 +655,7 @@ class IdentityPseudonymizer:
         output_tokens=[]
         plan=None
         feedback=None
+        best=None  # (refusal_count, application, plan) — best-of repairs
         def total(values):
             return sum(values) if all(v is not None for v in values) else None
         def result(status,**kwargs):
@@ -556,15 +700,45 @@ class IdentityPseudonymizer:
                             return result("unresolved",failure_code="model_mismatch")
                         plan=completion.decision
                         try:
-                            output,counts,gaps,state=apply_identity_plan(conversation,plan,roster=roster,registry=registry)
-                            status="review_required" if gaps or counts["ambiguous"] else "ready"
-                            return result(status,conversation=output,registry_state=state,counts=counts,coverage_candidates=gaps)
+                            application=apply_identity_plan(conversation,plan,roster=roster,registry=registry)
+                            refused=sum(application.refusals.values())
+                            if best is None or refused<best[0]:
+                                best=(refused,application,plan)
+                            if refused==0 or attempt==self.repair_attempts:
+                                break
+                            # Repair while name refusals remain (the model
+                            # may relink the refused mentions, improving
+                            # name-replacement recall); the LAST accepted
+                            # best application always wins if repairs fail.
+                            feedback={"refused_mentions":[
+                                {"reason":reason,"count":count}
+                                for reason,count in application.refusals.items()]}
                         except IdentityPlanError as exc:
                             feedback=exc.feedback
+                            if exc.feedback["reason"] in REGISTRY_INTEGRITY_FAILURES:
+                                return result("unresolved",failure_code=feedback["reason"])
                             if attempt==self.repair_attempts:
+                                # Structural exhaustion is model-unusable —
+                                # unless an earlier attempt already produced
+                                # a valid (possibly partial) application.
+                                if best is not None:
+                                    break
                                 return result("unresolved",failure_code=feedback["reason"])
                         except (ValueError,TypeError,KeyError):
                             return result("unresolved",failure_code="invalid_plan")
         except TimeoutError:
             return result("unresolved",failure_code="deadline_exceeded")
+        if best is not None:
+            # Partial (or full) application: name uncertainty never
+            # blocks — the refused/unresolved names stay verbatim and the
+            # validated replacements applied.
+            _,application,best_plan=best
+            plan=best_plan
+            partial=bool(application.refusals) or bool(application.unresolved_positions) \
+                or bool(application.counts.get("ambiguous"))
+            return result("ready",conversation=application.conversation,
+                          registry_state=application.registry_state,
+                          counts=application.counts,
+                          coverage_candidates=application.unresolved_positions,
+                          partial=partial,refusals=dict(application.refusals))
         return result("unresolved",failure_code="unexpected_state")
