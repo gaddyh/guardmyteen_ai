@@ -414,6 +414,19 @@ def apply_identity_plan(conversation, plan: IdentityPlan, *, roster, registry: C
                         historical_alias_candidates=None):
     """Pure transform; returns an :class:`IdentityApplication` (partial by design).
 
+    Previous messages and context are READ-ONLY immutable input: the model
+    may anchor evidence (e.g. a self-identification) to a previous message,
+    but a transformation mention must target ``latest_messages``
+    exclusively. A mention anchored to an immutable context message is an
+    invalid mention anchor handled SAFELY AND LOCALLY under the
+    partial-pseudonymization policy: it is dropped with a per-reason
+    refusal, its name stays verbatim, it never modifies previous text and
+    never introduces a registry change (no entity allocation, no alias
+    staging). It is never silently relocated to another message; its
+    surface may still corroborate prefix recovery for an independently
+    anchored latest mention of the same linked entity, as any refused
+    mention's surface does.
+
     Never mutates the supplied registry or conversation. P IDs in sender
     fields stay unchanged. An ambiguous mention amended with explicit
     `alternatives` (a deterministic caller decision, never the detector)
@@ -433,15 +446,23 @@ def apply_identity_plan(conversation, plan: IdentityPlan, *, roster, registry: C
     """
     _validate_envelope(conversation, 70, 1_500_000)
     child, messages = _messages(conversation)
+    latest_ids = {message["id"] for message in conversation["latest_messages"]}
     by_alias = _roster_names(roster)
     participants = set(roster) | {m["sender"] for m in messages.values() if re.fullmatch(r"P[1-9][0-9]{0,3}", m["sender"])}
     child_words = set(_normalized(child).split()) | {_normalized(child)}
     counts = {k: 0 for k in ("monitored_child", "participant", "other_person", "ambiguous", "not_person", "alternatives")}
-    spans = {mid: [] for mid in messages}
+    # Replacement spans exist for LATEST messages only: previous messages
+    # are read-only, so an accepted mention can never rewrite them.
+    spans = {mid: [] for mid in latest_ids}
     entity_names = {}
     known_names = {name for names in roster.values() for name in names}
     grouped_surfaces = {}
     for mention in plan.mentions:
+        # Plan-level corroboration metadata (which surfaces the model named
+        # per linked entity), deliberately kept for refused mentions too —
+        # including immutable-context anchors, whose previous-message
+        # content stays legitimate EVIDENCE. It never writes text and
+        # never stages registry entries; the anchor itself is refused below.
         if mention.role in ("participant", "other_person"):
             grouped_surfaces.setdefault((mention.role, mention.entity_id), set()).add(mention.surface)
     refusals = {}
@@ -450,6 +471,20 @@ def apply_identity_plan(conversation, plan: IdentityPlan, *, roster, registry: C
     for i, m in enumerate(plan.mentions):
         if m.message_id not in messages:
             raise IdentityPlanError("Unknown mention message", i, m.message_id)
+        if m.message_id not in latest_ids:
+            # Immutable context anchor: previous messages may serve as
+            # evidence, never as a transformation target. Refuse the
+            # mention LOCALLY (partial policy) — dropped, name verbatim,
+            # no registry change, never relocated to another message
+            # (an exact unambiguous target in latest_messages cannot be
+            # established from an anchor alone).
+            refusals["Mention anchored to immutable context"] = (
+                refusals.get("Mention anchored to immutable context", 0) + 1)
+            try:
+                unresolved.add((m.message_id, *_locate(messages[m.message_id]["text"], m)))
+            except ValueError:
+                pass
+            continue
         msg = messages[m.message_id]
         try:
             start, end = _locate(msg["text"], m)
@@ -594,11 +629,15 @@ def apply_identity_plan(conversation, plan: IdentityPlan, *, roster, registry: C
         for name in known_names:
             for match in re.finditer(_candidate_name_pattern(name), msg["text"], re.I):
                 a, b = match.span()
-                if _boundary(msg["text"], a, b) and not any(x <= a and b <= y for x, y, _ in spans[mid]):
+                if _boundary(msg["text"], a, b) and not any(x <= a and b <= y for x, y, _ in spans.get(mid, ())):
                     gaps.add((mid, a, b))
     output = deepcopy(conversation)
     _, copied = _messages(output)
     for mid, entries in spans.items():
+        # spans is keyed by latest IDs only: previous messages keep
+        # their committed text byte-for-byte by construction.
+        if not entries:
+            continue
         text = copied[mid]["text"]
         for start, end, m in reversed(entries):
             if m.role == "ambiguous" and m.alternatives is not None:
