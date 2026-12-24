@@ -20,6 +20,17 @@ def block(*messages,child="מיקה"):
             "latest_messages":[{"id":f"M{i}","sender":sender,"text":text}
                                for i,(sender,text) in enumerate(messages,1)]}
 
+def context_block(previous,*latest,child="מיקה"):
+    """A conversation whose previous_messages are ALREADY-PSEUDONYMIZED,
+    committed history (Echo's immutable context window): latest IDs
+    continue the numbering, as in the production ingestion shape."""
+    def rows(messages,start):
+        return [{"id":f"M{i}","sender":sender,"text":text}
+                for i,(sender,text) in enumerate(messages,start)]
+    return {"context":{"chat_type":"group","monitored_child_name":child},
+            "previous_messages":rows(previous,1),
+            "latest_messages":rows(latest,len(previous)+1)}
+
 def mention(mid,surface,role,entity=None,occurrence=1,evidence=None,alternatives=None):
     return dict(message_id=mid,surface=surface,occurrence=occurrence,
                 role=role,entity_id=entity,evidence_message_id=evidence,
@@ -751,3 +762,198 @@ class PartialPseudonymizationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(run.status, "ready")
         self.assertEqual(run.conversation["latest_messages"][0]["text"], "P1 בא")
+
+
+class ImmutableContextAnchorTests(unittest.TestCase):
+    """Read-only previous-context contract (the runtime root cause of
+    Echo's immutable_context_violation): apply_identity_plan validated
+    mention IDs against the COMBINED previous+latest collection, so a
+    model-generated mention anchored to an immutable context message
+    could rewrite previously pseudonymized text and allocate registry
+    labels for names in committed history. Previous messages and context
+    are read-only; plans may use them as evidence only; transformations
+    apply exclusively to latest_messages; invalid anchors are local
+    refusals under the partial-pseudonymization policy, never relocations."""
+
+    def test_mixed_plan_latest_applies_and_context_anchor_refused(self):
+        c=context_block((("P2","דנה באה אתמול"),("P1","P1 כאן")),("P2","דנה שוב פה"))
+        app=apply_full(c,mention("M1","דנה","participant","P2"),
+                            mention("M3","דנה","participant","P2"),
+                       roster={"P1":["שלומי"],"P2":["דנה"]})
+        # The committed window is byte-identical; only latest changes.
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(app.conversation["context"],c["context"])
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"P2 שוב פה")
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(app.counts["participant"],1)
+        # The refused context anchor leaves its name occurrence verbatim
+        # and reports the position (partial telemetry, never a block).
+        self.assertIn(("M1",0,3),app.unresolved_positions)
+
+    def test_context_anchored_external_entity_allocates_nothing(self):
+        c=context_block((("P2","רונית הגיעה"),),("P2","מי עוד בא?"))
+        r=registry()
+        before=r.snapshot()
+        app=apply_full(c,mention("M1","רונית","other_person","E1"),
+                       roster={},state=r)
+        self.assertEqual(app.conversation,c)
+        # No unauthorized registry change: nothing staged, allocated or mutated.
+        self.assertEqual(app.registry_state,before)
+        self.assertEqual(r.snapshot(),before)
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(app.counts["other_person"],0)
+        self.assertEqual(app.unresolved_positions,(("M1",0,5),))
+
+    def test_repeated_reference_reuses_previously_assigned_label(self):
+        r=registry()
+        self.assertEqual(r.entity_id(["רונית"]),"P1")  # assigned in an earlier window
+        c=context_block((("P2","רונית הגיעה"),),("P2","רונית שוב פה"))
+        app=apply_full(c,mention("M1","רונית","other_person","E1"),
+                            mention("M2","רונית","other_person","E1"),
+                       roster={},state=r)
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        # The latest mention reuses the previously assigned label; the
+        # context-anchored duplicate neither consumes nor corrupts it.
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"P1 שוב פה")
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(app.registry_state,r.snapshot())
+
+    def test_previous_message_evidence_supports_latest_link(self):
+        # Previous messages remain legitimate EVIDENCE: a self-identification
+        # in committed history links a latest mention (with the corroborated
+        # Hebrew prefix preserved) while the context-anchored mention of the
+        # same name is itself refused and never applied.
+        c=context_block((("P1","קוראים לי שלומי"),),("P2","אמרתי לשלומי להגיע"))
+        app=apply_full(c,mention("M1","שלומי","participant","P1"),
+                            mention("M2","לשלומי","participant","P1",evidence="M1"),
+                       roster={})
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"אמרתי ל־P1 להגיע")
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(app.counts["participant"],1)
+
+    def test_sender_identity_continuity_across_the_window(self):
+        # A participant who only sent a previous message stays a valid
+        # link target (identity continuity), and sender fields never change.
+        c=context_block((("P7","קוראים לי דנה"),),("P2","דנה באה"))
+        app=apply_full(c,mention("M2","דנה","participant","P7",evidence="M1"),
+                       roster={})
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(app.conversation["latest_messages"][0]["sender"],"P2")
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"P7 באה")
+        self.assertEqual(app.refusals,{})
+
+    def test_aggressive_context_plan_leaves_envelope_untouched(self):
+        c=context_block((("P2","דנה באה"),("P3","מיקה שאלה"),("P1","שלומי הגיע")),
+                        ("P2","דנה שוב פה"))
+        roster={"P1":["שלומי"],"P2":["דנה"],"P3":["מיקה"]}
+        app=apply_full(c,mention("M1","דנה","participant","P2"),
+                            mention("M2","מיקה","ambiguous"),
+                            mention("M3","שלומי","participant","P1"),
+                            mention("M4","דנה","participant","P2"),roster=roster)
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(app.conversation["context"],c["context"])
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"P2 שוב פה")
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),3)
+        self.assertEqual(app.counts["participant"],1)
+
+    def test_registry_integrity_with_context_anchors_only(self):
+        c=context_block((("P2","רונית ואלון באו"),),("P2","מי?"))
+        r=seeded(9)
+        before=r.snapshot()
+        app=apply_full(c,mention("M1","רונית","other_person","E1"),
+                            mention("M1","אלון","other_person","E2"),
+                       roster={},state=r)
+        self.assertEqual(app.conversation,c)
+        self.assertEqual(app.registry_state,before)
+        self.assertEqual(r.snapshot(),before)
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),2)
+        self.assertEqual(app.counts["other_person"],0)
+        self.assertEqual(app.registry_state["next_p"],9)
+
+    def test_unknown_message_stays_structural_context_anchor_is_local(self):
+        c=context_block((("P2","דנה באה"),),("P2","דנה שוב פה"))
+        roster={"P2":["דנה"]}
+        # A hallucinated message ID remains a plan-level structural failure.
+        with self.assertRaisesRegex(IdentityPlanError,"Unknown mention message"):
+            apply(c,mention("M9","דנה","participant","P2"),roster=roster)
+        # A context anchor whose surface/occurrence cannot even be located
+        # in the immutable text is still handled LOCALLY, never structural,
+        # and never contributes its own unresolved position (the roster
+        # coverage gaps for the uncovered name are separate telemetry).
+        for bad in (mention("M1","אינקיימת","participant","P2"),
+                    mention("M1","דנה","participant","P2",occurrence=7)):
+            with self.subTest(bad=bad):
+                app=apply_full(c,bad,roster=roster)
+                self.assertEqual(app.conversation,c)
+                self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+                self.assertEqual(app.unresolved_positions,(("M1",0,3),("M2",0,3)))
+        # Overlapping/duplicate LATEST mentions remain structural.
+        with self.assertRaisesRegex(IdentityPlanError,"Overlapping"):
+            apply(block(("P2","דנה באה")),mention("M1","דנה","participant","P2"),
+                  mention("M1","דנה","participant","P2"),roster=roster)
+
+    def test_ambiguous_context_mention_refused_not_preserved(self):
+        c=context_block((("P2","דנה או לא דנה?"),),("P2","שאלתי את דנה"),child="מיקה")
+        roster={"P1":["דנה"],"P3":["דנה"]}
+        app=apply_full(c,mention("M1","דנה","ambiguous",
+                                 alternatives=["P1","P3"]),
+                            mention("M2","דנה","ambiguous",
+                                    alternatives=["P1","P3"]),roster=roster)
+        # The context-anchored ambiguity is refused as an anchor (never an
+        # alternatives token in committed text); the latest one resolves.
+        self.assertEqual(app.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(app.conversation["latest_messages"][0]["text"],"שאלתי את P1/P3")
+        self.assertEqual(app.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(app.counts["alternatives"],1)
+        self.assertEqual(app.counts["ambiguous"],0)
+
+
+class ImmutableContextRuntimeTests(unittest.IsolatedAsyncioTestCase):
+    """End-to-end runtime behavior for model plans that anchor mentions to
+    immutable context: partial by policy, repaired when the model corrects
+    the anchors, and the committed window is never rewritten."""
+
+    async def test_context_anchor_refusal_is_repaired_and_partial(self):
+        c=context_block((("P2","דנה באה אתמול"),),("P2","דנה שוב פה"))
+        anchored=IdentityPlan(mentions=[mention("M1","דנה","participant","P2"),
+                                         mention("M2","דנה","participant","P2")])
+        repaired=IdentityPlan(mentions=[mention("M2","דנה","participant","P2")])
+        class Provider:
+            def __init__(self):
+                self.calls=[]
+            async def complete_structured(self,**kwargs):
+                self.calls.append(kwargs)
+                return SimpleNamespace(model="small",
+                    decision=anchored if len(self.calls)==1 else repaired,
+                    input_tokens=10,output_tokens=5)
+        p=Provider()
+        run=await IdentityPseudonymizer(p,model="small").pseudonymize(
+            c,roster={"P1":["שלומי"],"P2":["דנה"]},registry=registry())
+        self.assertEqual(run.status,"ready")
+        self.assertTrue(run.partial)
+        self.assertEqual(run.refusals,{})
+        self.assertEqual(run.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(run.conversation["latest_messages"][0]["text"],"P2 שוב פה")
+        # The repair feedback names the immutable-context refusal so the
+        # model can correct its plan (bounded repair loop, never a hold).
+        feedback=json.loads(p.calls[1]["data"])["validation_feedback"]
+        self.assertEqual(feedback["refused_mentions"],
+                         [{"reason":"Mention anchored to immutable context","count":1}])
+
+    async def test_unrepaired_context_anchor_commits_partial(self):
+        c=context_block((("P2","דנה באה אתמול"),),("P2","דנה שוב פה"))
+        anchored=IdentityPlan(mentions=[mention("M1","דנה","participant","P2"),
+                                         mention("M2","דנה","participant","P2")])
+        class AlwaysAnchors:
+            async def complete_structured(self,**kwargs):
+                return SimpleNamespace(model="small",decision=anchored,
+                                       input_tokens=10,output_tokens=5)
+        run=await IdentityPseudonymizer(AlwaysAnchors(),model="small").pseudonymize(
+            c,roster={"P1":["שלומי"],"P2":["דנה"]},registry=registry())
+        self.assertEqual(run.status,"ready")
+        self.assertTrue(run.partial)
+        self.assertEqual(run.calls,3)  # bounded repair attempts, best application wins
+        self.assertEqual(run.refusals.get("Mention anchored to immutable context"),1)
+        self.assertEqual(run.conversation["previous_messages"],c["previous_messages"])
+        self.assertEqual(run.conversation["latest_messages"][0]["text"],"P2 שוב פה")

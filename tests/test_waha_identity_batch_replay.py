@@ -8,7 +8,9 @@ from copy import deepcopy
 from experiments.replay_waha_identity_batches import (
     ReplayStore, ReferenceDetector, HeldBatch, decode_batch, replay,
 )
-from guardmyteen_ai.identity_pseudonymizer import IdentityRun
+from guardmyteen_ai.identity_pseudonymizer import (
+    IdentityMention, IdentityPlan, IdentityRun, apply_identity_plan,
+)
 
 SESSIONS = {"test-s1": {"child_key": "test-c1", "child_name": "מיקה"},
             "test-s2": {"child_key": "test-c2", "child_name": "נועה"}}
@@ -98,6 +100,45 @@ class WahaReplayTests(unittest.IsolatedAsyncioTestCase):
                     self.assertEqual(store.snapshot(),before)
             finally:
                 store.close()
+
+    async def test_context_anchored_model_plan_never_holds_the_batch(self):
+        """The immutable_context_violation plan class end-to-end: a model
+        anchoring an extra other_person mention to the ALREADY-COMMITTED
+        previous window must ingest without a hold — the runtime refuses
+        the anchor locally (Echo's strict immutability check stays in
+        place and now cannot be tripped by a model plan)."""
+        b1=batch(message("m1",text="נוע שאלה"))          # committed verbatim (no plan)
+        b2=batch(message("m2",sender="99003@lid",name="שירה",text="דנה באה"),id="b2")
+        fixture={"batches":[b1,b2],"expected":{
+            "m1":expected("P1","נוע שאלה"),
+            "m2":expected("P2","P1 באה",
+                  [dict(surface="דנה",occurrence=1,role="participant",
+                        entity_id="P1",evidence_message_id=None)])},
+            "sessions":SESSIONS}
+        reference=ReferenceDetector(fixture)
+        class ContextAnchoring:
+            """Adds one context-anchored mention per immutable message."""
+            def __init__(self,plans):
+                self.plans=plans
+            async def pseudonymize(self,conversation,*,roster,registry):
+                mentions=[IdentityMention(message_id=m["id"],**row)
+                          for m in conversation["latest_messages"]
+                          for row in self.plans[(m["sender"],m["text"])]]
+                for m in conversation["previous_messages"]:
+                    mentions.append(IdentityMention(message_id=m["id"],surface="נוע",
+                        occurrence=1,role="other_person",entity_id="E1",
+                        evidence_message_id=None))
+                app=apply_identity_plan(conversation,IdentityPlan(mentions=mentions),
+                                        roster=roster,registry=registry)
+                return IdentityRun("ready",conversation=app.conversation,
+                                   registry_state=app.registry_state,counts=app.counts,
+                                   coverage_candidates=app.unresolved_positions,calls=0,
+                                   partial=bool(app.refusals),refusals=dict(app.refusals))
+        with tempfile.TemporaryDirectory() as t:
+            result=await replay(fixture,Path(t)/"test.sqlite",
+                                ContextAnchoring(reference.plans))
+        self.assertEqual(result["inserted"],2)
+        self.assertEqual(result["retry_checks"],4)
 
     def test_wire_hash_and_direction_validation(self):
         m=message("m1")

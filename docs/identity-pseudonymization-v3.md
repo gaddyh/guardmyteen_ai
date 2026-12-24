@@ -79,3 +79,25 @@ dropping ל. A genuine initial letter, e.g. ליאור, is not stripped merely
 because it resembles a preposition. If no corroborating shorter name is
 available, the model span is used as returned; coverage of such cases
 remains subject to the detector's accuracy.
+
+## Immutable context (read-only previous messages)
+
+`previous_messages` and `context` are read-only. The detector may use a
+previous message as *evidence* (for example a sender self-identification
+cited by `evidence_message_id`), but `apply_identity_plan` validates
+transformation mentions against `latest_messages` exclusively. A plan
+mention anchored to a previous message — the runtime root cause of
+Echo's `immutable_context_violation` — is an invalid mention anchor and
+is refused locally under the partial-pseudonymization policy: the mention
+is dropped, its name stays verbatim in the committed window, no registry
+change is staged, and the anchor is never silently relocated to another
+message. The refusal is reported per reason
+(`Mention anchored to immutable context`) and joins the bounded repair
+loop like any other name refusal; the best application always wins and
+previous messages keep their committed text byte-for-byte. The
+replacement span map is keyed by latest message IDs only, so an accepted
+mention cannot rewrite previous text even if a future code path let one
+through. Echo's strict output-contract validation (previous messages and
+context unchanged after pseudonymization) stays in place unchanged and
+can no longer be tripped by a model plan; it still catches genuine
+caller-side bugs.
