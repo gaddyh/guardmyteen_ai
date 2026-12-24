@@ -224,11 +224,12 @@ class ReferenceDetector:
         for m in conversation["latest_messages"]:
             mentions += [IdentityMention(message_id=m["id"],**r)
                          for r in self.plans[(m["sender"],m["text"])]]
-        out, counts, gaps, state = apply_identity_plan(
+        app = apply_identity_plan(
             conversation, IdentityPlan(mentions=mentions), roster=roster, registry=registry)
-        return IdentityRun("review_required" if gaps or counts["ambiguous"] else "ready",
-                           conversation=out,registry_state=state,counts=counts,
-                           coverage_candidates=gaps,calls=0)
+        partial = bool(app.refusals) or bool(app.unresolved_positions) or bool(app.counts.get("ambiguous"))
+        return IdentityRun("ready",conversation=app.conversation,registry_state=app.registry_state,
+                           counts=app.counts,coverage_candidates=app.unresolved_positions,calls=0,
+                           partial=partial,refusals=dict(app.refusals))
 
 
 def verify_rows(store, expected):
