@@ -1,0 +1,2833 @@
+{
+  "version": "production-identity-gold-v3",
+  "source": {
+    "case_count": 60,
+    "counts": {
+      "contrast_participant_person": 22,
+      "contrast_participant_nonperson": 22,
+      "contrast_child_person": 8,
+      "contrast_child_nonperson": 8
+    },
+    "source_counts": {
+      "synthetic-contrast": 60
+    },
+    "source_cluster_count": 1,
+    "contrast_pair_count": 30,
+    "description": "Synthetic paired identity contrasts only; no production data."
+  },
+  "cases": [
+    {
+      "case_id": "contrast-01-person",
+      "pair_id": "contrast-01",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שלחתי לשני הודעה שתגיע"
+          }
+        ]
+      },
+      "texts": [
+        "שלחתי ל־P1 הודעה שתגיע"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-01-nonperson",
+      "pair_id": "contrast-01",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שלחתי לשני חברים הודעה"
+          }
+        ]
+      },
+      "texts": [
+        "שלחתי לשני חברים הודעה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-02-person",
+      "pair_id": "contrast-02",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שני, את באה היום?"
+          }
+        ]
+      },
+      "texts": [
+        "P1, את באה היום?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-02-nonperson",
+      "pair_id": "contrast-02",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שני ילדים באים היום"
+          }
+        ]
+      },
+      "texts": [
+        "שני ילדים באים היום"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-03-person",
+      "pair_id": "contrast-03",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "התכוונתי לשני, היא בכיתה שלנו"
+          }
+        ]
+      },
+      "texts": [
+        "התכוונתי ל־P1, היא בכיתה שלנו"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-03-nonperson",
+      "pair_id": "contrast-03",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שני"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "התכוונתי לשני מתוך שלושת התרגילים"
+          }
+        ]
+      },
+      "texts": [
+        "התכוונתי לשני מתוך שלושת התרגילים"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-04-person",
+      "pair_id": "contrast-04",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "אור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אור מחכה בחדר, היא כבר הגיעה"
+          }
+        ]
+      },
+      "texts": [
+        "P1 מחכה בחדר, היא כבר הגיעה"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-04-nonperson",
+      "pair_id": "contrast-04",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "אור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש אור בחדר"
+          }
+        ]
+      },
+      "texts": [
+        "יש אור בחדר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-05-person",
+      "pair_id": "contrast-05",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "אור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שלחתי לאור הודעה"
+          }
+        ]
+      },
+      "texts": [
+        "שלחתי ל־P1 הודעה"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-05-nonperson",
+      "pair_id": "contrast-05",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "אור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "לאור התוצאות נחליט מחר"
+          }
+        ]
+      },
+      "texts": [
+        "לאור התוצאות נחליט מחר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-06-person",
+      "pair_id": "contrast-06",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שמש"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שמש, תגיעי מחר"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תגיעי מחר"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שמש",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-06-nonperson",
+      "pair_id": "contrast-06",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שמש"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שמש חזקה היום"
+          }
+        ]
+      },
+      "texts": [
+        "שמש חזקה היום"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שמש",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-07-person",
+      "pair_id": "contrast-07",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "טל"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "טל, תגיעי אלינו"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תגיעי אלינו"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "טל",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-07-nonperson",
+      "pair_id": "contrast-07",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "טל"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש טל על הדשא בבוקר"
+          }
+        ]
+      },
+      "texts": [
+        "יש טל על הדשא בבוקר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "טל",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-08-person",
+      "pair_id": "contrast-08",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "גל"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "גל התקשר אליי אתמול"
+          }
+        ]
+      },
+      "texts": [
+        "P1 התקשר אליי אתמול"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "גל",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-08-nonperson",
+      "pair_id": "contrast-08",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "גל"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "גל גדול הגיע לחוף"
+          }
+        ]
+      },
+      "texts": [
+        "גל גדול הגיע לחוף"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "גל",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-09-person",
+      "pair_id": "contrast-09",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "ים"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "ים, תענה לי בבקשה"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תענה לי בבקשה"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "ים",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-09-nonperson",
+      "pair_id": "contrast-09",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "ים"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "ים רגוע היום"
+          }
+        ]
+      },
+      "texts": [
+        "ים רגוע היום"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "ים",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-10-person",
+      "pair_id": "contrast-10",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "בר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "בר יגיע למסיבה"
+          }
+        ]
+      },
+      "texts": [
+        "P1 יגיע למסיבה"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בר",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-10-nonperson",
+      "pair_id": "contrast-10",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "בר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש בר פתוח עד חצות"
+          }
+        ]
+      },
+      "texts": [
+        "יש בר פתוח עד חצות"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בר",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-11-person",
+      "pair_id": "contrast-11",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שחר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שחר התקשרה אליי"
+          }
+        ]
+      },
+      "texts": [
+        "P1 התקשרה אליי"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שחר",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-11-nonperson",
+      "pair_id": "contrast-11",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שחר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "עם שחר נצא לטיול"
+          }
+        ]
+      },
+      "texts": [
+        "עם שחר נצא לטיול"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שחר",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-12-person",
+      "pair_id": "contrast-12",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "דור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "דור בא אליי אחרי הלימודים"
+          }
+        ]
+      },
+      "texts": [
+        "P1 בא אליי אחרי הלימודים"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "דור",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-12-nonperson",
+      "pair_id": "contrast-12",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "דור"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "זה דור חדש של מחשבים"
+          }
+        ]
+      },
+      "texts": [
+        "זה דור חדש של מחשבים"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "דור",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-13-person",
+      "pair_id": "contrast-13",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "חן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "חן, תתקשרי אליי"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תתקשרי אליי"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "חן",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-13-nonperson",
+      "pair_id": "contrast-13",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "חן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש לה חן טבעי"
+          }
+        ]
+      },
+      "texts": [
+        "יש לה חן טבעי"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "חן",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-14-person",
+      "pair_id": "contrast-14",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "אביב"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אביב, תבוא איתי"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תבוא איתי"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אביב",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-14-nonperson",
+      "pair_id": "contrast-14",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "אביב"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "באביב הפרחים פורחים"
+          }
+        ]
+      },
+      "texts": [
+        "באביב הפרחים פורחים"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אביב",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-15-person",
+      "pair_id": "contrast-15",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "סתיו"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "סתיו, תביאי את המחברת"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תביאי את המחברת"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "סתיו",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-15-nonperson",
+      "pair_id": "contrast-15",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "סתיו"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "סתיו קריר השנה"
+          }
+        ]
+      },
+      "texts": [
+        "סתיו קריר השנה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "סתיו",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-16-person",
+      "pair_id": "contrast-16",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "בן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "בן, תענה לי"
+          }
+        ]
+      },
+      "texts": [
+        "P1, תענה לי"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בן",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-16-nonperson",
+      "pair_id": "contrast-16",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "בן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "בן דוד שלי גר רחוק"
+          }
+        ]
+      },
+      "texts": [
+        "בן דוד שלי גר רחוק"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בן",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-17-person",
+      "pair_id": "contrast-17",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "בן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אמרתי לבן שיבוא"
+          }
+        ]
+      },
+      "texts": [
+        "אמרתי ל־P1 שיבוא"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בן",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-17-nonperson",
+      "pair_id": "contrast-17",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "בן"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "זה שייך לבן של השכנה"
+          }
+        ]
+      },
+      "texts": [
+        "זה שייך לבן של השכנה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "בן",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-18-person",
+      "pair_id": "contrast-18",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "עדי"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אמרתי לעדי שתגיע"
+          }
+        ]
+      },
+      "texts": [
+        "אמרתי ל־P1 שתגיע"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "עדי",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-18-nonperson",
+      "pair_id": "contrast-18",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "עדי"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אני עדיין מחכה"
+          }
+        ]
+      },
+      "texts": [
+        "אני עדיין מחכה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-19-person",
+      "pair_id": "contrast-19",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "דנה"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "דנה תגיע מחר"
+          }
+        ]
+      },
+      "texts": [
+        "P1 תגיע מחר"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "דנה",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-19-nonperson",
+      "pair_id": "contrast-19",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "דנה"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש סדנה מחר"
+          }
+        ]
+      },
+      "texts": [
+        "יש סדנה מחר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-20-person",
+      "pair_id": "contrast-20",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שי"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שלחתי לשי הודעה"
+          }
+        ]
+      },
+      "texts": [
+        "שלחתי ל־P1 הודעה"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שי",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-20-nonperson",
+      "pair_id": "contrast-20",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שי"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "קניתי שי קטן לחג"
+          }
+        ]
+      },
+      "texts": [
+        "קניתי שי קטן לחג"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שי",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-21-person",
+      "pair_id": "contrast-21",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "רות"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "רות, את מגיעה?"
+          }
+        ]
+      },
+      "texts": [
+        "P1, את מגיעה?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "רות",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-21-nonperson",
+      "pair_id": "contrast-21",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "רות"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "הבחירות יתקיימו מחר"
+          }
+        ]
+      },
+      "texts": [
+        "הבחירות יתקיימו מחר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-22-person",
+      "pair_id": "contrast-22",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_person",
+      "roster": {
+        "P1": [
+          "שיר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שיר, את יכולה לבוא?"
+          }
+        ]
+      },
+      "texts": [
+        "P1, את יכולה לבוא?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "participant": 1
+      },
+      "max_roles": {
+        "participant": 1,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שיר",
+          "occurrence": 1,
+          "role": "participant",
+          "entity_id": "P1",
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-22-nonperson",
+      "pair_id": "contrast-22",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_participant_nonperson",
+      "roster": {
+        "P1": [
+          "שיר"
+        ]
+      },
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "מיקה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שמעתי שיר חדש ברדיו"
+          }
+        ]
+      },
+      "texts": [
+        "שמעתי שיר חדש ברדיו"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שיר",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-23-person",
+      "pair_id": "contrast-23",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "שי"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שי, אתה בא?"
+          }
+        ]
+      },
+      "texts": [
+        "שי, אתה בא?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שי",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-23-nonperson",
+      "pair_id": "contrast-23",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "שי"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש שיעורים מחר?"
+          }
+        ]
+      },
+      "texts": [
+        "יש שיעורים מחר?"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-24-person",
+      "pair_id": "contrast-24",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "אור"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אור, את מגיעה?"
+          }
+        ]
+      },
+      "texts": [
+        "אור, את מגיעה?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-24-nonperson",
+      "pair_id": "contrast-24",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "אור"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "האור בחדר נכבה"
+          }
+        ]
+      },
+      "texts": [
+        "האור בחדר נכבה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "אור",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-25-person",
+      "pair_id": "contrast-25",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "שני"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שני, את יכולה להגיע?"
+          }
+        ]
+      },
+      "texts": [
+        "שני, את יכולה להגיע?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-25-nonperson",
+      "pair_id": "contrast-25",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "שני"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "שני כיסאות נשארו פנויים"
+          }
+        ]
+      },
+      "texts": [
+        "שני כיסאות נשארו פנויים"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "שני",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-26-person",
+      "pair_id": "contrast-26",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "גל"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "גל, אתה בא?"
+          }
+        ]
+      },
+      "texts": [
+        "גל, אתה בא?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "גל",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-26-nonperson",
+      "pair_id": "contrast-26",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "גל"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "גל גדול שבר את המזח"
+          }
+        ]
+      },
+      "texts": [
+        "גל גדול שבר את המזח"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "גל",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-27-person",
+      "pair_id": "contrast-27",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "טל"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "טל, תבואי אליי"
+          }
+        ]
+      },
+      "texts": [
+        "טל, תבואי אליי"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "טל",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-27-nonperson",
+      "pair_id": "contrast-27",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "טל"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "טל נצץ על העלים בבוקר"
+          }
+        ]
+      },
+      "texts": [
+        "טל נצץ על העלים בבוקר"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "טל",
+          "occurrence": 1,
+          "role": "not_person",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-28-person",
+      "pair_id": "contrast-28",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "נועה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "נועה, תעני לי רגע"
+          }
+        ]
+      },
+      "texts": [
+        "נועה, תעני לי רגע"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "נועה",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-28-nonperson",
+      "pair_id": "contrast-28",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "נועה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש הרבה תנועה בכביש"
+          }
+        ]
+      },
+      "texts": [
+        "יש הרבה תנועה בכביש"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-29-person",
+      "pair_id": "contrast-29",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "עדי"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "עדי, את מגיעה?"
+          }
+        ]
+      },
+      "texts": [
+        "עדי, את מגיעה?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "עדי",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-29-nonperson",
+      "pair_id": "contrast-29",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "עדי"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "אני עדיין בדרך"
+          }
+        ]
+      },
+      "texts": [
+        "אני עדיין בדרך"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    },
+    {
+      "case_id": "contrast-30-person",
+      "pair_id": "contrast-30",
+      "contrast_side": "person",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_person",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "דנה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "דנה, את באה איתי?"
+          }
+        ]
+      },
+      "texts": [
+        "דנה, את באה איתי?"
+      ],
+      "status": "ready",
+      "min_roles": {
+        "monitored_child": 1
+      },
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 1,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": [
+        {
+          "message_id": "M1",
+          "surface": "דנה",
+          "occurrence": 1,
+          "role": "monitored_child",
+          "entity_id": null,
+          "evidence_message_id": null
+        }
+      ]
+    },
+    {
+      "case_id": "contrast-30-nonperson",
+      "pair_id": "contrast-30",
+      "contrast_side": "nonperson",
+      "source_kind": "synthetic-contrast",
+      "source_cluster": "SYNTHETIC-CONTRAST",
+      "category": "contrast_child_nonperson",
+      "roster": {},
+      "conversation": {
+        "context": {
+          "chat_type": "group",
+          "monitored_child_name": "דנה"
+        },
+        "previous_messages": [],
+        "latest_messages": [
+          {
+            "id": "M1",
+            "sender": "P2",
+            "text": "יש סדנה בכיתה"
+          }
+        ]
+      },
+      "texts": [
+        "יש סדנה בכיתה"
+      ],
+      "status": "ready",
+      "min_roles": {},
+      "max_roles": {
+        "participant": 0,
+        "monitored_child": 0,
+        "other_person": 0,
+        "ambiguous": 0
+      },
+      "reference_mentions": []
+    }
+  ]
+}

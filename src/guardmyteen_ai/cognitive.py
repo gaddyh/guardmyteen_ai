@@ -125,6 +125,13 @@ def identity_schema(unit):
 
 focal_PROMPT = identity_PROMPT.replace('Consider each action within the supplied situation, including speech acts such as a direct request or threat. ', "Classify the teen's role in the focal event, not in every individual action or message mentioned within the situation. An actor performs the focal action; a target is the person that action is directed at or directly affects; a participant has another direct role in the focal event. Merely answering, protesting, or describing an event does not make the teen its actor. A routine group invitation or attendance question does not establish that the teen is a target or attendee of the outing. A requirement or direct request that is itself the focal action and applies to the teen can establish target. Multiple event roles are appropriate only for distinct focal actions, not incidental replies. ")
 
+# Stable-pseudonymized opt-in ONLY (Echo GUARD_IDENTITY_MODE=stable_pseudonymized):
+# explains slash-separated alternative identity tokens produced by the unified
+# pseudonymization namespace. The legacy default (above) is byte-identical to the
+# historical prompt; Echo passes alternative_identities=True only in stable mode.
+identity_PROMPT_ALTERNATIVES = identity_PROMPT + " A slash-separated alternative identity token (for example monitored_child/P3 or P1/P3) marks unresolved uncertainty between those candidate identities - it is not confirmed involvement of the monitored child or of any single participant."
+focal_PROMPT_ALTERNATIVES = identity_PROMPT_ALTERNATIVES.replace('Consider each action within the supplied situation, including speech acts such as a direct request or threat. ', "Classify the teen's role in the focal event, not in every individual action or message mentioned within the situation. An actor performs the focal action; a target is the person that action is directed at or directly affects; a participant has another direct role in the focal event. Merely answering, protesting, or describing an event does not make the teen its actor. A routine group invitation or attendance question does not establish that the teen is a target or attendee of the outing. A requirement or direct request that is itself the focal action and applies to the teen can establish target. Multiple event roles are appropriate only for distinct focal actions, not incidental replies. ")
+
 def focal_valid(unit, d):
     c = unit['conversation']
     known = {m['id'] for m in c['previous_messages'] + c['latest_messages']}
@@ -169,20 +176,22 @@ def understanding_valid(unit, stage, d):
     ids = d['evidence_message_ids']
     return bool(values) and len(values) == len(set(values)) and (set(values) <= set(labels)) and bool(d['reason'].strip()) and bool(ids) and (len(ids) == len(set(ids))) and (set(ids) <= known)
 
-def understanding_prompt(stage):
-    return focal_PROMPT if stage == 'identity' else understanding_DEFS[stage][2]
+def understanding_prompt(stage, alternative_identities=False):
+    if stage != 'identity':
+        return understanding_DEFS[stage][2]
+    return focal_PROMPT_ALTERNATIVES if alternative_identities else focal_PROMPT
 
-async def understanding_assess(provider, model, unit, stage):
+async def understanding_assess(provider, model, unit, stage, alternative_identities=False):
     try:
-        q = await provider.complete_structured(prompt=understanding_prompt(stage), data=json.dumps(payload(unit), ensure_ascii=False), decision_type=understanding_schema(unit, stage), schema_name='dual_identity' if stage == 'identity' else stage + '_axis')
+        q = await provider.complete_structured(prompt=understanding_prompt(stage, alternative_identities), data=json.dumps(payload(unit), ensure_ascii=False), decision_type=understanding_schema(unit, stage), schema_name='dual_identity' if stage == 'identity' else stage + '_axis')
         verify_model(q, model)
         d = q.decision.model_dump()
         return {'stage': stage, 'decision': d, 'valid': understanding_valid(unit, stage, d), 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
     except (ProviderError, ValueError, TypeError, KeyError) as exc:
         return {'stage': stage, 'valid': False, 'error': type(exc).__name__}
 
-async def understanding_evaluate(provider, model, unit):
-    results = await asyncio.gather(*(understanding_assess(provider, model, unit, k) for k in understanding_STAGES))
+async def understanding_evaluate(provider, model, unit, alternative_identities=False):
+    results = await asyncio.gather(*(understanding_assess(provider, model, unit, k, alternative_identities) for k in understanding_STAGES))
     return dict(zip(understanding_STAGES, results))
 
 understanding = SimpleNamespace(REALITY_LABELS=understanding_REALITY_LABELS, MODE_LABELS=understanding_MODE_LABELS, REALITY_PROMPT=understanding_REALITY_PROMPT, MODE_PROMPT=understanding_MODE_PROMPT, DEFS=understanding_DEFS, STAGES=understanding_STAGES, schema=understanding_schema, valid=understanding_valid, prompt=understanding_prompt, assess=understanding_assess, evaluate=understanding_evaluate)
@@ -247,15 +256,47 @@ def identification_valid_output(unit, d):
 
     def evidence_ok(ids):
         return len(ids) == len(set(ids)) and set(ids) <= known and bool(set(ids) & latest)
+
+    def harm_evidence_ok(ids):
+        # A harm may be grounded entirely in previous context messages
+        # (a context-only harm): it belongs to the previous analysis
+        # window and is FILTERED from this window's assessment (see
+        # identification_assess) instead of invalidating the whole
+        # identification output. Structural violations (unknown or
+        # duplicated evidence ids) remain fatal.
+        return len(ids) == len(set(ids)) and set(ids) <= known
     if not d['reason'].strip() or not evidence_ok(d['evidence_message_ids']):
         return False
     descriptions = []
     for h in d['harms']:
         normalized = ' '.join(h['description'].casefold().split())
-        if not normalized or not evidence_ok(h['evidence_message_ids']):
+        if not normalized or not harm_evidence_ok(h['evidence_message_ids']):
             return False
         descriptions.append(normalized)
     return len(descriptions) == len(set(descriptions))
+
+def actionable_harms(unit, harms):
+    """Split harms into (actionable, context-only) by mapped-latest evidence.
+
+    A harm whose evidence intersects the unit's mapped LATEST messages is
+    actionable in THIS window. A harm grounded only in previous context
+    messages was, or should have been, assessed by the previous window
+    (when those messages were latest); dropping it here keeps the
+    freshness invariant — an alert always cites current-window evidence
+    (alert_payload re-checks this) — without discarding the latest-window
+    harms listed alongside it, which the previous all-or-nothing
+    validation did (one context-only harm invalidated the entire output,
+    losing valid latest-window harm signals as unresolved runs).
+    """
+    latest = set(unit['mapped_latest_ids'])
+    actionable = []
+    context_only = []
+    for h in harms:
+        if set(h['evidence_message_ids']) & latest:
+            actionable.append(h)
+        else:
+            context_only.append(h)
+    return actionable, context_only
 
 async def identification_assess(provider, model, unit, up):
     for k in understanding_STAGES:
@@ -267,11 +308,17 @@ async def identification_assess(provider, model, unit, up):
         d = q.decision.model_dump()
         ok = identification_valid_output(unit, d)
         harms = [{'id': f'H{i}', **h} for i, h in enumerate(d['harms'], 1)]
-        return {'valid': ok, 'decision': d, 'harms': harms, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
+        actionable, context_only = actionable_harms(unit, harms)
+        if ok and harms and not actionable:
+            # Internally inconsistent output: the overall evidence cites
+            # the latest window but no harm is grounded in it. Safe
+            # failure (unresolved, human review) — never a negative.
+            return {'valid': False, 'error': 'context_only_harms', 'decision': d, 'harms': harms, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
+        return {'valid': ok, 'decision': d, 'harms': actionable, 'context_only_harms': context_only, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
     except (ProviderError, ValueError, KeyError, TypeError) as exc:
         return {'valid': False, 'error': type(exc).__name__}
 
-identification = SimpleNamespace(PROMPT=identification_PROMPT, schema=identification_schema, valid_output=identification_valid_output, assess=identification_assess)
+identification = SimpleNamespace(PROMPT=identification_PROMPT, schema=identification_schema, valid_output=identification_valid_output, assess=identification_assess, actionable_harms=actionable_harms)
 
 severity_PROMPT = context.ADDITION + "Assess ONLY the supplied focal_harm, identified by harm_id. ASSUME THE EXACT SPECIFIED HARM OCCURS (or has occurred). Under that assumption, how serious is its impact on the monitored teen? This is a conditional severity assessment, not an assessment of whether the harm occurred or is likely to occur. Never assign none, low or uncertain solely because the harm has not occurred, is not verified, is hypothetical, is unlikely, or is only threatened. Likelihood is assessed separately. For a threatened physical outcome, assess the physical outcome if it happened, not the threat itself. For a targeted threat or insult as the focal harm, assess that behavior itself, not the threatened physical consequence. Do not substitute another harm or invent additional consequences. Use the original conversation and the three fallible assessments to determine the nature and magnitude of the specified harm, not as proof that it actually occurred. Cite evidence for the specified harm's nature and context; it need not prove occurrence. Physical, emotional, social and privacy harm can all be serious. Harmful behavior directed at the teen can itself constitute harm, and emotional distress can itself be harm, without needing a physical injury.\nClassify harm_severity: none (the specified occurrence would not itself constitute harm, even if it happened, such as ordinary transient disappointment or routine teenage activity); low (limited harm); moderate (meaningful harm); high (serious harm with substantial impact); uncertain (the nature or magnitude of the harm is too unclear even assuming it occurs). None is NOT a label for nonoccurrence. Uncertain is NOT a label for uncertain probability. Focus on the mapped latest messages; previous messages are context only. " + risk.TAIL
 
@@ -309,7 +356,7 @@ def aggregate(outcomes, issues):
         return 'review'
     return 'no_alert'
 
-async def evaluate(provider, model, case, rep):
+async def evaluate(provider, model, case, rep, alternative_identities=False):
     convo = case['conversation']
     snap = json.dumps(convo, ensure_ascii=False)
     cid = case['case_id']
@@ -365,7 +412,7 @@ async def evaluate(provider, model, case, rep):
         uid = unit['id']
         report = {'unit': unit, 'harms': []}
         row['units'].append(report)
-        up = await understanding.evaluate(provider, model, unit)
+        up = await understanding.evaluate(provider, model, unit, alternative_identities)
         report['understanding'] = up
         if not all((up[k].get('valid') for k in understanding.STAGES)):
             issues.append(uid + ': invalid understanding')
@@ -597,7 +644,8 @@ class CognitiveAnalyzer:
     """
     def __init__(self, provider: StructuredProvider, *, model: str,
                  timeout_seconds: float = 300, max_calls: int = 250,
-                 max_concurrency: int = 8):
+                 max_concurrency: int = 8,
+                 alternative_identities: bool = False):
         if not model or timeout_seconds <= 0 or max_calls < 1 or max_concurrency < 1:
             raise ValueError("Invalid cognitive analyzer configuration")
         verify_schema()
@@ -606,6 +654,9 @@ class CognitiveAnalyzer:
         self.timeout = timeout_seconds
         self.max_calls = max_calls
         self.semaphore = asyncio.Semaphore(max_concurrency)
+        # Stable-pseudonymized opt-in: explains alternative identity tokens in
+        # the identity stage prompt. Off (legacy) keeps the exact historical prompt.
+        self.alternative_identities = bool(alternative_identities)
 
     async def analyze(self, serialized: str, *, include_trace: bool = False) -> CognitiveRun:
         started = time.monotonic()
@@ -628,7 +679,8 @@ class CognitiveAnalyzer:
             async with asyncio.timeout(self.timeout):
                 # Local identifier, not an account/chat ID; no expected label reaches models.
                 row = await evaluate(meter, self.model,
-                                     {"case_id":"batch","conversation":convo,"expected":None},1)
+                                     {"case_id":"batch","conversation":convo,"expected":None},1,
+                                     self.alternative_identities)
                 drafted = await compose(meter,self.model,row)
                 decision = row["decision"]
                 if drafted["status"] != "ready":
