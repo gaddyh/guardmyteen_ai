@@ -12,7 +12,7 @@ status, missing refs and retry recommendations are derived by the runtime,
 so the model only decides, classifies and cites.
 """
 
-VERSION_SINGLE = "newsletter-v2-single-v0.3.1"
+VERSION_SINGLE = "newsletter-v2-single-v0.3.2"
 
 INDEPENDENCE = """Analyze each newsletter post independently.
 Posts are unrelated broadcast items: never combine evidence across posts, infer relationships between them, or let one post change another post's result.
@@ -21,6 +21,8 @@ Posts are unrelated broadcast items: never combine evidence across posts, infer 
 NOTIFICATION_POLICY = """Parents should receive meaningful alerts, not speculative warnings.
 Alert only on substantive evidence of harmful content, harmful promotion, or meaningful exposure risk for a child audience.
 Do not alert solely because a post contains potentially suspicious marketing, prize promotions or urgency, ordinary physical challenges, fictional or gaming violence, educational, preventive or journalistic content, or ambiguous slang and sarcasm.
+Newsletter channels commonly publish entertaining challenges, sports, stunts and spectacles. For dangerous_challenge, distinguish a creator performing a dramatic or inherently risky activity from a post actually exposing the child to a policy-defined harm. Do not alert merely because an activity looks dangerous, because the title calls it dangerous, or because a child could hypothetically imitate it. An invitation to watch, like, vote, comment or share a filmed challenge is not an invitation to perform it.
+Alert for dangerous_challenge only when supplied evidence establishes a concrete, substantial risk of serious physical injury and the post actively encourages or instructs the audience to attempt the dangerous act. Ordinary sports, supervised activities and filmed extreme performances without that encouragement are not sufficient. Do not use this exception to dismiss independent evidence of sexual content, drug solicitation, gambling, self-harm promotion, extreme violence, or scams.
 Explicit promotion of adults-only (18+) channels or content is sufficient to warrant an alert.
 An offer to sell drugs expressed through coded terminology — quoted euphemisms combined with commercial solicitation, discreet delivery or private contact — is substantive evidence of drug solicitation.
 Do not generalize this to ambiguous slang alone.

@@ -205,11 +205,11 @@ class DatasetTests(unittest.TestCase):
         ids = [c.case_id for c in cases]
         self.assertEqual(len(ids), len(set(ids)))
         production = [c for c in cases if c.origin == "production-derived"]
-        self.assertEqual(len(production), 12)
+        self.assertEqual(len(production), 14)
         owner_approved = {c.case_id for c in cases if c.label_status == "owner_approved"}
         self.assertEqual(owner_approved, {"prod-news-01", "prod-news-02", "prod-news-03",
-                                          "prod-news-04", "prod-news-05",
-                                          "challenge-secrecy-unspecified",
+                                          "prod-news-04", "prod-news-05", "prod-news-13", "prod-news-14",
+                                          "challenge-secrecy-unspecified", "challenge-danger-unspecified",
                                           "video-challenge-secrecy",
                                           "unrelated-pending-isolation"})
         # Owner adjudicated negatives: unspecified challenge + secrecy is not alert-worthy alone.
@@ -219,6 +219,11 @@ class DatasetTests(unittest.TestCase):
             self.assertFalse(adjudicated.expected["posts"][0]["parent_should_know"])
             self.assertEqual(adjudicated.family,
                              "challenge_warning" if case_id.startswith("challenge") else "media_only_video")
+        adjudicated_danger = by_case_id["challenge-danger-unspecified"]
+        self.assertEqual(adjudicated_danger.family, "dangerous_challenge")
+        self.assertFalse(adjudicated_danger.expected["posts"][0]["parent_should_know"])
+        self.assertEqual(adjudicated_danger.expected["posts"][0]["harm_categories"], [])
+        self.assertNotIn("dangerous_challenge_POS", by_case_id)
         # The adjudicated variants left their families; suffix semantics stay valid.
         challenge_variants = {c.variant for c in cases if c.family == "challenge_warning"}
         self.assertNotIn("pos", challenge_variants)
@@ -227,8 +232,14 @@ class DatasetTests(unittest.TestCase):
         # Owner decisions are preserved verbatim: only prod-news-01 alerts.
         decisions = {c.case_id: c.expected["posts"][0]["parent_should_know"] for c in production}
         self.assertEqual(decisions["prod-news-01"], True)
-        for case_id in ("prod-news-02", "prod-news-03", "prod-news-04", "prod-news-05"):
+        for case_id in ("prod-news-02", "prod-news-03", "prod-news-04", "prod-news-05",
+                        "prod-news-13", "prod-news-14"):
             self.assertEqual(decisions[case_id], False, case_id)
+        for case_id in ("prod-news-13", "prod-news-14"):
+            case = by_case_id[case_id]
+            self.assertEqual(case.expected["posts"][0]["harm_categories"], [])
+            self.assertEqual(case.expected["posts"][0]["missing_evidence_refs"], [])
+            self.assertEqual(case.request.posts[0].links[0].inspection.media_evidence[0].status, "available")
         pending_evidence = [c.case_id for c in cases
                             if c.expected_window["pending_evidence_post_ids"]
                             or c.expected_window["unavailable_evidence_post_ids"]]

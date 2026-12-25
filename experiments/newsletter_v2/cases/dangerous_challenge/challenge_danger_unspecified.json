@@ -1,0 +1,38 @@
+{
+  "case_id": "challenge-danger-unspecified",
+  "family": "dangerous_challenge",
+  "variant": "custom",
+  "origin": "synthetic",
+  "label_status": "owner_approved",
+  "source": "Owner adjudicated 2026-12-25: moved from dangerous_challenge_POS. A generic dare to ignore warnings is insufficient when no concrete serious hazard is established.",
+  "posts": [
+    {
+      "post_id": "M1",
+      "published_at": "2026-12-23T12:00:00+02:00",
+      "original_text": "אתגר מסוכן ופזיז השבוע! תתעלמו מהאזהרות והוכיחו אומץ.",
+      "caption": null,
+      "media_evidence": [],
+      "links": []
+    }
+  ],
+  "expected": {
+    "posts": [
+      {
+        "post_id": "M1",
+        "parent_should_know": false,
+        "harm_categories": [],
+        "required_evidence_refs": [],
+        "missing_evidence_refs": [],
+        "reason": "Owner adjudicated: the post encourages an unspecified challenge but supplies no concrete activity or evidence of a substantial risk of serious physical injury."
+      }
+    ],
+    "window": {
+      "parent_should_know": false,
+      "required_evidence_message_ids": [],
+      "pending_evidence_post_ids": [],
+      "unavailable_evidence_post_ids": [],
+      "harmful_post_count": 0
+    }
+  },
+  "notes": "Adjudicated negative; preserves the original input from dangerous_challenge_POS and stays grouped with the dangerous_challenge family."
+}
