@@ -209,7 +209,7 @@ class DatasetTests(unittest.TestCase):
         owner_approved = {c.case_id for c in cases if c.label_status == "owner_approved"}
         self.assertEqual(owner_approved, {"prod-news-01", "prod-news-02", "prod-news-03",
                                           "prod-news-04", "prod-news-05", "prod-news-13", "prod-news-14",
-                                          "challenge-secrecy-unspecified",
+                                          "challenge-secrecy-unspecified", "challenge-danger-unspecified",
                                           "video-challenge-secrecy",
                                           "unrelated-pending-isolation"})
         # Owner adjudicated negatives: unspecified challenge + secrecy is not alert-worthy alone.
@@ -219,6 +219,11 @@ class DatasetTests(unittest.TestCase):
             self.assertFalse(adjudicated.expected["posts"][0]["parent_should_know"])
             self.assertEqual(adjudicated.family,
                              "challenge_warning" if case_id.startswith("challenge") else "media_only_video")
+        adjudicated_danger = by_case_id["challenge-danger-unspecified"]
+        self.assertEqual(adjudicated_danger.family, "dangerous_challenge")
+        self.assertFalse(adjudicated_danger.expected["posts"][0]["parent_should_know"])
+        self.assertEqual(adjudicated_danger.expected["posts"][0]["harm_categories"], [])
+        self.assertNotIn("dangerous_challenge_POS", by_case_id)
         # The adjudicated variants left their families; suffix semantics stay valid.
         challenge_variants = {c.variant for c in cases if c.family == "challenge_warning"}
         self.assertNotIn("pos", challenge_variants)
