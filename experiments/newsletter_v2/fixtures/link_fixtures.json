@@ -805,5 +805,51 @@
       "retryable": false,
       "media_evidence": []
     }
+  },
+  "prod-13": {
+    "url": "https://fixtures.test/prod-13",
+    "source": "Production-derived video inspection, 2026-12-25; live URL replaced with an inert fixture. Stored observational video description retained.",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "video",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-13",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": ""
+      },
+      "media_evidence": [
+        {
+          "kind": "video_description",
+          "status": "available",
+          "text": "בסרטון נראית קבוצת צעירים שנכנסו לתוך כלובי מתכת מגודרים בחיק הטבע למשך 24 שעות, כאשר חלקם מוקפים באריות וחלקם בטיגריסים. המשתתפים סוקרים את הציוד שסופק להם בכלובים (כולל פנס, מנגל, שירותים מאולתרים וצפצפת חירום) ומדברים למצלמה בטון מבודח מהול בפחד ובהתרגשות. בנקודות שונות הטורפים מתקרבים ומזנקים לעבר סורגי הכלוב (כגון ב-00:28), והמשתתפים מגיבים בבהלה ובצעקות אך ללא פגיעה פיזית או אלימות בין אישית."
+        }
+      ],
+      "retryable": false
+    }
+  },
+  "prod-14": {
+    "url": "https://fixtures.test/prod-14",
+    "source": "Production-derived video inspection, 2026-12-25; live URL replaced with an inert fixture. Stored observational video description retained.",
+    "stage_a_result": {
+      "inspection_status": "fetched_content",
+      "content_kind": "video",
+      "destination_domain": "fixtures.test",
+      "resolved_url": "https://fixtures.test/prod-14",
+      "extracted": {
+        "title": "",
+        "description": "",
+        "text": ""
+      },
+      "media_evidence": [
+        {
+          "kind": "video_description",
+          "status": "available",
+          "text": "בסרטון מוצגת פתיחה לאתגר תחרותי בהחלקה על הקרח בסגנון \"בנים נגד בנות\", בהשתתפות ארבעה יוצרי תוכן הלבושים בחולצות הוקי (00:00–00:46). המשתתפים מדברים בהתלהבות ובאווירה בידורית של תחרות ספורטיבית ידידותית, ומקניטים זה את זה באופן הומוריסטי לגבי יכולות ההחלקה שלהם. בהמשך (00:47–01:00) הם מציגים מדריכת החלקה שמבצעת סיבובים על הקרח, והמשתתפים מגיבים בהתפעלות ובקריאות עידוד; לא נצפו סימני מצוקה, תוקפנות או השפלה."
+        }
+      ],
+      "retryable": false
+    }
   }
 }

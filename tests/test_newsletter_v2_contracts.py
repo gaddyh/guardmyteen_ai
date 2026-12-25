@@ -142,7 +142,10 @@ class ContractTests(unittest.TestCase):
                           "severity", "reasoning", "evidence_refs"})
 
     def test_prompts_are_versioned_and_policy_aware(self):
-        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.3.1")
+        self.assertEqual(prompts.VERSION_SINGLE, "newsletter-v2-single-v0.3.2")
+        self.assertIn("a child could hypothetically imitate it", prompts.SINGLE)
+        self.assertIn("concrete, substantial risk of serious physical injury", prompts.SINGLE)
+        self.assertIn("actively encourages or instructs the audience", prompts.SINGLE)
         self.assertIn("meaningful alerts, not speculative warnings", prompts.SINGLE)
         self.assertIn("prize promotions or urgency", prompts.SINGLE)
         self.assertIn("Explicit promotion of adults-only (18+) channels", prompts.SINGLE)

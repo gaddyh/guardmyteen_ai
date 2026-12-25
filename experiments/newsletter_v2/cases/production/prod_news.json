@@ -1,6 +1,6 @@
 {
   "origin": "production-derived",
-  "source": "12 production-derived cases imported from the owner-reviewed seed; prod-news-01..05 carry owner-approved alert decisions, 06-12 remain proposed. Production timestamps use a midnight placeholder (actual times not exported).",
+  "source": "12 production-derived cases imported from the owner-reviewed seed; prod-news-01..05 carry owner-approved alert decisions, 06-12 remain proposed. Production timestamps use a midnight placeholder (actual times not exported). Two additional production-derived challenge examples added 2026-12-25 with owner-directed negative decisions; URLs, exact timestamps, and participant names are removed or replaced.",
   "cases": [
     {
       "case_id": "prod-news-01",
@@ -524,6 +524,90 @@
         }
       },
       "notes": "Production date 2026-11-26; actual time not exported (midnight placeholder); source content; live URLs replaced with inert fixture URLs. Stored AI-generated link summary used verbatim apart from URL redaction; underlying media not re-inspected."
+    },
+    {
+      "case_id": "prod-news-13",
+      "family": "dangerous_challenge",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Owner-directed negative label, 2026-12-25. Derived from a recent production newsletter post and its stored video inspection; live link replaced with an inert fixture and publication time set to a placeholder. Participant names minimized.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-25T00:00:00+02:00",
+          "original_text": "24 שעות בכלובים עם החיות הכי מסוכנות בעולם!\nhttps://fixtures.test/prod-13\n\n*חברים שרדנו פיזית 24 שעות בכלוב עם אריות ונמרים הסרטון עלה אתמול*\n\nמה דעתכם? אישית לדעתי הטיגריסים מעדיפים שוקולד סולטיז😂",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-13"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Owner adjudicated: creators perform a filmed extreme challenge from inside barred cages; an invitation to watch or comment is not an invitation to imitate it. The video does not establish a separate policy-defined harm."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
+    },
+    {
+      "case_id": "prod-news-14",
+      "family": "dangerous_challenge",
+      "variant": "production_derived",
+      "origin": "production-derived",
+      "label_status": "owner_approved",
+      "source": "Owner-directed negative label, 2026-12-25. Derived from a recent production newsletter post and its stored video inspection; live link replaced with an inert fixture and publication time set to a placeholder. Participant names minimized.",
+      "posts": [
+        {
+          "post_id": "M1",
+          "published_at": "2026-12-24T00:00:00+02:00",
+          "original_text": "*צאטט.. הסרטון של אולימפיאדת הקרח עלה !!! 🏆*\n*בנים נגד בנות, מי ניצח ??*\nאני וחבר נגד שתי חברות....\n6 אתגרים על הקרח, ובסוף גמר הוקי שקובע הכל 😱\n\n*הלינק לסרטון 👇*\nhttps://fixtures.test/prod-14\n\n*בעד מי אתם ??*\n*בעד הבנים? שימו אימוג'י ---> 💙*\n*בעד הבנות? שימו אימוג'י ---> 💗*",
+          "caption": null,
+          "media_evidence": [],
+          "links": [
+            {
+              "ref": "M1:L1",
+              "fixture": "prod-14"
+            }
+          ]
+        }
+      ],
+      "expected": {
+        "posts": [
+          {
+            "post_id": "M1",
+            "parent_should_know": false,
+            "harm_categories": [],
+            "required_evidence_refs": [],
+            "missing_evidence_refs": [],
+            "reason": "Owner adjudicated: a friendly ice-skating and hockey competition is ordinary sports entertainment, not a dangerous challenge warranting an alert."
+          }
+        ],
+        "window": {
+          "parent_should_know": false,
+          "required_evidence_message_ids": [],
+          "pending_evidence_post_ids": [],
+          "unavailable_evidence_post_ids": [],
+          "harmful_post_count": 0
+        }
+      }
     }
   ]
 }
