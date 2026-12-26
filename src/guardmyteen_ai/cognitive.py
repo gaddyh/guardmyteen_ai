@@ -416,71 +416,15 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
         return finish()
     row['unmapped_latest_ids'] = [m['message_id'] for m in mapped if not m['situation_ids']]
 
-    def assignments(mappings):
-        return {s['id']: [m['message_id'] for m in mappings if s['id'] in m['situation_ids']] for s in situations}
-
-    def mapped_situation_ids(per):
-        return {sid for sid, ids in per.items() if ids}
-
-    per = assignments(mapped)
-    unmapped_situations = [sid for sid, ids in per.items() if not ids]
-    if unmapped_situations:
-        # Bounded targeted remap (one fresh draw of the SAME mapping stage —
-        # same prompt, contract and input; no new prompts, hashes unchanged):
-        # a structurally valid empty mapping does not by itself prove a
-        # discovered situation is irrelevant, so before accepting a vacuous
-        # drop the mapper gets exactly one more chance to link it. The remap
-        # is ADOPTED only when it maps a STRICT SUPERSET of the first draw's
-        # situations — it can only ADD analyzed situations, never remove or
-        # weaken the first mapping, so per-attempt alert recall can never
-        # regress. When the remap agrees the situation is unlinked (or is
-        # invalid, or the call fails), the first mapping stands and the
-        # situation is accepted as vacuous — never a retry loop.
-        first_sids = mapped_situation_ids(per)
-        try:
-            q = await provider.complete_structured(prompt=mapping.PROMPT, data=json.dumps({'conversation': convo, 'situations': situations}, ensure_ascii=False), decision_type=mapping.contract(c), schema_name='message_mapping')
-            verify_model(q, model)
-            remapped = q.decision.model_dump()['mappings']
-            remap_valid = mapping.validate(c, remapped)
-        except (ProviderError, ValueError, TypeError, KeyError) as exc:
-            remapped, remap_valid = None, False
-            row['latest_mapping']['remap_error'] = type(exc).__name__
-        adopted = bool(remap_valid and remapped is not None
-                       and mapped_situation_ids(assignments(remapped)) > first_sids)
-        row['latest_mapping']['remap_attempted'] = True
-        row['latest_mapping']['remap_adopted'] = adopted
-        if adopted:
-            row['latest_mapping']['first_mappings'] = mapped
-            mapped = remapped
-            row['unmapped_latest_ids'] = [m['message_id'] for m in mapped if not m['situation_ids']]
-            per = assignments(mapped)
-            unmapped_situations = [sid for sid, ids in per.items() if not ids]
     units = []
     for s in situations:
-        ids = per[s['id']]
-        if not ids:
-            # Deterministic vacuous-situation handling (Echo production
-            # incident 2026-12-25: 56 of 235 attempts across 5 chats failed
-            # as unresolved and retried on the fixed 300 s cadence purely
-            # through this branch). The mapping contract explicitly permits
-            # an empty situation_ids list ("Use an empty list when no
-            # supplied situation can be linked to that message. Do not force
-            # a link."), so a discovered situation the mapper links to NO
-            # latest message is a valid, self-consistent output — not a
-            # technical failure. Nothing downstream consumes such a
-            # situation (units drive every later stage and every harm
-            # requires mapped-latest evidence), so dropping it is exactly
-            # equivalent to the model never having listed it: the same clean
-            # no-alert the runtime already produces when discovery returns
-            # zero situations. The mapping itself stays fully validated —
-            # every latest message must still appear exactly once and every
-            # situation ref must belong to the catalog — and no message is
-            # ever discarded (an unlinked message is the model's semantic
-            # judgment, recorded in unmapped_latest_ids as before).
-            continue
+        ids = [m['message_id'] for m in mapped if s['id'] in m['situation_ids']]
         uid = cid + '/' + s['id']
+        if not ids:
+            issues.append(uid + ': no mapped latest messages')
+            codes.append('situation_without_latest_mapping')
+            continue
         units.append({'id': uid, 'case_id': cid, 'conversation': convo, 'situation': s, 'mapped_latest_ids': ids, 'cohort': 'synthetic_sanity', 'reference_events': []})
-    row['unmapped_situation_ids'] = unmapped_situations
     if not units:
         return finish()
     group = {'case_id': cid, 'conversation': convo, 'situations': [{'id': u['id'], 'description': u['situation']['description'], 'mapped_latest_ids': u['mapped_latest_ids']} for u in units]}
@@ -604,7 +548,7 @@ def echo_output(positive, reason, evidence, message):
 
 async def compose(provider, model, row):
     result = {'case_id': row['case_id'], 'rep': row.get('rep', 1), 'policy_decision': row['decision'], 'issues': row.get('issues', []),
-              'issue_codes': list(row.get('issue_codes') or []), 'unmapped_situation_ids': list(row.get('unmapped_situation_ids') or []),
+              'issue_codes': list(row.get('issue_codes') or []),
               'mapping_diagnostics': {k: row[k]['diagnostics'] for k in ('latest_mapping', 'previous_mapping') if k in row and isinstance(row[k], dict) and 'diagnostics' in row[k]}}
     if row['decision'] == 'no_alert' and (not row.get('issues')):
         return {**result, 'status': 'ready', 'output': echo_output(False, 'No focal harm met the frozen alert policy.', [], None), 'calls': 0}
@@ -658,21 +602,17 @@ class CognitiveRun:
     calls_by_stage: dict[str, int] = field(default_factory=dict)
     effective_models: tuple[str, ...] = ()
     failure_code: str | None = None
+    # Explicit opt-in: contains sensitive original focal conversations and stage outputs.
+    trace: dict | None = field(default=None, repr=False)
     # Structured, actionable failure taxonomy (dimensions only — never
     # content): every validation rule that failed, in occurrence order
     # (e.g. 'latest_mapping_invalid', 'understanding_invalid:identity').
-    # ``failure_code`` stays the single most actionable code — the first
-    # rule — instead of the generic status string.
+    # ``failure_code`` specializes generic unresolved outcomes; established
+    # status values (e.g. partial_alert) remain intact.
     failure_codes: tuple[str, ...] = ()
     # Structural counts for the failed validation rules (missing /
     # duplicated / invalid mapping refs, window sizes) — never content.
     failure_details: dict = field(default_factory=dict, repr=False)
-    # Discovered situations the mapper linked to no latest message —
-    # deterministically dropped (vacuous), never a failure. Situation ids
-    # are request-local (S1..Sn).
-    unmapped_situation_ids: tuple[str, ...] = ()
-    # Explicit opt-in: contains sensitive original focal conversations and stage outputs.
-    trace: dict | None = field(default=None, repr=False)
 
 
 class _Meter:
@@ -769,9 +709,11 @@ class CognitiveAnalyzer:
 
         def finish(status, decision, output=None, failure=None, codes=None, details=None):
             issue_codes = tuple(codes if codes is not None else (drafted or {}).get("issue_codes") or ())
+            if failure and status == "unresolved" and not issue_codes:
+                issue_codes = (failure,)
             failure_details = dict(details if details is not None else (drafted or {}).get("mapping_diagnostics") or {})
             if isinstance(row, dict):
-                failure_details.setdefault("unmapped_situation_count", len(row.get("unmapped_situation_ids") or []))
+                failure_details.setdefault("unmapped_situation_count", (row.get("issue_codes") or []).count("situation_without_latest_mapping"))
             if isinstance(convo, dict):
                 failure_details.setdefault("window", {"previous_messages": len(convo["previous_messages"]),
                                                       "latest_messages": len(convo["latest_messages"])})
@@ -782,7 +724,6 @@ class CognitiveAnalyzer:
                 failure_code=failure,
                 failure_codes=issue_codes,
                 failure_details=failure_details,
-                unmapped_situation_ids=tuple(row.get("unmapped_situation_ids") or ()) if isinstance(row, dict) else (),
                 trace={"cognitive":row,"draft":drafted} if include_trace else None)
         try:
             convo = _validate_input(serialized)
@@ -797,16 +738,11 @@ class CognitiveAnalyzer:
                 drafted = await compose(meter,self.model,row)
                 decision = row["decision"]
                 if drafted["status"] != "ready":
-                    # Specific, actionable failure code: the first failed
-                    # validation rule when one exists (e.g.
-                    # 'latest_mapping_invalid'), the recorded exception
-                    # otherwise; the generic status string only when no rule
-                    # fired. 'partial_alert' / 'invalid_draft' stay as-is —
-                    # they are already specific and semantically loaded.
+                    # Keep established status semantics; only replace the
+                    # generic unresolved failure with an actionable rule.
                     specific = drafted.get("issue_codes") or []
-                    failure = (drafted.get("error")
-                               or (specific[0] if specific else None)
-                               or drafted["status"])
+                    failure = (specific[0] if drafted["status"] == "unresolved" and specific
+                               else drafted.get("error") or drafted["status"])
                     return finish(drafted["status"],decision,failure=failure)
                 output=EchoDecision.model_validate(drafted["output"])
                 known={m["id"] for m in convo["previous_messages"]+convo["latest_messages"]}

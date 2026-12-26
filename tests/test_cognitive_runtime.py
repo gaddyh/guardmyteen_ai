@@ -28,7 +28,7 @@ def snapshot():
 
 class FakeProvider:
     def __init__(self, *, severity="high", likelihood="evident", fail=None, draft="כדאי לשוחח ברוגע ולוודא שהיא מרגישה בטוחה.", harms=None,
-                 situations=None, mappings=None, remap_mappings=None, remap_fail=False):
+                 situations=None, mappings=None):
         self.severity=severity
         self.likelihood=likelihood
         self.fail=fail
@@ -36,9 +36,6 @@ class FakeProvider:
         self.harms=harms
         self.situations=situations
         self.mappings=mappings
-        self.remap_mappings=remap_mappings
-        self.remap_fail=remap_fail
-        self.mapping_calls=0
         self.calls=[]
     async def complete_structured(self, *, prompt, data, decision_type, schema_name):
         self.calls.append((schema_name,json.loads(data)))
@@ -48,19 +45,8 @@ class FakeProvider:
             result={"situations":self.situations if self.situations is not None
                     else [{"id":"S1","description":"Synthetic focal event"}]}
         elif schema_name=="message_mapping":
-            self.mapping_calls+=1
-            if self.mapping_calls>1:
-                if self.remap_fail:
-                    raise ProviderError("Mock remap failure")
-                if self.remap_mappings is not None:
-                    result={"mappings":self.remap_mappings}
-                elif self.mappings is not None:
-                    result={"mappings":self.mappings}
-                else:
-                    result={"mappings":[{"message_id":"M2","situation_ids":["S1"]}]}
-            else:
-                result={"mappings":self.mappings if self.mappings is not None
-                        else [{"message_id":"M2","situation_ids":["S1"]}]}
+            result={"mappings":self.mappings if self.mappings is not None
+                    else [{"message_id":"M2","situation_ids":["S1"]}]}
         elif schema_name=="previous_mapping":
             result={"mappings":[{"message_id":"M1","situation_ids":["batch/S1"]}]}
         elif schema_name=="dual_identity":
@@ -193,129 +179,42 @@ class CognitiveRuntimeTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(r.status,"unresolved")
         self.assertEqual(r.policy_decision,"unresolved")
 
-    async def test_unmapped_situation_is_vacuous_not_fatal(self):
-        """Echo production incident 2026-12-25 (54 of 56 failures): a
-        VALID mapping that links the latest message to NO discovered
-        situation (explicitly permitted: "Use an empty list when no
-        supplied situation can be linked to that message. Do not force
-        a link.") previously appended a fatal 'no mapped latest
-        messages' issue — the whole batch failed as unresolved and
-        the worker retried on the fixed 300 s cadence until the model
-        happened to return zero situations. The deterministic fix: a
-        situation with no mapped latest message is vacuous (nothing
-        downstream consumes it) — the run completes as the same clean
-        no-alert a zero-situation discovery already produces."""
+    async def test_unmapped_situation_remains_unresolved_with_specific_code(self):
+        """Telemetry only: do not drop a discovered situation or remap it."""
         p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}])
         r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
-        self.assertEqual(r.status,"ready")
-        self.assertEqual(r.policy_decision,"no_alert")
-        self.assertFalse(r.output.parent_should_know)
-        self.assertIsNone(r.output.parent_message)
-        self.assertEqual(r.unmapped_situation_ids,("S1",))
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.policy_decision,"unresolved")
+        self.assertIsNone(r.output)
+        self.assertEqual(r.failure_code,"situation_without_latest_mapping")
+        self.assertEqual(r.failure_codes,("situation_without_latest_mapping",))
         self.assertEqual(r.failure_details["unmapped_situation_count"],1)
         self.assertEqual(r.failure_details["window"],{"previous_messages":1,"latest_messages":1})
-        self.assertNotIn("cognitive_parent_draft",r.calls_by_stage)
-        # The bounded remap fires (one fresh mapping draw) and, agreeing
-        # with the first draw, is not adopted — the vacuous situation is
-        # accepted after exactly one targeted second chance, never a loop.
-        self.assertEqual([s for s,_ in p.calls],["situation_discovery","message_mapping","message_mapping"])
-        self.assertTrue(r.trace["cognitive"]["latest_mapping"]["remap_attempted"])
-        self.assertFalse(r.trace["cognitive"]["latest_mapping"]["remap_adopted"])
-        self.assertEqual(r.trace["cognitive"]["unmapped_situation_ids"],["S1"])
+        self.assertEqual([s for s,_ in p.calls],["situation_discovery","message_mapping"])
         self.assertEqual(r.trace["cognitive"]["unmapped_latest_ids"],["M2"])
-        self.assertEqual(r.trace["cognitive"]["issues"],[])
 
-    async def test_remap_recovers_unmapped_harmful_situation(self):
-        """False-negative guard: a structurally valid empty mapping does
-        not prove the discovered situation is irrelevant. When the first
-        mapping draw leaves a situation unmapped, ONE bounded remap (the
-        same mapping stage, fresh draw) gets the chance to link it — and
-        an adopted remap (strict superset only) restores the full alert
-        path that the previous all-or-nothing failure used to retry
-        for. The alert is delivered, never silently dropped."""
-        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}],
-                       remap_mappings=[{"message_id":"M2","situation_ids":["S1"]}])
+    async def test_partial_unmapped_situation_preserves_partial_alert(self):
+        p=FakeProvider(situations=[{"id":"S1","description":"Synthetic focal event"},
+                                   {"id":"S2","description":"Unmapped situation"}],
+                       mappings=[{"message_id":"M2","situation_ids":["S1"]}])
         r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
-        self.assertEqual(r.status,"ready")
+        self.assertEqual(r.status,"partial_alert")
         self.assertEqual(r.policy_decision,"alert")
-        self.assertTrue(r.output.parent_should_know)
-        self.assertEqual(r.output.evidence_message_ids,["M2"])
-        self.assertEqual(r.unmapped_situation_ids,())
-        self.assertTrue(r.trace["cognitive"]["latest_mapping"]["remap_attempted"])
-        self.assertTrue(r.trace["cognitive"]["latest_mapping"]["remap_adopted"])
-        self.assertEqual(r.trace["cognitive"]["latest_mapping"]["first_mappings"],
-                         [{"message_id":"M2","situation_ids":[]}])
+        self.assertIsNone(r.output)
+        self.assertEqual(r.failure_code,"partial_alert")
+        self.assertEqual(r.failure_codes,("situation_without_latest_mapping",))
+        self.assertEqual(r.calls_by_stage["message_mapping"],1)
         self.assertEqual([u["unit"]["id"] for u in r.trace["cognitive"]["units"]],["batch/S1"])
 
-    async def test_remap_not_adopted_when_not_a_superset(self):
-        """A remap that maps the same or fewer situations is never
-        adopted — it can only ADD analyzed situations, never remove or
-        weaken the first mapping."""
-        p=FakeProvider(situations=[{"id":"S1","description":"Synthetic focal event"},
-                                   {"id":"S2","description":"Unrelated discovered situation"}],
-                       mappings=[{"message_id":"M2","situation_ids":["S1"]}],
-                       remap_mappings=[{"message_id":"M2","situation_ids":["S1"]}])
-        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
-        self.assertEqual(r.status,"ready")
-        self.assertEqual(r.policy_decision,"alert")
-        self.assertTrue(r.output.parent_should_know)
-        self.assertTrue(r.trace["cognitive"]["latest_mapping"]["remap_attempted"])
-        self.assertFalse(r.trace["cognitive"]["latest_mapping"]["remap_adopted"])
-        self.assertEqual(r.unmapped_situation_ids,("S2",))
-
-    async def test_remap_invalid_or_failing_keeps_first_mapping(self):
-        """A remap that is structurally invalid (or whose call fails)
-        never degrades the batch: the first valid mapping stands and its
-        vacuous situations are accepted — bounded, no retry loop."""
-        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}],
-                       remap_mappings=[])
+    async def test_no_discovered_situations_remains_clean_no_alert(self):
+        p=FakeProvider(situations=[])
         r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot())
         self.assertEqual(r.status,"ready")
         self.assertEqual(r.policy_decision,"no_alert")
-        self.assertEqual(r.unmapped_situation_ids,("S1",))
-        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}],remap_fail=True)
-        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
-        self.assertEqual(r.status,"ready")
-        self.assertEqual(r.policy_decision,"no_alert")
-        self.assertEqual(r.unmapped_situation_ids,("S1",))
-        self.assertEqual(r.trace["cognitive"]["latest_mapping"]["remap_error"],"ProviderError")
-
-    async def test_partial_unmapped_situation_still_alerts(self):
-        """The remaining 2 of 56 production failures: some situations
-        mapped, one unmapped. The mapped situation's harms still drive
-        the decision — the batch is no longer poisoned by the vacuous
-        one (previously the full pipeline ran and still finished
-        unresolved). No alert signal is lost: an alerting situation
-        always has mapped latest evidence."""
-        p=FakeProvider(situations=[{"id":"S1","description":"Synthetic focal event"},
-                                   {"id":"S2","description":"Unrelated discovered situation"}],
-                       mappings=[{"message_id":"M2","situation_ids":["S1"]}])
-        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
-        self.assertEqual(r.status,"ready")
-        self.assertEqual(r.policy_decision,"alert")
-        self.assertTrue(r.output.parent_should_know)
-        self.assertEqual(r.output.evidence_message_ids,["M2"])
-        self.assertEqual(r.unmapped_situation_ids,("S2",))
-        self.assertTrue(r.trace["cognitive"]["latest_mapping"]["remap_attempted"])
-        # Only the mapped situation is staged and assessed.
-        self.assertEqual([u["unit"]["id"] for u in r.trace["cognitive"]["units"]],["batch/S1"])
-        self.assertEqual(r.trace["cognitive"]["previous_mapping"]["mappings"],
-                         [{"message_id":"M1","situation_ids":["batch/S1"]}])
-
-    async def test_group_chat_unmapped_situation_is_vacuous(self):
-        """Group-chat shape of the same production root cause (4 of the
-        5 affected chats were group chats)."""
-        group=json.dumps({"context":{"chat_type":"group","monitored_child_name":"Noa",
-                                     "chat_name":"קבוצת הכיתה","local_datetime":"2026-12-25T18:00:00"},
-                          "previous_messages":[{"id":"M1","date":"2026-12-25","time":"17:50","sender":"P1","text":"Earlier context"}],
-                          "latest_messages":[{"id":"M2","date":"2026-12-25","time":"18:00","sender":"P3","text":"Synthetic latest"}]})
-        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}])
-        r=await CognitiveAnalyzer(p,model="mock").analyze(group)
-        self.assertEqual(r.status,"ready")
-        self.assertEqual(r.policy_decision,"no_alert")
         self.assertFalse(r.output.parent_should_know)
-        self.assertEqual(r.unmapped_situation_ids,("S1",))
-        self.assertEqual(r.failure_details["window"],{"previous_messages":1,"latest_messages":1})
+        self.assertIsNone(r.failure_code)
+        self.assertEqual(r.failure_codes,())
+        self.assertEqual([s for s,_ in p.calls],["situation_discovery"])
 
     async def test_invalid_latest_mapping_reports_specific_code_and_counts(self):
         """A genuinely invalid mapping (a message row missing) stays a
