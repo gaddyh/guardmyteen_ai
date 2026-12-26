@@ -27,21 +27,26 @@ def snapshot():
 
 
 class FakeProvider:
-    def __init__(self, *, severity="high", likelihood="evident", fail=None, draft="כדאי לשוחח ברוגע ולוודא שהיא מרגישה בטוחה.", harms=None):
+    def __init__(self, *, severity="high", likelihood="evident", fail=None, draft="כדאי לשוחח ברוגע ולוודא שהיא מרגישה בטוחה.", harms=None,
+                 situations=None, mappings=None):
         self.severity=severity
         self.likelihood=likelihood
         self.fail=fail
         self.draft=draft
         self.harms=harms
+        self.situations=situations
+        self.mappings=mappings
         self.calls=[]
     async def complete_structured(self, *, prompt, data, decision_type, schema_name):
         self.calls.append((schema_name,json.loads(data)))
         if self.fail==schema_name:
             raise ProviderError("Mock failure")
         if schema_name=="situation_discovery":
-            result={"situations":[{"id":"S1","description":"Synthetic focal event"}]}
+            result={"situations":self.situations if self.situations is not None
+                    else [{"id":"S1","description":"Synthetic focal event"}]}
         elif schema_name=="message_mapping":
-            result={"mappings":[{"message_id":"M2","situation_ids":["S1"]}]}
+            result={"mappings":self.mappings if self.mappings is not None
+                    else [{"message_id":"M2","situation_ids":["S1"]}]}
         elif schema_name=="previous_mapping":
             result={"mappings":[{"message_id":"M1","situation_ids":["batch/S1"]}]}
         elif schema_name=="dual_identity":
@@ -173,6 +178,86 @@ class CognitiveRuntimeTests(unittest.IsolatedAsyncioTestCase):
         r=await CognitiveAnalyzer(FakeProvider(harms=harms),model="mock").analyze(snapshot())
         self.assertEqual(r.status,"unresolved")
         self.assertEqual(r.policy_decision,"unresolved")
+
+    async def test_unmapped_situation_remains_unresolved_with_specific_code(self):
+        """Telemetry only: do not drop a discovered situation or remap it."""
+        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":[]}])
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.policy_decision,"unresolved")
+        self.assertIsNone(r.output)
+        self.assertEqual(r.failure_code,"situation_without_latest_mapping")
+        self.assertEqual(r.failure_codes,("situation_without_latest_mapping",))
+        self.assertEqual(r.failure_details["unmapped_situation_count"],1)
+        self.assertEqual(r.failure_details["window"],{"previous_messages":1,"latest_messages":1})
+        self.assertEqual([s for s,_ in p.calls],["situation_discovery","message_mapping"])
+        self.assertEqual(r.trace["cognitive"]["unmapped_latest_ids"],["M2"])
+
+    async def test_partial_unmapped_situation_preserves_partial_alert(self):
+        p=FakeProvider(situations=[{"id":"S1","description":"Synthetic focal event"},
+                                   {"id":"S2","description":"Unmapped situation"}],
+                       mappings=[{"message_id":"M2","situation_ids":["S1"]}])
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot(),include_trace=True)
+        self.assertEqual(r.status,"partial_alert")
+        self.assertEqual(r.policy_decision,"alert")
+        self.assertIsNone(r.output)
+        self.assertEqual(r.failure_code,"partial_alert")
+        self.assertEqual(r.failure_codes,("situation_without_latest_mapping",))
+        self.assertEqual(r.calls_by_stage["message_mapping"],1)
+        self.assertEqual([u["unit"]["id"] for u in r.trace["cognitive"]["units"]],["batch/S1"])
+
+    async def test_no_discovered_situations_remains_clean_no_alert(self):
+        p=FakeProvider(situations=[])
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"ready")
+        self.assertEqual(r.policy_decision,"no_alert")
+        self.assertFalse(r.output.parent_should_know)
+        self.assertIsNone(r.failure_code)
+        self.assertEqual(r.failure_codes,())
+        self.assertEqual([s for s,_ in p.calls],["situation_discovery"])
+
+    async def test_invalid_latest_mapping_reports_specific_code_and_counts(self):
+        """A genuinely invalid mapping (a message row missing) stays a
+        technical failure — but with a structured, actionable failure
+        code and missing/duplicate counts instead of the generic
+        'unresolved' (all 56 production failures reported the generic
+        code; the validation rule was unobservable)."""
+        p=FakeProvider(mappings=[])
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.policy_decision,"unresolved")
+        self.assertEqual(r.failure_code,"latest_mapping_invalid")
+        self.assertEqual(r.failure_codes,("latest_mapping_invalid",))
+        self.assertEqual(r.failure_details["latest_mapping"],
+                         {"expected_messages":1,"rows":0,"missing_messages":1,
+                          "duplicated_messages":0,"invalid_situation_refs":0})
+        self.assertEqual(r.failure_details["window"],{"previous_messages":1,"latest_messages":1})
+
+    async def test_duplicate_mapping_rows_report_duplicated_count(self):
+        p=FakeProvider(mappings=[{"message_id":"M2","situation_ids":["S1"]},
+                                 {"message_id":"M2","situation_ids":["S1"]}])
+        r=await CognitiveAnalyzer(p,model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"unresolved")
+        self.assertEqual(r.failure_code,"latest_mapping_invalid")
+        self.assertEqual(r.failure_details["latest_mapping"]["duplicated_messages"],1)
+        self.assertEqual(r.failure_details["latest_mapping"]["missing_messages"],0)
+
+    async def test_understanding_failure_reports_stage_specific_code(self):
+        """The invalid-understanding failure shape (2 historical
+        failures) carries the failed stage in the code."""
+        class InvalidIdentity(FakeProvider):
+            async def complete_structured(self,*,prompt,data,decision_type,schema_name):
+                if schema_name=="dual_identity":
+                    result={"conversation_role":["recipient"],"event_role":["target"],
+                            "conversation_reason":"Mock","event_reason":"Mock",
+                            "conversation_evidence_message_ids":[],"event_evidence_message_ids":["M2"]}
+                    return Completion(decision_type.model_validate(result),"mock",2,3)
+                return await super().complete_structured(prompt=prompt,data=data,
+                                                          decision_type=decision_type,schema_name=schema_name)
+        r=await CognitiveAnalyzer(InvalidIdentity(),model="mock").analyze(snapshot())
+        self.assertEqual(r.status,"unresolved")
+        self.assertIn("understanding_invalid:identity",r.failure_codes)
+        self.assertEqual(r.failure_code,"understanding_invalid:identity")
 
 
 if __name__=="__main__":

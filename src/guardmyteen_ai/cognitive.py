@@ -93,6 +93,25 @@ def previous_validate(group, rows):
     allowed = {s['id'] for s in group['situations']}
     return set(ids) == expected and len(ids) == len(set(ids)) and all((len(set(r['situation_ids'])) == len(r['situation_ids']) and set(r['situation_ids']) <= allowed for r in rows))
 
+def mapping_diagnostics(expected_ids, rows, allowed):
+    """Structural counts for an invalid mapping output (never content).
+
+    Recomputes what the frozen validators check, as counts: message rows
+    versus the expected ids (missing / duplicated), and situation refs
+    outside the supplied catalog. Message ids are request-local (M1..Mn).
+    """
+    seen = set()
+    duplicated = 0
+    for row in rows:
+        mid = row['message_id']
+        if mid in seen:
+            duplicated += 1
+        seen.add(mid)
+    invalid_refs = sum((1 for row in rows for sid in row['situation_ids'] if sid not in allowed))
+    return {'expected_messages': len(set(expected_ids)), 'rows': len(rows),
+            'missing_messages': len(set(expected_ids) - seen), 'duplicated_messages': duplicated,
+            'invalid_situation_refs': invalid_refs}
+
 def previous_fully_isolate(unit, mapping):
     keep = {r['message_id'] for r in mapping if unit['id'] in r['situation_ids']}
     convo = unit['conversation']
@@ -360,8 +379,9 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
     convo = case['conversation']
     snap = json.dumps(convo, ensure_ascii=False)
     cid = case['case_id']
-    row = {'case_id': cid, 'rep': rep, 'expected': case['expected'], 'issues': [], 'units': [], 'outcomes': []}
+    row = {'case_id': cid, 'rep': rep, 'expected': case['expected'], 'issues': [], 'issue_codes': [], 'units': [], 'outcomes': []}
     issues, outcomes = (row['issues'], row['outcomes'])
+    codes = row['issue_codes']
 
     def finish():
         row['decision'] = aggregate(outcomes, issues)
@@ -374,6 +394,7 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
         row['discovery'] = {'situations': situations, 'valid': ok, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
         if not ok:
             issues.append('invalid discovery')
+            codes.append('discovery_invalid')
             return finish()
         if not situations:
             row['unmapped_latest_ids'] = [m['id'] for m in convo['latest_messages']]
@@ -386,17 +407,22 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
         row['latest_mapping'] = {'mappings': mapped, 'valid': ok, 'model': q.model, 'input_tokens': q.input_tokens, 'output_tokens': q.output_tokens}
         if not ok:
             issues.append('invalid latest mapping')
+            codes.append('latest_mapping_invalid')
+            row['latest_mapping']['diagnostics'] = mapping_diagnostics(mapping.message_ids(c), mapped, {s['id'] for s in situations})
             return finish()
     except (ProviderError, ValueError, TypeError, KeyError) as exc:
         issues.append('discovery/latest mapping: ' + type(exc).__name__)
+        codes.append('discovery_or_mapping_error:' + type(exc).__name__)
         return finish()
     row['unmapped_latest_ids'] = [m['message_id'] for m in mapped if not m['situation_ids']]
+
     units = []
     for s in situations:
         ids = [m['message_id'] for m in mapped if s['id'] in m['situation_ids']]
         uid = cid + '/' + s['id']
         if not ids:
             issues.append(uid + ': no mapped latest messages')
+            codes.append('situation_without_latest_mapping')
             continue
         units.append({'id': uid, 'case_id': cid, 'conversation': convo, 'situation': s, 'mapped_latest_ids': ids, 'cohort': 'synthetic_sanity', 'reference_events': []})
     if not units:
@@ -406,6 +432,8 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
     row['previous_mapping'] = pm
     if not pm.get('valid'):
         issues.append('invalid previous mapping')
+        codes.append('previous_mapping_invalid')
+        row['previous_mapping']['diagnostics'] = mapping_diagnostics([m['id'] for m in convo['previous_messages']], pm.get('mappings') or [], {u['id'] for u in units})
         return finish()
     for unit in units:
         unit = previous.fully_isolate(isolation.isolate(unit), pm['mappings'])
@@ -416,11 +444,13 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
         report['understanding'] = up
         if not all((up[k].get('valid') for k in understanding.STAGES)):
             issues.append(uid + ': invalid understanding')
+            codes.extend('understanding_invalid:' + k for k in understanding.STAGES if not up[k].get('valid'))
             continue
         identified = await identification.assess(provider, model, unit, up)
         report['identification'] = identified
         if not identified.get('valid'):
             issues.append(uid + ': invalid harm identification')
+            codes.append('harm_identification_invalid')
             continue
         for h in identified['harms']:
             data = {**base.data_for(unit, up), 'focal_harm': {'harm_id': h['id'], 'description': h['description'], 'evidence_message_ids': h['evidence_message_ids']}}
@@ -428,6 +458,7 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
             verdict = policy(base.value(sev), base.value(lik))
             if verdict == 'unresolved':
                 issues.append(uid + '/' + h['id'] + ': invalid harm assessment')
+                codes.append('harm_assessment_invalid')
             report['harms'].append({'harm': h, 'severity': sev, 'likelihood': lik, 'policy': verdict})
             outcomes.append(verdict)
     return finish()
@@ -516,7 +547,9 @@ def echo_output(positive, reason, evidence, message):
     return U_OUTPUT.model_validate({'parent_should_know': positive, 'reason': reason, 'evidence_message_ids': evidence, 'parent_message': message, 'notification_type': 'security' if positive else None}).model_dump()
 
 async def compose(provider, model, row):
-    result = {'case_id': row['case_id'], 'rep': row.get('rep', 1), 'policy_decision': row['decision'], 'issues': row.get('issues', [])}
+    result = {'case_id': row['case_id'], 'rep': row.get('rep', 1), 'policy_decision': row['decision'], 'issues': row.get('issues', []),
+              'issue_codes': list(row.get('issue_codes') or []),
+              'mapping_diagnostics': {k: row[k]['diagnostics'] for k in ('latest_mapping', 'previous_mapping') if k in row and isinstance(row[k], dict) and 'diagnostics' in row[k]}}
     if row['decision'] == 'no_alert' and (not row.get('issues')):
         return {**result, 'status': 'ready', 'output': echo_output(False, 'No focal harm met the frozen alert policy.', [], None), 'calls': 0}
     if row['decision'] != 'alert':
@@ -526,7 +559,7 @@ async def compose(provider, model, row):
     try:
         payload, evidence, reason = alert_payload(row)
     except (ValueError, KeyError, TypeError) as exc:
-        return {**result, 'status': 'unresolved', 'output': None, 'calls': 0, 'error': type(exc).__name__}
+        return {**result, 'status': 'unresolved', 'output': None, 'calls': 0, 'error': type(exc).__name__, 'issue_codes': [*result['issue_codes'], 'alert_payload_invalid']}
     try:
         q = await provider.complete_structured(prompt=DRAFT_PROMPT, data=json.dumps(payload, ensure_ascii=False), decision_type=ParentDraft, schema_name='cognitive_parent_draft')
         verify_model(q, model)
@@ -571,6 +604,15 @@ class CognitiveRun:
     failure_code: str | None = None
     # Explicit opt-in: contains sensitive original focal conversations and stage outputs.
     trace: dict | None = field(default=None, repr=False)
+    # Structured, actionable failure taxonomy (dimensions only — never
+    # content): every validation rule that failed, in occurrence order
+    # (e.g. 'latest_mapping_invalid', 'understanding_invalid:identity').
+    # ``failure_code`` specializes generic unresolved outcomes; established
+    # status values (e.g. partial_alert) remain intact.
+    failure_codes: tuple[str, ...] = ()
+    # Structural counts for the failed validation rules (missing /
+    # duplicated / invalid mapping refs, window sizes) — never content.
+    failure_details: dict = field(default_factory=dict, repr=False)
 
 
 class _Meter:
@@ -663,13 +705,25 @@ class CognitiveAnalyzer:
         meter = _Meter(self.provider, self.max_calls, self.semaphore)
         row = None
         drafted = None
+        convo = None
 
-        def finish(status, decision, output=None, failure=None):
+        def finish(status, decision, output=None, failure=None, codes=None, details=None):
+            issue_codes = tuple(codes if codes is not None else (drafted or {}).get("issue_codes") or ())
+            if failure and status == "unresolved" and not issue_codes:
+                issue_codes = (failure,)
+            failure_details = dict(details if details is not None else (drafted or {}).get("mapping_diagnostics") or {})
+            if isinstance(row, dict):
+                failure_details.setdefault("unmapped_situation_count", (row.get("issue_codes") or []).count("situation_without_latest_mapping"))
+            if isinstance(convo, dict):
+                failure_details.setdefault("window", {"previous_messages": len(convo["previous_messages"]),
+                                                      "latest_messages": len(convo["latest_messages"])})
             return CognitiveRun(status=status, policy_decision=decision, output=output,
                 model=self.model, latency_ms=(time.monotonic()-started)*1000,
                 input_tokens=_token_total(meter.inputs), output_tokens=_token_total(meter.outputs),
                 calls_by_stage=dict(meter.calls), effective_models=tuple(sorted(meter.models)),
                 failure_code=failure,
+                failure_codes=issue_codes,
+                failure_details=failure_details,
                 trace={"cognitive":row,"draft":drafted} if include_trace else None)
         try:
             convo = _validate_input(serialized)
@@ -684,7 +738,12 @@ class CognitiveAnalyzer:
                 drafted = await compose(meter,self.model,row)
                 decision = row["decision"]
                 if drafted["status"] != "ready":
-                    return finish(drafted["status"],decision,failure=drafted.get("error") or drafted["status"])
+                    # Keep established status semantics; only replace the
+                    # generic unresolved failure with an actionable rule.
+                    specific = drafted.get("issue_codes") or []
+                    failure = (specific[0] if drafted["status"] == "unresolved" and specific
+                               else drafted.get("error") or drafted["status"])
+                    return finish(drafted["status"],decision,failure=failure)
                 output=EchoDecision.model_validate(drafted["output"])
                 known={m["id"] for m in convo["previous_messages"]+convo["latest_messages"]}
                 latest={m["id"] for m in convo["latest_messages"]}
