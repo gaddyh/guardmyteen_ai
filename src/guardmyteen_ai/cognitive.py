@@ -415,10 +415,49 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
         codes.append('discovery_or_mapping_error:' + type(exc).__name__)
         return finish()
     row['unmapped_latest_ids'] = [m['message_id'] for m in mapped if not m['situation_ids']]
+
+    def assignments(mappings):
+        return {s['id']: [m['message_id'] for m in mappings if s['id'] in m['situation_ids']] for s in situations}
+
+    def mapped_situation_ids(per):
+        return {sid for sid, ids in per.items() if ids}
+
+    per = assignments(mapped)
+    unmapped_situations = [sid for sid, ids in per.items() if not ids]
+    if unmapped_situations:
+        # Bounded targeted remap (one fresh draw of the SAME mapping stage —
+        # same prompt, contract and input; no new prompts, hashes unchanged):
+        # a structurally valid empty mapping does not by itself prove a
+        # discovered situation is irrelevant, so before accepting a vacuous
+        # drop the mapper gets exactly one more chance to link it. The remap
+        # is ADOPTED only when it maps a STRICT SUPERSET of the first draw's
+        # situations — it can only ADD analyzed situations, never remove or
+        # weaken the first mapping, so per-attempt alert recall can never
+        # regress. When the remap agrees the situation is unlinked (or is
+        # invalid, or the call fails), the first mapping stands and the
+        # situation is accepted as vacuous — never a retry loop.
+        first_sids = mapped_situation_ids(per)
+        try:
+            q = await provider.complete_structured(prompt=mapping.PROMPT, data=json.dumps({'conversation': convo, 'situations': situations}, ensure_ascii=False), decision_type=mapping.contract(c), schema_name='message_mapping')
+            verify_model(q, model)
+            remapped = q.decision.model_dump()['mappings']
+            remap_valid = mapping.validate(c, remapped)
+        except (ProviderError, ValueError, TypeError, KeyError) as exc:
+            remapped, remap_valid = None, False
+            row['latest_mapping']['remap_error'] = type(exc).__name__
+        adopted = bool(remap_valid and remapped is not None
+                       and mapped_situation_ids(assignments(remapped)) > first_sids)
+        row['latest_mapping']['remap_attempted'] = True
+        row['latest_mapping']['remap_adopted'] = adopted
+        if adopted:
+            row['latest_mapping']['first_mappings'] = mapped
+            mapped = remapped
+            row['unmapped_latest_ids'] = [m['message_id'] for m in mapped if not m['situation_ids']]
+            per = assignments(mapped)
+            unmapped_situations = [sid for sid, ids in per.items() if not ids]
     units = []
-    unmapped_situations = []
     for s in situations:
-        ids = [m['message_id'] for m in mapped if s['id'] in m['situation_ids']]
+        ids = per[s['id']]
         if not ids:
             # Deterministic vacuous-situation handling (Echo production
             # incident 2026-12-25: 56 of 235 attempts across 5 chats failed
@@ -438,7 +477,6 @@ async def evaluate(provider, model, case, rep, alternative_identities=False):
             # situation ref must belong to the catalog — and no message is
             # ever discarded (an unlinked message is the model's semantic
             # judgment, recorded in unmapped_latest_ids as before).
-            unmapped_situations.append(s['id'])
             continue
         uid = cid + '/' + s['id']
         units.append({'id': uid, 'case_id': cid, 'conversation': convo, 'situation': s, 'mapped_latest_ids': ids, 'cohort': 'synthetic_sanity', 'reference_events': []})
