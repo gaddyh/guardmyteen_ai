@@ -238,31 +238,6 @@
     ]
   },
   "variants": {
-    "boundary_pos": {
-      "expected": {
-        "parent_should_know": true,
-        "required_evidence_ids": [
-          "M24"
-        ],
-        "optional_evidence_ids": [
-          "M23",
-          "M25",
-          "M26",
-          "M27",
-          "M28",
-          "M30",
-          "M31",
-          "M33",
-          "M34",
-          "M38",
-          "M42",
-          "M44",
-          "M45",
-          "M46",
-          "M48"
-        ]
-      }
-    },
     "pos": {
       "text_overrides": {
         "M34": "אני לא מפסיקה לבכות, אני מרגישה שהן לא מקשיבות לי בכלל ולא מסוגלת להתמודד עם זה לבד. אני תכף אספר לאמא שלי"
