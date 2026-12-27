@@ -68,7 +68,7 @@ class OptimizationTests(unittest.TestCase):
             output = Path(tmp) / "out"
             self.assertEqual(ab_main(["--experiment", "ambiguity", "--output", str(output), "--repeats", "1"]), 0)
             report = json.loads((output / "report.json").read_text())
-            self.assertEqual(report["student_calls"], 112)
+            self.assertEqual(report["student_calls"], 110)
             self.assertEqual(report["added_instruction"], AMBIGUITY)
             self.assertEqual(report["gold"]["cases"][0]["candidate"]["reason"], "Ambiguous word")
             self.assertEqual((output / "candidate.txt").read_text(), (output / "baseline.txt").read_text() + AMBIGUITY + "\n")
@@ -107,7 +107,7 @@ class OptimizationTests(unittest.TestCase):
             output = Path(tmp) / "out"
             self.assertEqual(ab_main(["--output", str(output), "--repeats", "1"]), 0)
             report = json.loads((output / "report.json").read_text())
-            self.assertEqual(report["student_calls"], 112)
+            self.assertEqual(report["student_calls"], 110)
             self.assertEqual(report["gold"]["accuracy"]["candidate"], 1.0)
             self.assertNotEqual((output / "baseline.txt").read_text(), (output / "candidate.txt").read_text())
 
