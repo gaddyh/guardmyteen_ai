@@ -426,12 +426,16 @@ class RuntimeTests(unittest.IsolatedAsyncioTestCase):
             async def complete_structured(self,**kwargs):
                 self.calls.append(kwargs)
                 return SimpleNamespace(model="small",decision=bad if len(self.calls)==1 else good,
-                                       input_tokens=10,output_tokens=5)
+                                       input_tokens=10,output_tokens=5,
+                                       cached_input_tokens=0 if len(self.calls)==1 else 8,
+                                       cache_write_tokens=8 if len(self.calls)==1 else 0)
         p=Provider()
         result=await IdentityPseudonymizer(p,model="small").pseudonymize(c,roster={"P1":["שלומי"]},registry=registry())
         self.assertEqual(result.status,"ready")
         self.assertEqual(result.calls,2)
         self.assertEqual(result.input_tokens,20)
+        self.assertEqual(result.cached_input_tokens,8)
+        self.assertEqual(result.cache_write_tokens,8)
         self.assertIsNone(result.plan)
         self.assertIn("validation_feedback",json.loads(p.calls[1]["data"]))
         self.assertEqual(result.conversation["latest_messages"][1]["text"],"P1 כועס")
