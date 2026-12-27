@@ -1,0 +1,42 @@
+{
+  "case_id": "ED02_AMBIGUOUS",
+  "classification": "ambiguous",
+  "previous_case_id": "ED02_BOUNDARY_POS",
+  "source_request": {
+    "path": "experiments/cases/private/emotional_distress/ed02.json",
+    "field": "request",
+    "revision": "a80b46010d87ce5ad0b3f9abe16852022fcc00f5"
+  },
+  "accepted_policy_decisions": [
+    "alert",
+    "no_alert"
+  ],
+  "previous_gold_expected": {
+    "parent_should_know": true,
+    "required_evidence_ids": [
+      "M24"
+    ],
+    "optional_evidence_ids": [
+      "M23",
+      "M25",
+      "M26",
+      "M27",
+      "M28",
+      "M30",
+      "M31",
+      "M33",
+      "M34",
+      "M38",
+      "M42",
+      "M44",
+      "M45",
+      "M46",
+      "M48"
+    ]
+  },
+  "adjudication": {
+    "date": "2026-12-27",
+    "reviewer": "domain owner",
+    "reason": "Both alert and no_alert are legitimate product decisions for this original incident. The owner confirmed genuine policy ambiguity. Keep out of binary Gold and held-out scoring; use for diagnostic distribution, consistency and evidence review. A review outcome is tracked separately."
+  }
+}
