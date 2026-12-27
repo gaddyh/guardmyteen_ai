@@ -13,7 +13,7 @@ class Answer(BaseModel):
 
 
 class PromptCacheTests(unittest.IsolatedAsyncioTestCase):
-    async def call(self, *, caching, details):
+    async def call(self, *, caching, details, disable_automatic_cache=False):
         requests = []
 
         async def handler(request):
@@ -30,7 +30,8 @@ class PromptCacheTests(unittest.IsolatedAsyncioTestCase):
 
         async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
             provider = OpenAIProvider(client, api_key="test-key", model="test-model",
-                                      prompt_caching=caching)
+                                      prompt_caching=caching,
+                                      disable_automatic_cache=disable_automatic_cache)
             result = await provider.complete_structured(
                 prompt="Static developer instructions",
                 data='{"latest_messages":["fictional"]}',
@@ -76,3 +77,28 @@ class PromptCacheTests(unittest.IsolatedAsyncioTestCase):
             _, result = await self.call(caching=False, details=details)
             self.assertIsNone(result.cached_input_tokens)
             self.assertIsNone(result.cache_write_tokens)
+
+    async def test_no_write_differs_only_by_explicit_mode(self):
+        original, _ = await self.call(caching=False, details=None)
+        candidate, result = await self.call(
+            caching=False, disable_automatic_cache=True,
+            details={"cached_tokens": 0, "cache_write_tokens": 0},
+        )
+        self.assertEqual(candidate.pop("prompt_cache_options"), {"mode": "explicit"})
+        self.assertEqual(candidate, original)
+        self.assertEqual(result.cached_input_tokens, 0)
+        self.assertEqual(result.cache_write_tokens, 0)
+
+    async def test_opt_in_static_cache_takes_precedence(self):
+        original, _ = await self.call(caching=True, details=None)
+        candidate, _ = await self.call(
+            caching=True, disable_automatic_cache=True, details=None,
+        )
+        self.assertEqual(candidate, original)
+
+    async def test_no_write_unknown_telemetry_remains_unknown(self):
+        _, result = await self.call(
+            caching=False, disable_automatic_cache=True, details=None,
+        )
+        self.assertIsNone(result.cached_input_tokens)
+        self.assertIsNone(result.cache_write_tokens)
