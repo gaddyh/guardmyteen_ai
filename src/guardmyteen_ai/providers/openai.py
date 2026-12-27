@@ -72,6 +72,15 @@ class Completion(Generic[DecisionT]):
     model: str
     input_tokens: int | None = None
     output_tokens: int | None = None
+    cached_input_tokens: int | None = None
+    cache_write_tokens: int | None = None
+
+
+def _cache_count(details: object, name: str) -> int | None:
+    if not isinstance(details, dict):
+        return None
+    value = details.get(name)
+    return value if type(value) is int and value >= 0 else None
 
 
 class Provider(Protocol):
@@ -79,10 +88,12 @@ class Provider(Protocol):
 
 
 class OpenAIProvider:
-    def __init__(self, client: httpx.AsyncClient, *, api_key: str, model: str):
+    def __init__(self, client: httpx.AsyncClient, *, api_key: str, model: str,
+                 prompt_caching: bool = False):
         self.client = client
         self.api_key = api_key
         self.model = model
+        self.prompt_caching = prompt_caching
 
     async def complete(self, *, prompt: str, data: str) -> Completion[Decision]:
         return await self.complete_structured(prompt=prompt, data=data,
@@ -93,19 +104,34 @@ class OpenAIProvider:
                                   schema_name: str) -> Completion[DecisionT]:
         """Shared Responses transport; experiments may select a separate output contract."""
         try:
+            payload = {
+                "model": self.model,
+                "store": False,
+                "instructions": prompt,
+                "input": data,
+                "text": {"format": {
+                    "type": "json_schema", "name": schema_name,
+                    "strict": True, "schema": _strict_schema(decision_type.model_json_schema()),
+                }},
+            }
+            if self.prompt_caching:
+                # Only the static developer instructions are eligible for an
+                # explicit cache write. User messages, names and roster are
+                # always sent unmodified after the breakpoint, never cached
+                # by an implicit write. No response reuse.
+                payload.pop("instructions")
+                payload["prompt_cache_options"] = {"mode": "explicit"}
+                payload["input"] = [
+                    {"role": "developer", "content": [
+                        {"type": "input_text", "text": prompt,
+                         "prompt_cache_breakpoint": {"mode": "explicit"}},
+                    ]},
+                    {"role": "user", "content": [{"type": "input_text", "text": data}]},
+                ]
             response = await self.client.post(
                 "https://api.openai.com/v1/responses",
                 headers={"Authorization": f"Bearer {self.api_key}"},
-                json={
-                    "model": self.model,
-                    "store": False,
-                    "instructions": prompt,
-                    "input": data,
-                    "text": {"format": {
-                        "type": "json_schema", "name": schema_name,
-                        "strict": True, "schema": _strict_schema(decision_type.model_json_schema()),
-                    }},
-                },
+                json=payload,
             )
             response.raise_for_status()
             result = response.json()
@@ -121,9 +147,12 @@ class OpenAIProvider:
             if len(output) != 1:
                 raise ProviderError("Expected one structured output")
             usage = result.get("usage") or {}
+            details = usage.get("input_tokens_details")
             return Completion(
                 decision_type.model_validate_json(output[0]),
                 result["model"], usage.get("input_tokens"), usage.get("output_tokens"),
+                cached_input_tokens=_cache_count(details, "cached_tokens"),
+                cache_write_tokens=_cache_count(details, "cache_write_tokens"),
             )
         except httpx.HTTPStatusError as exc:
             raise ProviderError(_http_error(exc)) from None

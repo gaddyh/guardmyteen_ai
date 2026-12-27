@@ -679,6 +679,8 @@ class IdentityRun:
     plan: IdentityPlan | None = field(default=None,repr=False)
     partial: bool = False
     refusals: dict = field(default_factory=dict)
+    cached_input_tokens: int | None = None
+    cache_write_tokens: int | None = None
 
 
 class IdentityPseudonymizer:
@@ -692,6 +694,8 @@ class IdentityPseudonymizer:
         calls=0
         input_tokens=[]
         output_tokens=[]
+        cached_input_tokens=[]
+        cache_write_tokens=[]
         plan=None
         feedback=None
         best=None  # (refusal_count, application, plan) — best-of repairs
@@ -699,6 +703,8 @@ class IdentityPseudonymizer:
             return sum(values) if all(v is not None for v in values) else None
         def result(status,**kwargs):
             return IdentityRun(status,calls=calls,input_tokens=total(input_tokens),output_tokens=total(output_tokens),
+                               cached_input_tokens=(total(cached_input_tokens) if calls and len(cached_input_tokens)==calls else None),
+                               cache_write_tokens=(total(cache_write_tokens) if calls and len(cache_write_tokens)==calls else None),
                                plan=plan if include_plan else None,**kwargs)
         try:
             _validate_envelope(conversation,70,1_500_000)
@@ -733,8 +739,11 @@ class IdentityPseudonymizer:
                                 schema_name="identity_name_detection" if feedback is None else "identity_name_repair")
                         except Exception:
                             input_tokens.append(None);output_tokens.append(None)
+                            cached_input_tokens.append(None);cache_write_tokens.append(None)
                             return result("unresolved",failure_code="provider_error")
                         input_tokens.append(completion.input_tokens);output_tokens.append(completion.output_tokens)
+                        cached_input_tokens.append(getattr(completion,"cached_input_tokens",None))
+                        cache_write_tokens.append(getattr(completion,"cache_write_tokens",None))
                         if not (completion.model==self.model or completion.model.startswith(self.model+"-")):
                             return result("unresolved",failure_code="model_mismatch")
                         plan=completion.decision
