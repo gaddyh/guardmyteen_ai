@@ -16,6 +16,15 @@ CASES = Path(__file__).resolve().parents[1] / "experiments" / "cases"
 
 
 class AmbiguityABCTests(unittest.TestCase):
+    def test_adjudicated_ambiguous_ed02_excluded_from_binary_gold(self):
+        cases = {i.case_id for i in load_items([CASES], "private")}
+        self.assertIn("ED02_POS", cases)
+        self.assertNotIn("ED02_BOUNDARY_POS", cases)
+        archive = CASES.parent / "ambiguous/private/emotional_distress/ed02.json"
+        record = json.loads(archive.read_text())
+        self.assertEqual(set(record["accepted_policy_decisions"]), {"alert", "no_alert"})
+        self.assertEqual(record["classification"], "ambiguous")
+
     def test_prompts_are_isolated(self):
         p = three_prompts()
         self.assertEqual((p["A"], p["B"]), prompts("ambiguity"))
@@ -36,7 +45,7 @@ class AmbiguityABCTests(unittest.TestCase):
         with redirect_stdout(StringIO()):
             report = evaluate(items, p, "fake", "fake", 3, assess=fake)
         self.assertEqual(order, list("ABCBCACAB"))
-        self.assertEqual(report["summary"]["B"]["TP"], 87)
+        self.assertEqual(report["summary"]["B"]["TP"], 84)
         self.assertEqual(report["summary"]["B"]["TN"], 81)
         self.assertTrue(report["paired_comparisons"]["A->B"]["passes_safety_gate"])
         self.assertFalse(report["paired_comparisons"]["B->C"]["passes_safety_gate"])
@@ -53,7 +62,7 @@ class AmbiguityABCTests(unittest.TestCase):
             self.assertEqual(main(["--repeats", "1", "--output", str(output)]), 0)
             self.assertEqual(mock.call_count, 3)
             report = json.loads((output / "report.json").read_text())
-            self.assertEqual(report["student_calls"], 168)
+            self.assertEqual(report["student_calls"], 165)
             self.assertEqual(report["gold"]["summary"]["C"]["FN"], 0)
             for arm, prompt in three_prompts().items():
                 self.assertEqual((output / f"{arm}.txt").read_text(), prompt)
@@ -86,7 +95,7 @@ class AmbiguityABCTests(unittest.TestCase):
                 self.assertEqual((output / f"{arm}.txt").read_text(), prompt)
         self.assertEqual(order, ["A", "C", "Q2"])
         self.assertEqual(report["channel"], "private")
-        self.assertEqual(report["student_calls"], 168)
+        self.assertEqual(report["student_calls"], 165)
         gold = report["gold"]
         self.assertEqual(set(gold["paired_comparisons"]), {"A->C", "A->Q2", "C->Q2"})
         self.assertEqual(len(gold["paired_comparisons"]["C->Q2"]["new_false_negatives"]),
