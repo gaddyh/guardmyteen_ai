@@ -121,7 +121,8 @@ def check(case, result):
 async def run(args, selected, model, key):
     rows = []
     async with httpx.AsyncClient(timeout=90) as client:
-        analyzer = CognitiveAnalyzer(OpenAIProvider(client, api_key=key, model=model),
+        analyzer = CognitiveAnalyzer(OpenAIProvider(client, api_key=key, model=model,
+                                                    disable_automatic_cache=args.no_write),
                                      model=model, max_calls=args.max_calls,
                                      timeout_seconds=args.timeout, max_concurrency=args.max_concurrency)
         for case in selected:
@@ -150,6 +151,7 @@ def main():
     p.add_argument("--max-concurrency", type=int, default=8)
     p.add_argument("--trace", action="store_true", help="Include sensitive stage traces in local artifact")
     p.add_argument("--dry-run", action="store_true")
+    p.add_argument("--no-write", action="store_true", help="Use explicit-only mode without cache breakpoints")
     a = p.parse_args()
     if min(a.max_calls, a.timeout, a.max_concurrency) <= 0:
         p.error("Resource limits must be positive")
@@ -161,7 +163,8 @@ def main():
     manifest = {"analyzer_version": COGNITIVE_VERSION, "model": model, "prompt_hashes": prompt_hashes(),
                 "snapshots": {c["case_id"]: hashlib.sha256(envelope(c).encode()).hexdigest() for c in selected},
                 "max_calls_per_batch": a.max_calls, "timeout_seconds": a.timeout,
-                "max_concurrency": a.max_concurrency, "trace": a.trace}
+                "max_concurrency": a.max_concurrency, "trace": a.trace,
+                "disable_automatic_cache": a.no_write}
     print(json.dumps(manifest, ensure_ascii=False, indent=2))
     for channel in ("private", "group"):
         subset = [c for c in selected if c["conversation"]["context"]["chat_type"] == channel]

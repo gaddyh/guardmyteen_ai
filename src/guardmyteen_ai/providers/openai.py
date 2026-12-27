@@ -89,11 +89,13 @@ class Provider(Protocol):
 
 class OpenAIProvider:
     def __init__(self, client: httpx.AsyncClient, *, api_key: str, model: str,
-                 prompt_caching: bool = False):
+                 prompt_caching: bool = False,
+                 disable_automatic_cache: bool = False):
         self.client = client
         self.api_key = api_key
         self.model = model
         self.prompt_caching = prompt_caching
+        self.disable_automatic_cache = disable_automatic_cache
 
     async def complete(self, *, prompt: str, data: str) -> Completion[Decision]:
         return await self.complete_structured(prompt=prompt, data=data,
@@ -128,6 +130,11 @@ class OpenAIProvider:
                     ]},
                     {"role": "user", "content": [{"type": "input_text", "text": data}]},
                 ]
+            elif self.disable_automatic_cache:
+                # Explicit-only mode without breakpoints suppresses automatic
+                # cache writes, without changing instructions, input or schema.
+                # An explicitly enabled static-prefix policy above takes priority.
+                payload["prompt_cache_options"] = {"mode": "explicit"}
             response = await self.client.post(
                 "https://api.openai.com/v1/responses",
                 headers={"Authorization": f"Bearer {self.api_key}"},
