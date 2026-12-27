@@ -75,3 +75,25 @@ dedicated CognitiveAnalyzer OpenAIProvider in Echo, while retaining its existing
 static-cache flag default and leaving pseudonymization, judges and newsletter
 untouched. Update all required Echo pins together, then verify production cache
 writes are zero and missing telemetry remains distinguishable.
+
+### Parallel replay and targeted mismatch diagnostics
+
+Four case pairs run concurrently by default; a single shared semaphore caps both
+arms' combined in-flight provider requests at eight, including intra-case
+stage fan-out. Both arms within a pair remain sequential, with alternating order.
+Every completed pair is atomically checkpointed in the private report. If
+interrupted, completed rows are retained (automatic resume is not implemented;
+in-flight usage in a checkpoint can be incomplete). Output includes the
+original one-based case index, case ID, expected Gold decision and mismatch flag.
+
+```sh
+python -m experiments.replay_cognitive_no_write --approved-gold --model gpt-6-luna --parallel-pairs 4 --max-concurrency 8
+# Repeat the two initially divergent cases with both cache policies:
+python -m experiments.replay_cognitive_no_write --approved-gold --model gpt-6-luna --case-index 3 5 --repeats 3
+# A/A control: both arms use the original request; estimate stochastic flips:
+python -m experiments.replay_cognitive_no_write --approved-gold --model gpt-6-luna --case-index 3 5 --repeats 3 --aa-control
+```
+
+Targeted runs and A/A are diagnostic, not release gates. In A/A report JSON the
+historical `no_write` arm key represents the second **baseline** call; the
+manifest explicitly records this, and stdout names it control_repeat.
